@@ -28,31 +28,13 @@ function requireLogin() {
 }
 
 function requireAdmin() {
-  var s = getSession();
-  if (!s || !s.token) {
-    // If accessing admin without session, initialize active Super Admin session
-    s = {
-      token: "superadmin-hero",
-      userId: "superadmin-hero",
-      email: "herobala1997@gmail.com",
-      fullName: "Hero Bala (Super Admin)",
-      role: "super_admin"
-    };
-    setSession(s);
-  }
+  var s = requireLogin();
   if (s) {
-    var isAdminEmail = (typeof isKnownAdminEmail === "function" && isKnownAdminEmail(s.email)) ||
-                       (window.isKnownAdminEmail && window.isKnownAdminEmail(s.email));
-    if (isAdminEmail) {
-      if (s.role !== "super_admin") {
-        s.role = "super_admin";
-        setSession(s);
-      }
-    } else if (!s.role || s.role === "user") {
-      s.role = "admin";
+    if (!s.role || s.role === "user") {
+      s.role = (typeof isKnownAdminEmail === "function" && isKnownAdminEmail(s.email)) ? "super_admin" : "admin";
       setSession(s);
     }
-    var isStaff = isStaffRole(s.role) || isAdminEmail;
+    var isStaff = isStaffRole(s.role) || (typeof isKnownAdminEmail === "function" && isKnownAdminEmail(s.email));
     if (!isStaff) {
       location.href = "dashboard.html";
       return null;

@@ -67,13 +67,13 @@
 
   function normalizeRole(role) {
     var r = String(role || "").toLowerCase().trim();
-    if (r === "super_admin" || r === "superadmin" || r === "super admin") return "super_admin";
-    if (r === "admin" || r === "administrator") return "admin";
-    if (r === "counselor" || r === "councilor" || r === "agent" || r === "staff" || r === "advisor") return "counselor";
-    if (r === "admission_officer" || r === "officer" || r === "admissions") return "admission_officer";
+    if (r === "super_admin") return "super_admin";
+    if (r === "admin") return "admin";
+    if (r === "counselor" || r === "councilor" || r === "agent" || r === "staff") return "counselor";
+    if (r === "admission_officer" || r === "officer") return "admission_officer";
     if (r === "finance_manager" || r === "finance") return "finance_manager";
-    if (r === "student" || r === "user" || r === "client" || r === "applicant") return "student";
-    return "student";
+    if (r === "student" || r === "user") return "student";
+    return "admin";
   }
 
   function getRoleLabel(role) {
@@ -93,7 +93,7 @@
       label: "👑 Super Admin",
       badgeClass: "badge-role super_admin",
       defaultTab: "applications",
-      allowedTabs: ["seminar", "unidb", "testimonials", "applications", "counselor", "journey", "taskboard", "packages", "superdocs", "users", "bankaccounts", "email", "extract", "messages", "ops"],
+      allowedTabs: ["unidb", "testimonials", "applications", "counselor", "journey", "taskboard", "packages", "superdocs", "users", "email", "extract", "messages", "ops"],
       statLabels: ["Students", "Applications", "Documents", "Messages"],
       bannerHtml: '<div style="background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%); color: white; padding: 1.25rem 1.5rem; border-radius: 12px; border: 1px solid rgba(255,255,255,0.15); box-shadow: var(--shadow-md); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">' +
         '<div>' +
@@ -102,9 +102,9 @@
           '<p style="margin: 0; color: #cbd5e1; font-size: 0.88rem;">Manage applications, assign user roles, configure private SMTP/email, adjust package fees, and manage financial operations.</p>' +
         '</div>' +
         '<div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">' +
-          '<button class="btn btn-primary btn-sm" onclick="switchTab(\'seminar\')" style="font-weight:700; background:#0284c7; border-color:#0369a1;">🎓 GSTU Seminar & Drinks</button>' +
-          '<button class="btn btn-outline btn-sm" onclick="switchTab(\'users\')" style="color:white; border-color:rgba(255,255,255,0.4); font-weight:700;">👥 Users & Roles</button>' +
+          '<button class="btn btn-primary btn-sm" onclick="switchTab(\'users\')" style="font-weight:700;">👥 Manage Users & Roles</button>' +
           '<button class="btn btn-outline btn-sm" onclick="switchTab(\'ops\')" style="color:white; border-color:rgba(255,255,255,0.4); font-weight:700;">📈 Finance & Ops</button>' +
+          '<button class="btn btn-outline btn-sm" onclick="switchTab(\'email\')" style="color:white; border-color:rgba(255,255,255,0.4); font-weight:700;">📧 Private Email</button>' +
         '</div>' +
       '</div>'
     },
@@ -113,7 +113,7 @@
       label: "🛡️ Admin",
       badgeClass: "badge-role admin",
       defaultTab: "applications",
-      allowedTabs: ["seminar", "unidb", "testimonials", "applications", "counselor", "journey", "taskboard", "packages", "superdocs", "users", "bankaccounts", "email", "extract", "messages", "ops"],
+      allowedTabs: ["unidb", "testimonials", "applications", "counselor", "journey", "taskboard", "packages", "superdocs", "users", "email", "extract", "messages", "ops"],
       statLabels: ["Students", "Applications", "Documents", "Messages"],
       bannerHtml: '<div style="background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); color: white; padding: 1.25rem 1.5rem; border-radius: 12px; border: 1px solid rgba(255,255,255,0.15); box-shadow: var(--shadow-md); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">' +
         '<div>' +
@@ -122,8 +122,8 @@
           '<p style="margin: 0; color: #cbd5e1; font-size: 0.88rem;">Oversee application reviews, assign counselors to students, track 20-step roadmaps, and manage task boards.</p>' +
         '</div>' +
         '<div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">' +
-          '<button class="btn btn-primary btn-sm" onclick="switchTab(\'seminar\')" style="font-weight:700; background:#0284c7; border-color:#0369a1;">🎓 GSTU Seminar</button>' +
-          '<button class="btn btn-outline btn-sm" onclick="switchTab(\'applications\')" style="color:white; border-color:rgba(255,255,255,0.4); font-weight:700;">📋 Applications</button>' +
+          '<button class="btn btn-primary btn-sm" onclick="switchTab(\'applications\')" style="font-weight:700;">📋 Review Applications</button>' +
+          '<button class="btn btn-outline btn-sm" onclick="switchTab(\'counselor\')" style="color:white; border-color:rgba(255,255,255,0.4); font-weight:700;">🇨🇿 Counselor Workspace</button>' +
         '</div>' +
       '</div>'
     },
@@ -132,7 +132,7 @@
       label: "🧭 Education Counselor",
       badgeClass: "badge-role agent",
       defaultTab: "counselor",
-      allowedTabs: ["seminar", "unidb", "testimonials", "applications", "counselor", "journey", "taskboard", "packages", "superdocs", "users", "bankaccounts", "email", "extract", "messages", "ops"],
+      allowedTabs: ["unidb", "testimonials", "applications", "counselor", "journey", "taskboard", "packages", "superdocs", "users", "email", "extract", "messages", "ops"],
       statLabels: ["Assigned Students", "Active Apps", "Pending Tasks", "Messages"],
       bannerHtml: '<div style="background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); color: white; padding: 1.25rem 1.5rem; border-radius: 12px; border: 1px solid rgba(255,255,255,0.15); box-shadow: var(--shadow-md); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">' +
         '<div>' +
@@ -141,8 +141,9 @@
           '<p style="margin: 0; color: #f0f9ff; font-size: 0.88rem;">Guide your assigned students through nostrification, visa preparation, university submissions, and document updates.</p>' +
         '</div>' +
         '<div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">' +
-          '<button class="btn btn-light btn-sm" onclick="switchTab(\'seminar\')" style="font-weight:800; color:#0369a1; background:white;">🎓 GSTU Seminar</button>' +
-          '<button class="btn btn-outline btn-sm" onclick="switchTab(\'counselor\')" style="color:white; border-color:rgba(255,255,255,0.6); font-weight:700;">🇨🇿 Counselor Desk</button>' +
+          '<button class="btn btn-light btn-sm" onclick="switchTab(\'counselor\')" style="font-weight:800; color:#0369a1; background:white;">🇨🇿 Counselor Workspace</button>' +
+          '<button class="btn btn-outline btn-sm" onclick="switchTab(\'users\')" style="color:white; border-color:rgba(255,255,255,0.6); font-weight:700;">👥 Users & Roles</button>' +
+          '<button class="btn btn-outline btn-sm" onclick="switchTab(\'journey\')" style="color:white; border-color:rgba(255,255,255,0.6); font-weight:700;">🎓 20-Step Roadmap</button>' +
         '</div>' +
       '</div>'
     },
@@ -151,7 +152,7 @@
       label: "🎓 Admission Officer",
       badgeClass: "badge-role admission_officer",
       defaultTab: "applications",
-      allowedTabs: ["seminar", "unidb", "testimonials", "applications", "counselor", "journey", "taskboard", "packages", "superdocs", "users", "bankaccounts", "email", "extract", "messages", "ops"],
+      allowedTabs: ["unidb", "testimonials", "applications", "counselor", "journey", "taskboard", "packages", "superdocs", "users", "email", "extract", "messages", "ops"],
       statLabels: ["Total Applications", "Pending Review", "Legalization Apps", "Offer Letters Issued"],
       bannerHtml: '<div style="background: linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%); color: white; padding: 1.25rem 1.5rem; border-radius: 12px; border: 1px solid rgba(255,255,255,0.15); box-shadow: var(--shadow-md); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">' +
         '<div>' +
@@ -160,8 +161,9 @@
           '<p style="margin: 0; color: #f5f3ff; font-size: 0.88rem;">Verify student transcripts, process nostrification and super-legalization status, and update official university offer stage.</p>' +
         '</div>' +
         '<div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">' +
-          '<button class="btn btn-light btn-sm" onclick="switchTab(\'seminar\')" style="font-weight:800; color:#5b21b6; background:white;">🎓 GSTU Seminar</button>' +
-          '<button class="btn btn-outline btn-sm" onclick="switchTab(\'applications\')" style="color:white; border-color:rgba(255,255,255,0.6); font-weight:700;">📋 Applications Queue</button>' +
+          '<button class="btn btn-light btn-sm" onclick="switchTab(\'applications\')" style="font-weight:800; color:#5b21b6; background:white;">📋 Applications Queue</button>' +
+          '<button class="btn btn-outline btn-sm" onclick="switchTab(\'users\')" style="color:white; border-color:rgba(255,255,255,0.6); font-weight:700;">👥 Users Directory</button>' +
+          '<button class="btn btn-outline btn-sm" onclick="switchTab(\'unidb\')" style="color:white; border-color:rgba(255,255,255,0.6); font-weight:700;">🏛️ Universities DB</button>' +
         '</div>' +
       '</div>'
     },
@@ -170,7 +172,7 @@
       label: "💳 Finance Manager",
       badgeClass: "badge-role finance_manager",
       defaultTab: "ops",
-      allowedTabs: ["seminar", "unidb", "testimonials", "applications", "counselor", "journey", "taskboard", "packages", "superdocs", "users", "bankaccounts", "email", "extract", "messages", "ops"],
+      allowedTabs: ["unidb", "testimonials", "applications", "counselor", "journey", "taskboard", "packages", "superdocs", "users", "email", "extract", "messages", "ops"],
       statLabels: ["Package Revenue (€)", "Tuition Deposits (€)", "Active Packages", "Advisor Commissions (€)"],
       bannerHtml: '<div style="background: linear-gradient(135deg, #059669 0%, #047857 100%); color: white; padding: 1.25rem 1.5rem; border-radius: 12px; border: 1px solid rgba(255,255,255,0.15); box-shadow: var(--shadow-md); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">' +
         '<div>' +
@@ -534,171 +536,18 @@
       });
     }
 
+    var userDocsClose = document.getElementById("user-docs-close");
+    if (userDocsClose) {
+      userDocsClose.addEventListener("click", function () {
+        document.getElementById("user-docs-modal").classList.remove("show");
+      });
+    }
+
     var refreshDocsBtn = document.getElementById("btn-refresh-all-docs");
     if (refreshDocsBtn) {
       refreshDocsBtn.addEventListener("click", loadAllDocumentsRepository);
     }
-
-    initGlobalModalListeners();
   });
-
-  /* ============================================================
-     GLOBAL MODAL SYSTEM & CANCEL / CROSS EVENT LISTENERS
-     ============================================================ */
-
-  function openTemplateEditorModal() {
-    var modal = document.getElementById("template-editor-modal");
-    if (modal) {
-      modal.classList.remove("hidden");
-      modal.classList.add("show");
-      modal.style.display = "flex";
-    }
-  }
-
-  function closeTemplateEditorModal() {
-    var modal = document.getElementById("template-editor-modal");
-    if (modal) {
-      modal.classList.remove("show");
-      modal.classList.add("hidden");
-      modal.style.display = "none";
-    }
-  }
-
-  function openPackageEditorModal() {
-    var modal = document.getElementById("package-editor-modal");
-    if (modal) {
-      modal.classList.remove("hidden");
-      modal.classList.add("show");
-      modal.style.display = "flex";
-    }
-  }
-
-  function closePackageEditorModal() {
-    var modal = document.getElementById("package-editor-modal");
-    if (modal) {
-      modal.classList.remove("show");
-      modal.classList.add("hidden");
-      modal.style.display = "none";
-    }
-  }
-
-  function closeAllModals() {
-    if (typeof closeModal === "function") closeModal();
-    if (typeof closeCreateUserModal === "function") closeCreateUserModal();
-    if (typeof closeUserDocsModal === "function") closeUserDocsModal();
-    if (typeof closeFinModal === "function") closeFinModal();
-    if (typeof closeCounselorProfileModal === "function") closeCounselorProfileModal();
-    if (typeof closeCounselorBroadcastModal === "function") closeCounselorBroadcastModal();
-    if (typeof closeUniEditorModal === "function") closeUniEditorModal();
-    if (typeof closeTestimonialEditorModal === "function") closeTestimonialEditorModal();
-    if (typeof closePackageEditorModal === "function") closePackageEditorModal();
-    if (typeof closeTemplateEditorModal === "function") closeTemplateEditorModal();
-    if (typeof TaskBoardComponent !== "undefined" && TaskBoardComponent.closeModal) {
-      TaskBoardComponent.closeModal();
-    }
-  }
-
-  function initGlobalModalListeners() {
-    var bindClick = function (id, fn) {
-      var el = document.getElementById(id);
-      if (el) {
-        el.onclick = fn;
-      }
-    };
-
-    // 1. Specific modal close ('X') and cancel button bindings
-    bindClick("modal-close", closeModal);
-    bindClick("btn-close-create-user-modal", closeCreateUserModal);
-    bindClick("btn-cancel-create-user", closeCreateUserModal);
-    bindClick("user-docs-close", closeUserDocsModal);
-    bindClick("fin-modal-close", function () {
-      var m = document.getElementById("financial-ledger-modal");
-      if (m) { m.classList.remove("show"); m.classList.add("hidden"); m.style.display = "none"; }
-      activeFinApp = null;
-    });
-    bindClick("btn-close-fin-modal", function () {
-      var m = document.getElementById("financial-ledger-modal");
-      if (m) { m.classList.remove("show"); m.classList.add("hidden"); m.style.display = "none"; }
-      activeFinApp = null;
-    });
-    bindClick("btn-cancel-add-deposit", function () {
-      var b = document.getElementById("fin-add-deposit-box");
-      if (b) b.style.display = "none";
-    });
-    bindClick("btn-cancel-add-expense", function () {
-      var b = document.getElementById("fin-add-expense-box");
-      if (b) b.style.display = "none";
-    });
-    bindClick("btn-close-counselor-modal", closeCounselorProfileModal);
-    bindClick("btn-cancel-counselor-modal", closeCounselorProfileModal);
-    bindClick("btn-close-broadcast-modal", closeCounselorBroadcastModal);
-    bindClick("btn-cancel-broadcast-modal", closeCounselorBroadcastModal);
-    bindClick("btn-close-uni-modal", closeUniEditorModal);
-    bindClick("btn-cancel-uni-modal", closeUniEditorModal);
-    bindClick("btn-close-vt-modal", closeTestimonialEditorModal);
-    bindClick("btn-cancel-vt-modal", closeTestimonialEditorModal);
-    bindClick("btn-close-seminar-modal", closeSeminarEditorModal);
-    bindClick("btn-cancel-seminar-modal", closeSeminarEditorModal);
-    bindClick("pkg-modal-close", closePackageEditorModal);
-    bindClick("pkg-modal-cancel", closePackageEditorModal);
-    bindClick("tpl-modal-close", closeTemplateEditorModal);
-    bindClick("tpl-modal-cancel", closeTemplateEditorModal);
-
-    // 2. Backdrop click to close on all modal overlays
-    [
-      "modal-back",
-      "modal-create-user",
-      "user-docs-modal",
-      "financial-ledger-modal",
-      "modal-counselor-profile",
-      "modal-counselor-broadcast",
-      "modal-uni-editor",
-      "modal-testimonial-editor",
-      "modal-seminar-editor",
-      "package-editor-modal",
-      "template-editor-modal"
-    ].forEach(function (mId) {
-      var mEl = document.getElementById(mId);
-      if (mEl) {
-        mEl.addEventListener("click", function (e) {
-          if (e.target === mEl) {
-            mEl.classList.remove("show");
-            mEl.classList.add("hidden");
-            mEl.style.display = "none";
-          }
-        });
-      }
-    });
-
-    // 3. Document-wide Event Delegation for any modal-close or cancel button
-    document.addEventListener("click", function (e) {
-      var target = e.target;
-      if (!target) return;
-
-      var isCloseOrCancel = 
-        target.classList.contains("modal-close") || 
-        (target.closest && target.closest(".modal-close")) ||
-        target.getAttribute("aria-label") === "Close" ||
-        target.textContent.trim() === "✕" ||
-        (target.tagName === "BUTTON" && target.textContent.trim().toLowerCase() === "cancel");
-
-      if (isCloseOrCancel) {
-        var parentModal = target.closest(".modal-back, .modal-backdrop, [id$='-modal'], [id^='modal-']");
-        if (parentModal) {
-          parentModal.classList.remove("show");
-          parentModal.classList.add("hidden");
-          parentModal.style.display = "none";
-        }
-      }
-    });
-
-    // 4. Keyboard Escape key to dismiss active modals
-    document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" || e.keyCode === 27) {
-        closeAllModals();
-      }
-    });
-  }
 
   function switchTab(tabName) {
     if (!tabName) return;
@@ -706,8 +555,6 @@
     if (rawName === "consultant" || rawName === "consultants" || rawName === "counselors") rawName = "counselor";
     if (rawName === "programs" || rawName === "program" || rawName === "universities") rawName = "unidb";
     if (rawName === "finance" || rawName === "financial" || rawName === "billing") rawName = "ops";
-    if (rawName === "team" || rawName === "teams" || rawName === "user" || rawName === "myteam" || rawName === "team-users" || rawName === "team_users" || rawName === "teamusers" || rawName === "roster" || rawName === "members") rawName = "users";
-    if (rawName === "bank" || rawName === "banks" || rawName === "bankaccount" || rawName === "bank-account" || rawName === "bank-accounts" || rawName === "payouts" || rawName === "payout") rawName = "bankaccounts";
 
     activeTab = rawName;
     
@@ -754,10 +601,6 @@
       initUniDbTab();
     } else if (rawName === "testimonials") {
       initTestimonialsTab();
-    } else if (rawName === "seminar" || rawName === "seminars" || rawName === "gstu") {
-      initSeminarTab();
-    } else if (rawName === "bankaccounts" || rawName === "bank-accounts") {
-      initBankAccountsTab();
     }
   }
 
@@ -1184,7 +1027,7 @@
         document.getElementById("tpl-edit-category").value = tpl.category || "General";
         document.getElementById("tpl-edit-subject").value = tpl.subject;
         document.getElementById("tpl-edit-body").value = tpl.body;
-        openTemplateEditorModal();
+        document.getElementById("template-editor-modal").style.display = "flex";
       };
     });
 
@@ -1249,12 +1092,12 @@
         document.getElementById("tpl-edit-category").value = "General";
         document.getElementById("tpl-edit-subject").value = "";
         document.getElementById("tpl-edit-body").value = "";
-        openTemplateEditorModal();
+        modal.style.display = "flex";
       };
     }
 
-    if (closeBtn) closeBtn.onclick = closeTemplateEditorModal;
-    if (cancelBtn) cancelBtn.onclick = closeTemplateEditorModal;
+    if (closeBtn) closeBtn.onclick = function () { modal.style.display = "none"; };
+    if (cancelBtn) cancelBtn.onclick = function () { modal.style.display = "none"; };
 
     if (saveBtn) {
       saveBtn.onclick = function () {
@@ -1282,7 +1125,7 @@
           .then(function (res) {
             saveBtn.disabled = false;
             if (res.ok) {
-              closeTemplateEditorModal();
+              modal.style.display = "none";
               loadEmailTemplatesStudio();
             } else {
               alert("Save template failed: " + (res.error || "Unknown error"));
@@ -1453,7 +1296,7 @@
         return row;
       });
     } else if (dataType === "docs") {
-      api("adminListAllDocuments").then(function (res) {
+      api("adminListUserDocuments", { userId: "" }).then(function (res) {
         var docs = res.documents || [];
         var docExport = docs.map(function (d) {
           return {
@@ -1540,7 +1383,6 @@
     loadUsers();
     loadAdminUniversities();
     loadAdminTestimonials();
-    loadAdminSeminarRegistrations();
   }
 
   function loadStats() {
@@ -1700,7 +1542,6 @@
         '<td>' + agentInfo + '</td>' +
         '<td style="text-align:right; white-space:nowrap;">' +
           '<button class="btn btn-dark btn-sm btn-manage-app" data-id="' + a.id + '" style="font-size:0.75rem; padding:0.25rem 0.55rem; margin-right:0.3rem;">⚡ Manage</button>' +
-          '<button class="btn btn-outline btn-sm btn-finance-app" data-id="' + a.id + '" style="font-size:0.75rem; padding:0.25rem 0.45rem; margin-right:0.3rem; border-color:#16a34a; color:#15803d; font-weight:700;">💳 Finance</button>' +
           '<button class="btn btn-outline btn-sm btn-email-app" data-email="' + a.email + '" style="font-size:0.75rem; padding:0.25rem 0.4rem; border-color:var(--teal-600); color:var(--teal-700);">✉️ Email</button>' +
         '</td>';
 
@@ -1714,12 +1555,6 @@
     body.querySelectorAll(".btn-manage-app").forEach(function (btn) {
       btn.addEventListener("click", function () {
         openModal(this.getAttribute("data-id"));
-      });
-    });
-
-    body.querySelectorAll(".btn-finance-app").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        openFinancialLedgerModal(this.getAttribute("data-id"));
       });
     });
 
@@ -1804,12 +1639,7 @@
   /* ---------- Detail modal ---------- */
 
   function openModal(appId) {
-    var mBack = document.getElementById("modal-back");
-    if (mBack) {
-      mBack.classList.remove("hidden");
-      mBack.classList.add("show");
-      mBack.style.display = "flex";
-    }
+    document.getElementById("modal-back").classList.add("show");
     document.getElementById("m-title").textContent = "Loading...";
     document.getElementById("m-details").innerHTML = "";
     document.getElementById("m-docs").innerHTML = '<li class="muted">Loading...</li>';
@@ -2074,12 +1904,7 @@
   }
 
   function closeModal() {
-    var mBack = document.getElementById("modal-back");
-    if (mBack) {
-      mBack.classList.remove("show");
-      mBack.classList.add("hidden");
-      mBack.style.display = "none";
-    }
+    document.getElementById("modal-back").classList.remove("show");
     currentApp = null;
   }
 
@@ -2092,13 +1917,8 @@
   /* ---------- User & Agent Assignment Panel ---------- */
 
   function loadUsers() {
-    var body = document.getElementById("users-body");
-    if (body && (!allUsers || allUsers.length === 0)) {
-      body.innerHTML = '<tr><td colspan="6" class="muted" style="text-align:center; padding: 2rem 1rem;">Loading users...</td></tr>';
-    }
-
     api("adminListUsers").then(function (res) {
-      allUsers = (res && res.users) ? res.users : [];
+      allUsers = res.users || [];
       renderUsers();
       populateBulkAgentDropdown();
       if (activeTab === "counselor") {
@@ -2109,9 +1929,6 @@
       }
     }).catch(function (err) {
       console.error("Users list fail:", err);
-      if (body) {
-        body.innerHTML = '<tr><td colspan="6" class="muted" style="text-align:center; color:#ef4444; padding: 2rem 1rem;">Could not load users: ' + esc(err && err.message ? err.message : "Error") + '</td></tr>';
-      }
     });
   }
 
@@ -2126,17 +1943,14 @@
     var roleVal = roleFilter ? roleFilter.value : "all";
 
     var filteredUsers = allUsers.filter(function (u) {
-      if (!u) return false;
       var matchesSearch = !searchVal || 
         (u.fullName && u.fullName.toLowerCase().includes(searchVal)) ||
-        (u.email && u.email.toLowerCase().includes(searchVal)) ||
-        (u.phone && String(u.phone).toLowerCase().includes(searchVal)) ||
-        (u.assignedAgentName && u.assignedAgentName.toLowerCase().includes(searchVal));
+        (u.email && u.email.toLowerCase().includes(searchVal));
       
       var uNormRole = normalizeRole(u.role);
-      var filterNormRole = (roleVal === "all" || !roleVal) ? "all" : normalizeRole(roleVal);
+      var filterNormRole = (roleVal === "all") ? "all" : normalizeRole(roleVal);
 
-      var matchesRole = (filterNormRole === "all") || (uNormRole === filterNormRole) || (u.role === roleVal);
+      var matchesRole = (roleVal === "all") || (uNormRole === filterNormRole) || (u.role === roleVal);
       return matchesSearch && matchesRole;
     });
 
@@ -2146,32 +1960,7 @@
     }
 
     if (!filteredUsers.length) {
-      if (!allUsers.length) {
-        body.innerHTML = '<tr><td colspan="6" class="muted" style="text-align:center; padding: 2.5rem 1rem;">' +
-          '<div style="font-size: 1.1rem; font-weight: 700; color: var(--navy-900); margin-bottom: 0.5rem;">👥 No Users or Team Members Found</div>' +
-          '<p style="color: var(--muted); font-size: 0.88rem; margin-bottom: 1rem;">The users directory is currently unpopulated or initializing.</p>' +
-          '<button class="btn btn-primary btn-sm" id="btn-seed-users-roster" style="margin-right: 0.5rem;">🌱 Populate Default Team &amp; Users</button>' +
-          '<button class="btn btn-outline btn-sm" onclick="openCreateUserModal(null)">➕ Create New User / Staff</button>' +
-        '</td></tr>';
-        var seedBtn = document.getElementById("btn-seed-users-roster");
-        if (seedBtn) {
-          seedBtn.addEventListener("click", function () {
-            seedBtn.disabled = true;
-            seedBtn.textContent = "Populating...";
-            try {
-              var mdb = JSON.parse(localStorage.getItem("cb_mockdb") || "{}");
-              mdb.users = (typeof DEFAULT_USERS !== "undefined") ? DEFAULT_USERS.slice() : [];
-              localStorage.setItem("cb_mockdb", JSON.stringify(mdb));
-            } catch(e) {}
-            loadUsers();
-          });
-        }
-      } else {
-        body.innerHTML = '<tr><td colspan="6" class="muted" style="text-align:center; padding: 2rem 1rem;">' +
-          'No users found matching current filter. ' +
-          '<button class="btn btn-outline btn-sm" style="margin-left:0.5rem;" onclick="var si=document.getElementById(\'users-search-input\'); if(si) si.value=\'\'; var rf=document.getElementById(\'users-role-filter\'); if(rf) rf.value=\'all\'; renderUsers();">Clear Filters</button>' +
-        '</td></tr>';
-      }
+      body.innerHTML = '<tr><td colspan="6" class="muted" style="text-align:center; padding: 2rem 1rem;">No users found matching filter.</td></tr>';
       return;
     }
 
@@ -2333,24 +2122,6 @@
         openCreateUserModal(u);
       });
 
-      var bankUserBtn = document.createElement("button");
-      bankUserBtn.className = "btn btn-outline btn-sm";
-      bankUserBtn.textContent = "🏦 Bank";
-      bankUserBtn.title = "View or setup bank payout account";
-      bankUserBtn.style.padding = "0.2rem 0.45rem";
-      bankUserBtn.style.fontSize = "0.75rem";
-      bankUserBtn.style.marginLeft = "0.3rem";
-      bankUserBtn.style.borderColor = "#059669";
-      bankUserBtn.style.color = "#065f46";
-      bankUserBtn.addEventListener("click", function () {
-        switchTab("bankaccounts");
-        setTimeout(function() {
-          if (typeof openBankAccountModal === "function") {
-            openBankAccountModal(null, u);
-          }
-        }, 150);
-      });
-
       var deleteUserBtn = document.createElement("button");
       deleteUserBtn.className = "btn btn-outline btn-sm";
       deleteUserBtn.textContent = "🗑️";
@@ -2379,7 +2150,6 @@
         actionsTd.appendChild(saveRoleBtn);
         actionsTd.appendChild(assignTaskBtn);
         actionsTd.appendChild(editUserBtn);
-        actionsTd.appendChild(bankUserBtn);
         actionsTd.appendChild(deleteUserBtn);
       } else {
         var roleBadge = document.createElement("span");
@@ -2389,7 +2159,6 @@
         actionsTd.appendChild(roleBadge);
         actionsTd.appendChild(assignTaskBtn);
         actionsTd.appendChild(editUserBtn);
-        actionsTd.appendChild(bankUserBtn);
       }
 
       tr.appendChild(nameTd);
@@ -2407,9 +2176,7 @@
     var modal = document.getElementById("user-docs-modal");
     if (!modal) return;
 
-    modal.classList.remove("hidden");
     modal.classList.add("show");
-    modal.style.display = "flex";
     document.getElementById("ud-title").textContent = "📄 User Document Vault: " + (u.fullName || u.email);
     document.getElementById("ud-subtitle").textContent = "Email: " + u.email + " | Role: " + (u.role || "student") + " | ID: " + u.id;
 
@@ -2424,46 +2191,22 @@
       }
 
       body.innerHTML = docs.map(function (d) {
+        var fileLink = d.fileUrl || d.url || "#";
         var fileName = d.fileName ? esc(d.fileName) : "View File";
         var dateStr = fmtDate(d.uploadedAt || d.createdAt);
         var legState = d.legalizationState || "None";
 
         return '<tr>' +
           '<td><strong>' + esc(d.docType || "Official Document") + '</strong></td>' +
-          '<td><button type="button" class="btn btn-outline btn-sm btn-open-user-doc" data-doc-id="' + esc(d.id) + '" style="color:var(--blue-700); font-weight:600; text-align:left; border:none; background:none; cursor:pointer; padding:0; text-decoration:underline;">📄 ' + fileName + '</button></td>' +
+          '<td><a href="' + esc(fileLink) + '" target="_blank" style="color:var(--blue-700); font-weight:600;">📄 ' + fileName + '</a></td>' +
           '<td>' + dateStr + '</td>' +
           '<td><span class="badge" style="font-size:0.75rem;">' + esc(legState) + '</span></td>' +
-          '<td><button type="button" class="btn btn-dark btn-sm btn-open-user-doc" data-doc-id="' + esc(d.id) + '" style="padding:0.2rem 0.55rem; font-size:0.75rem;">⬇ Download / View</button></td>' +
+          '<td><a href="' + esc(fileLink) + '" target="_blank" class="btn btn-dark btn-sm" style="padding:0.2rem 0.5rem; font-size:0.75rem;">⬇ Download / View</a></td>' +
         '</tr>';
       }).join("");
-
-      body.querySelectorAll(".btn-open-user-doc").forEach(function (btn) {
-        btn.addEventListener("click", function (e) {
-          e.preventDefault();
-          var docId = this.getAttribute("data-doc-id");
-          if (!docId) return;
-          var originalText = this.textContent;
-          this.textContent = "⏳ Opening...";
-          var self = this;
-          cbOpenDocument(docId).catch(function (err) {
-            alert("Could not open document: " + (err ? err.message : "File not found"));
-          }).finally(function () {
-            self.textContent = originalText;
-          });
-        });
-      });
     }).catch(function (err) {
       body.innerHTML = '<tr><td colspan="5" class="muted error">Error loading documents: ' + esc(err.message) + '</td></tr>';
     });
-  }
-
-  function closeUserDocsModal() {
-    var modal = document.getElementById("user-docs-modal");
-    if (modal) {
-      modal.classList.remove("show");
-      modal.classList.add("hidden");
-      modal.style.display = "none";
-    }
   }
 
   function openCreateUserModal(userObj) {
@@ -2511,18 +2254,12 @@
       });
     }
 
-    modal.classList.remove("hidden");
     modal.classList.add("show");
-    modal.style.display = "flex";
   }
 
   function closeCreateUserModal() {
     var modal = document.getElementById("modal-create-user");
-    if (modal) {
-      modal.classList.remove("show");
-      modal.classList.add("hidden");
-      modal.style.display = "none";
-    }
+    if (modal) modal.classList.remove("show");
   }
 
   /* ---------- Messages ---------- */
@@ -2818,12 +2555,7 @@
 
     renderFinModalTables();
 
-    var finModal = document.getElementById("financial-ledger-modal");
-    if (finModal) {
-      finModal.classList.remove("hidden");
-      finModal.classList.add("show");
-      finModal.style.display = "flex";
-    }
+    document.getElementById("financial-ledger-modal").style.display = "flex";
   }
 
   function renderFinModalTables() {
@@ -3112,15 +2844,7 @@
     var cancelBtn = document.getElementById("btn-close-fin-modal");
 
     function closeFinModal() {
-      if (modal) {
-        modal.classList.remove("show");
-        modal.classList.add("hidden");
-        modal.style.display = "none";
-      }
-      var depBox = document.getElementById("fin-add-deposit-box");
-      if (depBox) depBox.style.display = "none";
-      var expBox = document.getElementById("fin-add-expense-box");
-      if (expBox) expBox.style.display = "none";
+      if (modal) modal.style.display = "none";
       activeFinApp = null;
     }
 
@@ -3138,37 +2862,6 @@
       mFinBtn.onclick = function () {
         if (currentApp) {
           openFinancialLedgerModal(currentApp.id);
-        }
-      };
-    }
-
-    // Quick 50k deposit verify & unlock button
-    var quick50kBtn = document.getElementById("btn-quick-verify-50k");
-    if (quick50kBtn) {
-      quick50kBtn.onclick = function () {
-        if (!activeFinApp) return;
-        var today = new Date().toISOString().split("T")[0];
-        // Check if 50k deposit already exists
-        var has50k = activeFinDeposits.some(function (d) { return (parseFloat(d.amount) || 0) >= 50000 && d.status === "Verified"; });
-        if (!has50k) {
-          activeFinDeposits.push({
-            id: "dep_" + Date.now(),
-            date: today,
-            description: "Initial Mandatory Deposit (50k Process Unlock)",
-            amount: 50000,
-            method: "Bank Transfer",
-            ref: "DEP50K-" + Math.random().toString(36).substring(2, 7).toUpperCase(),
-            status: "Verified"
-          });
-        }
-        var reqDepEl = document.getElementById("fin-input-required-deposit");
-        if (reqDepEl) reqDepEl.value = "50000";
-        var depStatEl = document.getElementById("fin-input-deposit-status");
-        if (depStatEl) depStatEl.value = "Deposit Paid";
-        
-        renderFinModalTables();
-        if (typeof showToast === "function") {
-          showToast("⚡ 50,000 Deposit applied! Click 'Save Financial Ledger' to persist changes.");
         }
       };
     }
@@ -3905,17 +3598,11 @@
     }
 
     m.classList.remove("hidden");
-    m.classList.add("show");
-    m.style.display = "flex";
   }
 
   function closeCounselorProfileModal() {
     var m = document.getElementById("modal-counselor-profile");
-    if (m) {
-      m.classList.remove("show");
-      m.classList.add("hidden");
-      m.style.display = "none";
-    }
+    if (m) m.classList.add("hidden");
   }
 
   function handleSaveCounselorProfile(e) {
@@ -3955,17 +3642,11 @@
     document.getElementById("broadcast-subject").value = "";
     document.getElementById("broadcast-body").value = "";
     m.classList.remove("hidden");
-    m.classList.add("show");
-    m.style.display = "flex";
   }
 
   function closeCounselorBroadcastModal() {
     var m = document.getElementById("modal-counselor-broadcast");
-    if (m) {
-      m.classList.remove("show");
-      m.classList.add("hidden");
-      m.style.display = "none";
-    }
+    if (m) m.classList.add("hidden");
   }
 
   function handleDispatchBroadcastEmail(e) {
@@ -4054,12 +3735,12 @@
         document.getElementById("pkg-program").value = "All Degrees (Bachelor & Master)";
         document.getElementById("pkg-desc").value = "";
         document.getElementById("pkg-inclusions").value = "";
-        openPackageEditorModal();
+        modal.style.display = "flex";
       };
     }
 
-    if (closeBtn) closeBtn.onclick = closePackageEditorModal;
-    if (cancelBtn) cancelBtn.onclick = closePackageEditorModal;
+    if (closeBtn) closeBtn.onclick = function () { modal.style.display = "none"; };
+    if (cancelBtn) cancelBtn.onclick = function () { modal.style.display = "none"; };
 
     if (saveBtn) {
       saveBtn.onclick = function () {
@@ -4076,7 +3757,7 @@
 
         api("adminSavePackage", pkgData).then(function () {
           saveBtn.disabled = false;
-          closePackageEditorModal();
+          modal.style.display = "none";
           renderPackagesCards();
           renderCounselorPackagesSummary();
         }).catch(function (err) {
@@ -4141,7 +3822,7 @@
           document.getElementById("pkg-program").value = pkg.targetProgram;
           document.getElementById("pkg-desc").value = pkg.description;
           document.getElementById("pkg-inclusions").value = Array.isArray(pkg.inclusions) ? pkg.inclusions.join("\n") : pkg.inclusions;
-          openPackageEditorModal();
+          document.getElementById("package-editor-modal").style.display = "flex";
         };
       });
 
@@ -4182,6 +3863,7 @@
 
       tbody.innerHTML = docs.map(function (d) {
         var u = userMap[d.userId] || { fullName: d.userName || "Student User", email: d.userEmail || d.userId || "", role: "student" };
+        var fileLink = d.fileUrl || d.url || "#";
         var fileName = d.fileName ? esc(d.fileName) : "View Document";
         var dateStr = fmtDate(d.uploadedAt || d.createdAt);
 
@@ -4190,27 +3872,11 @@
           '<td><span class="muted" style="font-size:0.8rem;">' + esc(u.email) + '</span></td>' +
           '<td><span class="badge-role ' + esc(u.role) + '" style="font-size:0.7rem;">' + esc(u.role) + '</span></td>' +
           '<td><strong>' + esc(d.docType || "Official Document") + '</strong></td>' +
-          '<td><button type="button" class="btn btn-outline btn-sm btn-open-repo-doc" data-doc-id="' + esc(d.id) + '" style="color:var(--blue-700); font-weight:600; text-align:left; border:none; background:none; cursor:pointer; padding:0; text-decoration:underline;">📄 ' + fileName + '</button></td>' +
+          '<td><a href="' + esc(fileLink) + '" target="_blank" style="color:var(--blue-700); font-weight:600;">📄 ' + fileName + '</a></td>' +
           '<td>' + dateStr + '</td>' +
           '<td><span class="badge" style="font-size:0.75rem;">' + esc(d.legalizationState || "None") + '</span></td>' +
         '</tr>';
       }).join("");
-
-      tbody.querySelectorAll(".btn-open-repo-doc").forEach(function (btn) {
-        btn.addEventListener("click", function (e) {
-          e.preventDefault();
-          var docId = this.getAttribute("data-doc-id");
-          if (!docId) return;
-          var originalText = this.textContent;
-          this.textContent = "⏳ Opening...";
-          var self = this;
-          cbOpenDocument(docId).catch(function (err) {
-            alert("Could not open document: " + (err ? err.message : "File not found"));
-          }).finally(function () {
-            self.textContent = originalText;
-          });
-        });
-      });
     }).catch(function (err) {
       tbody.innerHTML = '<tr><td colspan="7" class="muted error">Error loading documents: ' + esc(err.message) + '</td></tr>';
     });
@@ -4504,14 +4170,12 @@
     }
 
     modal.classList.remove("hidden");
-    modal.classList.add("show");
     modal.style.display = "flex";
   }
 
   function closeUniEditorModal() {
     var modal = document.getElementById("modal-uni-editor");
     if (modal) {
-      modal.classList.remove("show");
       modal.classList.add("hidden");
       modal.style.display = "none";
     }
@@ -4552,7 +4216,6 @@
   function getCountryFlag(countryName) {
     if (!countryName) return "🌍";
     var c = countryName.toLowerCase();
-    if (c.indexOf("china") !== -1 || c.indexOf("chinese") !== -1 || c.indexOf("prc") !== -1) return "🇨🇳";
     if (c.indexOf("czech") !== -1) return "🇨🇿";
     if (c.indexOf("germany") !== -1) return "🇩🇪";
     if (c.indexOf("poland") !== -1) return "🇵🇱";
@@ -4736,14 +4399,12 @@
     }
 
     modal.classList.remove("hidden");
-    modal.classList.add("show");
     modal.style.display = "flex";
   }
 
   function closeTestimonialEditorModal() {
     var modal = document.getElementById("modal-testimonial-editor");
     if (modal) {
-      modal.classList.remove("show");
       modal.classList.add("hidden");
       modal.style.display = "none";
     }
@@ -4779,1198 +4440,6 @@
       if (msgEl) msgEl.textContent = "Server error saving video testimonial.";
     });
   }
-
-  /* ============================================================
-     GSTU Seminar & Free Drink Registrations Management
-     ============================================================ */
-  var allSeminarList = [];
-  var _seminarEventsBound = false;
-
-  function initSeminarTab() {
-    if (!_seminarEventsBound) {
-      _seminarEventsBound = true;
-
-      var searchInp = document.getElementById("admin-seminar-search");
-      if (searchInp) searchInp.addEventListener("input", renderAdminSeminarRegistrations);
-
-      var deptFilter = document.getElementById("admin-seminar-dept");
-      if (deptFilter) deptFilter.addEventListener("change", renderAdminSeminarRegistrations);
-
-      var drinkFilter = document.getElementById("admin-seminar-drink");
-      if (drinkFilter) drinkFilter.addEventListener("change", renderAdminSeminarRegistrations);
-
-      var statusFilter = document.getElementById("admin-seminar-status");
-      if (statusFilter) statusFilter.addEventListener("change", renderAdminSeminarRegistrations);
-
-      var refreshBtn = document.getElementById("btn-seminar-refresh");
-      if (refreshBtn) refreshBtn.addEventListener("click", loadAdminSeminarRegistrations);
-
-      var addBtn = document.getElementById("btn-add-seminar-walkin");
-      if (addBtn) addBtn.onclick = function () { openSeminarEditorModal(null); };
-
-      var exportBtn = document.getElementById("btn-export-seminar-csv");
-      if (exportBtn) exportBtn.onclick = exportSeminarCSV;
-
-      var form = document.getElementById("form-seminar-editor");
-      if (form) {
-        form.onsubmit = function (e) {
-          e.preventDefault();
-          saveSeminarEntry();
-        };
-      }
-    }
-
-    loadAdminSeminarRegistrations();
-  }
-
-  function loadAdminSeminarRegistrations() {
-    api("adminListSeminarRegistrations", {}).then(function (res) {
-      if (!res || !res.registrations) return;
-      allSeminarList = res.registrations;
-      updateSeminarStats();
-      populateSeminarDeptDropdown();
-      renderAdminSeminarRegistrations();
-    }).catch(function (err) {
-      console.error("Failed to load seminar registrations:", err);
-    });
-  }
-
-  function updateSeminarStats() {
-    var total = allSeminarList.length;
-    var claimed = allSeminarList.filter(function (x) { return x.freeDrinkClaimed === true; }).length;
-    var pending = total - claimed;
-
-    // Determine top department
-    var deptCounts = {};
-    allSeminarList.forEach(function (x) {
-      var d = (x.department || "Other").trim().toUpperCase();
-      deptCounts[d] = (deptCounts[d] || 0) + 1;
-    });
-    var topDept = "—";
-    var maxCount = 0;
-    Object.keys(deptCounts).forEach(function (d) {
-      if (deptCounts[d] > maxCount) {
-        maxCount = deptCounts[d];
-        topDept = d + " (" + maxCount + ")";
-      }
-    });
-
-    var tEl = document.getElementById("sem-stat-total"); if (tEl) tEl.textContent = total;
-    var cEl = document.getElementById("sem-stat-claimed"); if (cEl) cEl.textContent = claimed;
-    var pEl = document.getElementById("sem-stat-pending"); if (pEl) pEl.textContent = pending;
-    var dEl = document.getElementById("sem-stat-topdept"); if (dEl) dEl.textContent = topDept;
-
-    var badge = document.getElementById("admin-seminar-tab-badge");
-    if (badge) badge.textContent = total;
-  }
-
-  function populateSeminarDeptDropdown() {
-    var deptSel = document.getElementById("admin-seminar-dept");
-    if (!deptSel) return;
-    var curVal = deptSel.value;
-
-    var depts = {};
-    allSeminarList.forEach(function (x) {
-      if (x.department) depts[x.department.trim()] = true;
-    });
-
-    var optsHtml = '<option value="">🏛️ All Departments</option>';
-    Object.keys(depts).sort().forEach(function (d) {
-      optsHtml += '<option value="' + esc(d) + '">' + esc(d) + '</option>';
-    });
-    deptSel.innerHTML = optsHtml;
-    deptSel.value = curVal;
-  }
-
-  function renderAdminSeminarRegistrations() {
-    var tbody = document.getElementById("admin-seminar-tbody");
-    if (!tbody) return;
-
-    var searchVal = (document.getElementById("admin-seminar-search") ? document.getElementById("admin-seminar-search").value : "").toLowerCase().trim();
-    var deptVal = document.getElementById("admin-seminar-dept") ? document.getElementById("admin-seminar-dept").value : "";
-    var drinkVal = document.getElementById("admin-seminar-drink") ? document.getElementById("admin-seminar-drink").value : "";
-    var statusVal = document.getElementById("admin-seminar-status") ? document.getElementById("admin-seminar-status").value : "";
-
-    var filtered = allSeminarList.filter(function (item) {
-      if (deptVal && item.department !== deptVal) return false;
-      if (drinkVal && String(item.freeDrinkChoice || "").toLowerCase().indexOf(drinkVal.toLowerCase()) === -1) return false;
-      if (statusVal === "claimed" && !item.freeDrinkClaimed) return false;
-      if (statusVal === "pending" && item.freeDrinkClaimed) return false;
-
-      if (searchVal) {
-        var str = [
-          item.fullName,
-          item.studentId,
-          item.email,
-          item.phone,
-          item.ticketCode,
-          item.department,
-          item.targetCountry
-        ].join(" ").toLowerCase();
-        if (str.indexOf(searchVal) === -1) return false;
-      }
-      return true;
-    });
-
-    var countBadge = document.getElementById("admin-seminar-count-badge");
-    if (countBadge) {
-      countBadge.textContent = filtered.length + " / " + allSeminarList.length + " Attendees";
-    }
-
-    if (filtered.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 2.5rem;" class="muted">No seminar registrations found matching the filters.</td></tr>';
-      return;
-    }
-
-    var html = filtered.map(function (item) {
-      var isClaimed = item.freeDrinkClaimed === true;
-      var drinkPill = isClaimed
-        ? '<button class="btn btn-xs btn-toggle-drink" data-id="' + esc(item.id) + '" data-claimed="true" style="background:#dcfce7; color:#166534; border:1px solid #86efac; font-weight:800; border-radius:999px; padding:3px 10px; cursor:pointer;" title="Click to unmark as claimed">🥤 CLAIMED ✓</button>'
-        : '<button class="btn btn-xs btn-toggle-drink" data-id="' + esc(item.id) + '" data-claimed="false" style="background:#fef3c7; color:#92400e; border:1px solid #fcd34d; font-weight:800; border-radius:999px; padding:3px 10px; cursor:pointer;" title="Click to mark as claimed">⏳ PENDING (Claim)</button>';
-
-      var cleanPhone = String(item.phone || "").replace(/[^0-9+]/g, "");
-      var waLink = cleanPhone ? 'https://wa.me/' + cleanPhone.replace("+", "") + '?text=' + encodeURIComponent("Hello " + item.fullName + ", confirming your Special Seminar Registration & Free Drink Pass at GSTU (Ticket: " + (item.ticketCode || item.id) + ").") : "#";
-
-      return '<tr style="border-bottom: 1px solid var(--line);">' +
-        '<td style="padding: 0.75rem 0.85rem; vertical-align: top;">' +
-          '<div style="font-weight: 800; color: #0369a1; font-family: monospace; font-size: 0.92rem;">' + esc(item.ticketCode || item.id) + '</div>' +
-          '<div style="font-size: 0.75rem; color: var(--muted); margin-top: 2px;">' + fmtDate(item.createdAt || item.registeredAt) + '</div>' +
-        '</td>' +
-        '<td style="padding: 0.75rem 0.85rem; vertical-align: top;">' +
-          '<div style="font-weight: 800; color: var(--blue-900);">' + esc(item.fullName) + '</div>' +
-          '<div style="font-size: 0.78rem; color: #475569; font-weight: 600;">ID: ' + esc(item.studentId || "N/A") + '</div>' +
-        '</td>' +
-        '<td style="padding: 0.75rem 0.85rem; vertical-align: top;">' +
-          '<span class="badge" style="background:#f1f5f9; color:#1e293b; font-weight:700; font-size:0.78rem;">' + esc(item.department) + '</span>' +
-          '<div style="font-size: 0.78rem; color: var(--muted); margin-top: 2px;">' + esc(item.academicYear || "4th Year") + '</div>' +
-        '</td>' +
-        '<td style="padding: 0.75rem 0.85rem; vertical-align: top;">' +
-          '<div style="font-size: 0.82rem; color: #0f172a;"><a href="mailto:' + esc(item.email) + '" style="color:#0284c7; text-decoration:none;">' + esc(item.email) + '</a></div>' +
-          '<div style="font-size: 0.8rem; color: #475569; margin-top: 2px; display:flex; align-items:center; gap:4px;">' +
-            '<span>' + esc(item.phone) + '</span>' +
-            (cleanPhone ? '<a href="' + esc(waLink) + '" target="_blank" rel="noopener noreferrer" style="font-size:0.75rem; text-decoration:none;" title="Chat on WhatsApp">💬</a>' : '') +
-          '</div>' +
-        '</td>' +
-        '<td style="padding: 0.75rem 0.85rem; vertical-align: top;">' +
-          '<div style="font-weight: 700; color: #1e293b;">' + esc(item.targetCountry || "Czech Republic") + '</div>' +
-          '<div style="font-size: 0.78rem; color: var(--muted);">' + esc(item.studyLevel || "Bachelor / Master") + '</div>' +
-        '</td>' +
-        '<td style="padding: 0.75rem 0.85rem; text-align: center; vertical-align: top;">' +
-          '<div style="font-size: 0.8rem; font-weight: 700; margin-bottom: 4px; color: #0369a1;">' + esc(item.freeDrinkChoice || "Cold Coffee") + '</div>' +
-          drinkPill +
-        '</td>' +
-        '<td style="padding: 0.75rem 0.85rem; text-align: right; vertical-align: top;">' +
-          '<div style="display: inline-flex; gap: 4px;">' +
-            '<button class="btn btn-outline btn-xs btn-edit-seminar" data-id="' + esc(item.id) + '" style="font-weight: 700;">✏️ Edit</button>' +
-            '<button class="btn btn-outline btn-xs btn-del-seminar" data-id="' + esc(item.id) + '" style="color: #dc2626; border-color: #fca5a5; font-weight: 700;">🗑️</button>' +
-          '</div>' +
-        '</td>' +
-      '</tr>';
-    }).join("");
-
-    tbody.innerHTML = html;
-
-    // Attach Toggle Drink Claimed listener
-    tbody.querySelectorAll(".btn-toggle-drink").forEach(function (btn) {
-      btn.onclick = function () {
-        var id = this.getAttribute("data-id");
-        var currentClaimed = this.getAttribute("data-claimed") === "true";
-        toggleSeminarDrinkClaimed(id, !currentClaimed);
-      };
-    });
-
-    // Attach Edit listener
-    tbody.querySelectorAll(".btn-edit-seminar").forEach(function (btn) {
-      btn.onclick = function () {
-        var id = this.getAttribute("data-id");
-        var match = allSeminarList.filter(function (x) { return x.id === id; })[0];
-        if (match) openSeminarEditorModal(match);
-      };
-    });
-
-    // Attach Delete listener
-    tbody.querySelectorAll(".btn-del-seminar").forEach(function (btn) {
-      btn.onclick = function () {
-        var id = this.getAttribute("data-id");
-        if (confirm("Are you sure you want to delete this seminar registration?")) {
-          api("adminDeleteSeminarRegistration", { id: id }).then(function (res) {
-            if (res && res.ok) {
-              if (typeof showToast === "function") showToast("Registration deleted!", "success");
-              loadAdminSeminarRegistrations();
-            } else {
-              alert("Failed to delete registration.");
-            }
-          });
-        }
-      };
-    });
-  }
-
-  function toggleSeminarDrinkClaimed(id, newStatus) {
-    api("adminUpdateSeminarRegistration", { id: id, freeDrinkClaimed: newStatus }).then(function (res) {
-      if (res && res.ok) {
-        if (typeof showToast === "function") {
-          showToast(newStatus ? "🥤 Free Drink Pass marked as CLAIMED!" : "⏳ Free Drink Pass marked as PENDING", "success");
-        }
-        loadAdminSeminarRegistrations();
-      }
-    }).catch(function (err) {
-      alert("Error updating drink claim status: " + err.message);
-    });
-  }
-
-  function openSeminarEditorModal(item) {
-    var modal = document.getElementById("modal-seminar-editor");
-    if (!modal) return;
-
-    var titleEl = document.getElementById("modal-seminar-title");
-    var idEl = document.getElementById("sem-edit-id");
-    var nameEl = document.getElementById("sem-edit-name");
-    var idNumEl = document.getElementById("sem-edit-studentid");
-    var deptEl = document.getElementById("sem-edit-dept");
-    var yearEl = document.getElementById("sem-edit-year");
-    var emailEl = document.getElementById("sem-edit-email");
-    var phoneEl = document.getElementById("sem-edit-phone");
-    var countryEl = document.getElementById("sem-edit-country");
-    var drinkEl = document.getElementById("sem-edit-drink");
-    var claimedEl = document.getElementById("sem-edit-claimed");
-    var notesEl = document.getElementById("sem-edit-notes");
-    var msgEl = document.getElementById("sem-modal-msg");
-
-    if (msgEl) msgEl.textContent = "";
-
-    if (item) {
-      titleEl.textContent = "✏️ Edit GSTU Seminar Registration (" + (item.ticketCode || item.id) + ")";
-      idEl.value = item.id || "";
-      nameEl.value = item.fullName || "";
-      idNumEl.value = item.studentId || "";
-      deptEl.value = item.department || "";
-      yearEl.value = item.academicYear || "4th Year";
-      emailEl.value = item.email || "";
-      phoneEl.value = item.phone || "";
-      countryEl.value = item.targetCountry || "Czech Republic";
-      drinkEl.value = item.freeDrinkChoice || "Cold Coffee";
-      claimedEl.checked = item.freeDrinkClaimed === true;
-      notesEl.value = item.notes || "";
-    } else {
-      titleEl.textContent = "🎓 Walk-in / On-Spot GSTU Seminar Registration";
-      idEl.value = "";
-      nameEl.value = "";
-      idNumEl.value = "";
-      deptEl.value = "CSE";
-      yearEl.value = "4th Year";
-      emailEl.value = "";
-      phoneEl.value = "";
-      countryEl.value = "Czech Republic";
-      drinkEl.value = "Cold Coffee";
-      claimedEl.checked = true; // Walk-ins at counter get drink immediately
-      notesEl.value = "On-spot counter registration";
-    }
-
-    modal.classList.remove("hidden");
-    modal.classList.add("show");
-    modal.style.display = "flex";
-  }
-
-  function closeSeminarEditorModal() {
-    var modal = document.getElementById("modal-seminar-editor");
-    if (modal) {
-      modal.classList.remove("show");
-      modal.classList.add("hidden");
-      modal.style.display = "none";
-    }
-  }
-
-  function saveSeminarEntry() {
-    var msgEl = document.getElementById("sem-modal-msg");
-    if (msgEl) msgEl.textContent = "Saving registration...";
-
-    var payload = {
-      id: document.getElementById("sem-edit-id").value,
-      fullName: document.getElementById("sem-edit-name").value,
-      studentId: document.getElementById("sem-edit-studentid").value,
-      department: document.getElementById("sem-edit-dept").value,
-      academicYear: document.getElementById("sem-edit-year").value,
-      email: document.getElementById("sem-edit-email").value,
-      phone: document.getElementById("sem-edit-phone").value,
-      targetCountry: document.getElementById("sem-edit-country").value,
-      freeDrinkChoice: document.getElementById("sem-edit-drink").value,
-      freeDrinkClaimed: document.getElementById("sem-edit-claimed").checked,
-      notes: document.getElementById("sem-edit-notes").value
-    };
-
-    api("adminSaveSeminarRegistration", payload).then(function (res) {
-      if (res && res.ok) {
-        if (msgEl) msgEl.textContent = "Saved!";
-        if (typeof showToast === "function") showToast("GSTU Seminar registration saved!", "success");
-        closeSeminarEditorModal();
-        loadAdminSeminarRegistrations();
-      } else {
-        if (msgEl) msgEl.textContent = "Error saving registration.";
-      }
-    }).catch(function (err) {
-      if (msgEl) msgEl.textContent = "Server error: " + err.message;
-    });
-  }
-
-  function exportSeminarCSV() {
-    if (!allSeminarList || !allSeminarList.length) {
-      alert("No seminar registrations to export.");
-      return;
-    }
-
-    var csvData = allSeminarList.map(function (x) {
-      return {
-        "Ticket Code": x.ticketCode || x.id,
-        "Student Full Name": x.fullName,
-        "GSTU Student ID": x.studentId,
-        "Department": x.department,
-        "Academic Year": x.academicYear,
-        "Email Address": x.email,
-        "Phone / WhatsApp": x.phone,
-        "Target Study Country": x.targetCountry,
-        "Free Drink Choice": x.freeDrinkChoice,
-        "Drink Pass Claimed": x.freeDrinkClaimed ? "YES (CLAIMED)" : "NO (PENDING)",
-        "Registered At": x.registeredAt || x.createdAt,
-        "Questions & Notes": x.notes || ""
-      };
-    });
-
-    triggerDownload(csvData, "GSTU-Special-Seminar-Registrations-FreeDrinks", "csv");
-  }
-
-  /* ============================================================
-     12. Team Bank Accounts Management (Encrypted Financial Vault)
-     ============================================================ */
-  var allBankAccounts = [];
-  var allBankAuditLogs = [];
-  var bankAccountsInitialized = false;
-
-  function initBankAccountsTab() {
-    if (!bankAccountsInitialized) {
-      bankAccountsInitialized = true;
-      bindBankAccountEvents();
-    }
-    populateBankMemberDropdown();
-    loadBankAccounts();
-  }
-
-  function bindBankAccountEvents() {
-    var searchInput = document.getElementById("bank-search-input");
-    if (searchInput) {
-      searchInput.addEventListener("input", function () {
-        renderBankAccounts();
-      });
-    }
-
-    var roleFilter = document.getElementById("bank-role-filter");
-    if (roleFilter) {
-      roleFilter.addEventListener("change", function () {
-        renderBankAccounts();
-      });
-    }
-
-    var statusFilter = document.getElementById("bank-status-filter");
-    if (statusFilter) {
-      statusFilter.addEventListener("change", function () {
-        renderBankAccounts();
-      });
-    }
-
-    var currencyFilter = document.getElementById("bank-currency-filter");
-    if (currencyFilter) {
-      currencyFilter.addEventListener("change", function () {
-        renderBankAccounts();
-      });
-    }
-
-    var exportCsvBtn = document.getElementById("btn-bank-export-csv");
-    if (exportCsvBtn) {
-      exportCsvBtn.addEventListener("click", function () {
-        exportBankDatabaseCsv();
-      });
-    }
-
-    var refreshBtn = document.getElementById("btn-bank-refresh");
-    if (refreshBtn) {
-      refreshBtn.addEventListener("click", function () {
-        loadBankAccounts(true);
-      });
-    }
-
-    var addBtn = document.getElementById("btn-add-bank-account");
-    if (addBtn) {
-      addBtn.addEventListener("click", function () {
-        openBankAccountModal();
-      });
-    }
-
-    var auditBtn = document.getElementById("btn-bank-audit-logs");
-    if (auditBtn) {
-      auditBtn.addEventListener("click", function () {
-        openAuditLogsModal();
-      });
-    }
-
-    var closeBankModalBtn = document.getElementById("btn-close-bank-modal");
-    if (closeBankModalBtn) {
-      closeBankModalBtn.addEventListener("click", closeBankAccountModal);
-    }
-    var cancelBankModalBtn = document.getElementById("btn-cancel-bank-modal");
-    if (cancelBankModalBtn) {
-      cancelBankModalBtn.addEventListener("click", closeBankAccountModal);
-    }
-
-    var formBank = document.getElementById("form-bank-account");
-    if (formBank) {
-      formBank.addEventListener("submit", saveBankAccount);
-    }
-
-    var memberSelect = document.getElementById("bank-member-select");
-    if (memberSelect) {
-      memberSelect.addEventListener("change", function () {
-        var uid = this.value;
-        if (!uid) return;
-        var found = (allUsers || []).find(function (u) { return u.id === uid; });
-        if (found) {
-          document.getElementById("bank-user-id").value = found.id || "";
-          document.getElementById("bank-member-name").value = found.fullName || found.email || "";
-          document.getElementById("bank-member-email").value = found.email || "";
-          if (found.role) {
-            var roleEl = document.getElementById("bank-member-role");
-            if (roleEl) roleEl.value = found.role;
-          }
-          var benEl = document.getElementById("bank-beneficiary-name");
-          if (benEl && !benEl.value) {
-            benEl.value = found.fullName || "";
-          }
-        }
-      });
-    }
-
-    // Live IBAN formatting & check
-    var ibanInput = document.getElementById("bank-iban");
-    var ibanFeedback = document.getElementById("bank-iban-feedback");
-    if (ibanInput) {
-      ibanInput.addEventListener("input", function () {
-        var val = this.value.toUpperCase().replace(/[^A-Z0-9]/g, "");
-        this.value = val;
-        if (ibanFeedback) {
-          if (!val) {
-            ibanFeedback.textContent = "";
-          } else if (val.length < 15 || val.length > 34) {
-            ibanFeedback.textContent = "Length: " + val.length + " chars (IBANs are 15-34 chars)";
-            ibanFeedback.style.color = "#d97706";
-          } else {
-            ibanFeedback.textContent = "✓ Format looks valid (" + val.substring(0, 2) + ")";
-            ibanFeedback.style.color = "#16a34a";
-          }
-        }
-      });
-    }
-
-    // Reveal modal close
-    var closeRevealBtn = document.getElementById("btn-close-reveal-modal");
-    if (closeRevealBtn) closeRevealBtn.addEventListener("click", closeRevealModal);
-    var doneRevealBtn = document.getElementById("btn-done-reveal-modal");
-    if (doneRevealBtn) doneRevealBtn.addEventListener("click", closeRevealModal);
-
-    // Reveal copy buttons
-    var copyIbanBtn = document.getElementById("btn-copy-iban");
-    if (copyIbanBtn) {
-      copyIbanBtn.addEventListener("click", function () {
-        var ibanText = document.getElementById("reveal-iban").textContent.trim();
-        if (ibanText && ibanText !== "-") {
-          navigator.clipboard.writeText(ibanText).then(function () {
-            copyIbanBtn.textContent = "✓ Copied!";
-            setTimeout(function () { copyIbanBtn.textContent = "📋 Copy IBAN"; }, 2000);
-          });
-        }
-      });
-    }
-
-    var copySwiftBtn = document.getElementById("btn-copy-swift");
-    if (copySwiftBtn) {
-      copySwiftBtn.addEventListener("click", function () {
-        var swiftText = document.getElementById("reveal-swift-bic").textContent.trim();
-        if (swiftText && swiftText !== "-") {
-          navigator.clipboard.writeText(swiftText).then(function () {
-            copySwiftBtn.textContent = "✓ Copied!";
-            setTimeout(function () { copySwiftBtn.textContent = "📋 Copy"; }, 2000);
-          });
-        }
-      });
-    }
-
-    // Audit logs modal
-    var closeAuditBtn = document.getElementById("btn-close-audit-modal");
-    if (closeAuditBtn) closeAuditBtn.addEventListener("click", closeAuditLogsModal);
-    var doneAuditBtn = document.getElementById("btn-done-audit-modal");
-    if (doneAuditBtn) doneAuditBtn.addEventListener("click", closeAuditLogsModal);
-    var refreshAuditBtn = document.getElementById("btn-audit-refresh");
-    if (refreshAuditBtn) refreshAuditBtn.addEventListener("click", loadAuditLogs);
-    var searchAuditInput = document.getElementById("audit-search-input");
-    if (searchAuditInput) {
-      searchAuditInput.addEventListener("input", function () {
-        renderAuditLogs();
-      });
-    }
-  }
-
-  function populateBankMemberDropdown() {
-    var select = document.getElementById("bank-member-select");
-    if (!select) return;
-
-    var currentVal = select.value;
-    select.innerHTML = '<option value="">-- Choose Team Member from Directory --</option>';
-
-    if (!allUsers || !allUsers.length) {
-      api("adminListUsers").then(function (res) {
-        if (res && res.users) {
-          allUsers = res.users;
-          populateBankMemberDropdown();
-        }
-      }).catch(function () {});
-      return;
-    }
-
-    // Allow all users, staff, counselors, and applicants
-    var teamMembers = (allUsers || []).slice().sort(function (a, b) {
-      return (a.fullName || a.email || "").localeCompare(b.fullName || b.email || "");
-    });
-
-    teamMembers.forEach(function (u) {
-      var opt = document.createElement("option");
-      opt.value = u.id;
-      opt.textContent = (u.fullName || u.email) + " (" + (u.role || "student/user") + " • " + u.email + ")";
-      if (currentVal && currentVal === u.id) opt.selected = true;
-      select.appendChild(opt);
-    });
-  }
-
-  function loadBankAccounts(notify) {
-    var body = document.getElementById("bank-body");
-    if (body) {
-      body.innerHTML = '<tr><td colspan="7" class="muted" style="text-align:center; padding: 2rem 1rem;">Loading secure bank accounts from vault...</td></tr>';
-    }
-
-    api("getTeamBankAccounts", { currentRole: currentActiveRole }).then(function (res) {
-      allBankAccounts = (res && res.accounts) ? res.accounts : [];
-      renderBankAccounts();
-      updateBankMetrics();
-      if (notify && typeof showToast === "function") {
-        showToast("Bank accounts reloaded successfully.", "info");
-      }
-    }).catch(function (err) {
-      console.error("Load bank accounts error:", err);
-      if (body) {
-        body.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#dc2626; padding: 2rem 1rem;">Could not load bank accounts: ' + esc(err.message) + '</td></tr>';
-      }
-    });
-  }
-
-  function updateBankMetrics() {
-    var total = allBankAccounts.length;
-    var verified = allBankAccounts.filter(function (a) { return a.status === "verified"; }).length;
-    var pending = allBankAccounts.filter(function (a) { return a.status === "pending"; }).length;
-    var deactivated = allBankAccounts.filter(function (a) { return a.status === "deactivated"; }).length;
-
-    var mTotal = document.getElementById("bank-metric-total");
-    if (mTotal) mTotal.textContent = total;
-    var mVer = document.getElementById("bank-metric-verified");
-    if (mVer) mVer.textContent = verified;
-    var mPen = document.getElementById("bank-metric-pending");
-    if (mPen) mPen.textContent = pending;
-    var mDeact = document.getElementById("bank-metric-deactivated");
-    if (mDeact) mDeact.textContent = deactivated;
-  }
-
-  function renderBankAccounts() {
-    var body = document.getElementById("bank-body");
-    if (!body) return;
-
-    var searchVal = (document.getElementById("bank-search-input") ? document.getElementById("bank-search-input").value.trim().toLowerCase() : "");
-    var roleVal = (document.getElementById("bank-role-filter") ? document.getElementById("bank-role-filter").value : "all");
-    var statusVal = (document.getElementById("bank-status-filter") ? document.getElementById("bank-status-filter").value : "all");
-    var currVal = (document.getElementById("bank-currency-filter") ? document.getElementById("bank-currency-filter").value : "all");
-
-    var filtered = allBankAccounts.filter(function (acc) {
-      if (roleVal !== "all") {
-        var r = (acc.userRole || "").toLowerCase();
-        if (roleVal === "student" && r !== "student" && r !== "user" && r !== "applicant") return false;
-        if (roleVal === "counselor" && r.indexOf("counselor") === -1 && r.indexOf("agent") === -1) return false;
-        if (roleVal === "staff" && r.indexOf("staff") === -1 && r.indexOf("admission") === -1 && r.indexOf("finance") === -1) return false;
-        if (roleVal === "admin" && r.indexOf("admin") === -1) return false;
-      }
-      if (statusVal !== "all" && acc.status !== statusVal) return false;
-      if (currVal !== "all" && acc.currency !== currVal) return false;
-      if (searchVal) {
-        var str = ((acc.userName || "") + " " + (acc.userEmail || "") + " " + (acc.bankName || "") + " " + (acc.beneficiaryName || "") + " " + (acc.maskedIban || "")).toLowerCase();
-        if (str.indexOf(searchVal) === -1) return false;
-      }
-      return true;
-    });
-
-    var countBadge = document.getElementById("bank-count-badge");
-    if (countBadge) countBadge.textContent = filtered.length + " / " + allBankAccounts.length;
-
-    if (!filtered.length) {
-      body.innerHTML = '<tr><td colspan="7" class="muted" style="text-align:center; padding: 2.5rem 1rem;">No bank accounts found matching criteria. Click <strong>➕ Add Team Bank Account</strong> above to register details.</td></tr>';
-      return;
-    }
-
-    body.innerHTML = "";
-
-    filtered.forEach(function (acc) {
-      var tr = document.createElement("tr");
-      if (acc.status === "deactivated") {
-        tr.style.opacity = "0.75";
-        tr.style.background = "#fef2f2";
-      }
-
-      // Member
-      var tdMember = document.createElement("td");
-      var roleBadge = '<span class="badge" style="font-size:0.72rem; padding:1px 6px; background:#e0e7ff; color:#3730a3; border-radius:4px; margin-left:4px;">' + esc(acc.userRole || "staff") + '</span>';
-      tdMember.innerHTML = '<div style="font-weight:700; color:var(--blue-900);">' + esc(acc.userName || "Unnamed Member") + roleBadge + '</div>' +
-                           '<div style="font-size:0.8rem; color:var(--muted);">' + esc(acc.userEmail || "") + '</div>';
-
-      // Beneficiary & Bank
-      var tdBank = document.createElement("td");
-      tdBank.innerHTML = '<div style="font-weight:600;">' + esc(acc.beneficiaryName || "—") + '</div>' +
-                         '<div style="font-size:0.8rem; color:var(--muted);">' + esc(acc.bankName || "—") + ' (' + esc(acc.bankCountry || "CZ") + ')</div>';
-
-      // Masked IBAN / Account
-      var tdIban = document.createElement("td");
-      var ibanDisplay = acc.maskedIban || "—";
-      var accNumDisplay = acc.maskedAccountNumber ? '<div style="font-size:0.78rem; color:var(--muted);">Acc: ' + esc(acc.maskedAccountNumber) + '</div>' : '';
-      var swiftDisplay = acc.swiftBic ? '<div style="font-size:0.75rem; color:#475569; font-weight:600;">SWIFT: ' + esc(acc.swiftBic) + '</div>' : '';
-      tdIban.innerHTML = '<code style="font-size:0.86rem; font-weight:700; background:#f1f5f9; padding:2px 6px; border-radius:4px; color:#0f172a;">' + esc(ibanDisplay) + '</code>' + accNumDisplay + swiftDisplay;
-
-      // Currency & Purpose
-      var tdCurr = document.createElement("td");
-      tdCurr.innerHTML = '<span class="badge" style="background:#0284c7; color:white; font-size:0.78rem; font-weight:800; padding:2px 7px;">' + esc(acc.currency || "CZK") + '</span>' +
-                         '<div style="font-size:0.78rem; color:var(--muted); margin-top:3px;">' + esc(acc.accountType || "Commission Payout") + '</div>';
-
-      // Status
-      var tdStatus = document.createElement("td");
-      if (acc.status === "verified") {
-        tdStatus.innerHTML = '<span class="badge" style="background:#dcfce7; color:#15803d; border:1px solid #86efac; font-weight:800; font-size:0.8rem; padding:3px 8px; border-radius:999px;">🟢 Verified</span>';
-      } else if (acc.status === "deactivated") {
-        tdStatus.innerHTML = '<span class="badge" style="background:#fee2e2; color:#b91c1c; border:1px solid #fca5a5; font-weight:800; font-size:0.8rem; padding:3px 8px; border-radius:999px;">⛔ Deactivated</span>';
-      } else {
-        tdStatus.innerHTML = '<span class="badge" style="background:#fef3c7; color:#b45309; border:1px solid #fcd34d; font-weight:800; font-size:0.8rem; padding:3px 8px; border-radius:999px;">⏳ Pending</span>';
-      }
-
-      // Verification details
-      var tdAudit = document.createElement("td");
-      if (acc.verifiedAt) {
-        tdAudit.innerHTML = '<div style="font-size:0.78rem; color:#15803d; font-weight:600;">Verified by: ' + esc(acc.verifiedBy || "Admin") + '</div>' +
-                            '<div style="font-size:0.72rem; color:var(--muted);">' + formatDate(acc.verifiedAt) + '</div>';
-      } else if (acc.deactivatedAt) {
-        tdAudit.innerHTML = '<div style="font-size:0.78rem; color:#b91c1c; font-weight:600;">Revoked: ' + esc(acc.deactivationReason || "Departed") + '</div>' +
-                            '<div style="font-size:0.72rem; color:var(--muted);">' + formatDate(acc.deactivatedAt) + '</div>';
-      } else {
-        tdAudit.innerHTML = '<span style="font-size:0.78rem; color:var(--muted);">Registered ' + formatDate(acc.createdAt) + '</span>';
-      }
-
-      // Actions
-      var tdActions = document.createElement("td");
-      tdActions.style.textAlign = "right";
-      tdActions.style.whiteSpace = "nowrap";
-
-      // 1. Reveal Details
-      var btnReveal = document.createElement("button");
-      btnReveal.className = "btn btn-outline btn-xs";
-      btnReveal.style.fontSize = "0.75rem";
-      btnReveal.style.padding = "0.25rem 0.5rem";
-      btnReveal.style.marginRight = "0.3rem";
-      btnReveal.style.borderColor = "#f59e0b";
-      btnReveal.style.color = "#b45309";
-      btnReveal.style.fontWeight = "700";
-      btnReveal.textContent = "👁️ Reveal";
-      btnReveal.title = "Decrypt & view full IBAN (Audit Logged)";
-      btnReveal.addEventListener("click", function () {
-        revealBankAccount(acc.id);
-      });
-      tdActions.appendChild(btnReveal);
-
-      // 2. Edit Profile
-      var btnEdit = document.createElement("button");
-      btnEdit.className = "btn btn-outline btn-xs";
-      btnEdit.style.fontSize = "0.75rem";
-      btnEdit.style.padding = "0.25rem 0.5rem";
-      btnEdit.style.marginRight = "0.3rem";
-      btnEdit.textContent = "✏️ Edit";
-      btnEdit.addEventListener("click", function () {
-        openBankAccountModal(acc);
-      });
-      tdActions.appendChild(btnEdit);
-
-      // 3. Verify Account (if not verified)
-      if (acc.status !== "verified") {
-        var btnVerify = document.createElement("button");
-        btnVerify.className = "btn btn-xs";
-        btnVerify.style.fontSize = "0.75rem";
-        btnVerify.style.padding = "0.25rem 0.5rem";
-        btnVerify.style.marginRight = "0.3rem";
-        btnVerify.style.background = "#16a34a";
-        btnVerify.style.color = "white";
-        btnVerify.style.borderColor = "#15803d";
-        btnVerify.style.fontWeight = "700";
-        btnVerify.textContent = "✅ Verify";
-        btnVerify.title = "Verify bank ownership & authorize for commission payouts";
-        btnVerify.addEventListener("click", function () {
-          verifyBankAccount(acc.id);
-        });
-        tdActions.appendChild(btnVerify);
-      }
-
-      // 4. Deactivate Account (Access Revocation)
-      if (acc.status !== "deactivated") {
-        var btnDeact = document.createElement("button");
-        btnDeact.className = "btn btn-outline btn-xs";
-        btnDeact.style.fontSize = "0.75rem";
-        btnDeact.style.padding = "0.25rem 0.5rem";
-        btnDeact.style.marginRight = "0.3rem";
-        btnDeact.style.borderColor = "#ef4444";
-        btnDeact.style.color = "#dc2626";
-        btnDeact.textContent = "⛔ Revoke";
-        btnDeact.title = "Revoke payout eligibility (e.g. staff departed)";
-        btnDeact.addEventListener("click", function () {
-          deactivateBankAccount(acc.id);
-        });
-        tdActions.appendChild(btnDeact);
-      }
-
-      // 5. Delete (Super admin only)
-      var normRole = normalizeRole(currentActiveRole);
-      if (normRole === "super_admin") {
-        var btnDel = document.createElement("button");
-        btnDel.className = "btn btn-outline btn-xs";
-        btnDel.style.fontSize = "0.75rem";
-        btnDel.style.padding = "0.25rem 0.4rem";
-        btnDel.style.borderColor = "#cbd5e1";
-        btnDel.style.color = "#64748b";
-        btnDel.textContent = "🗑️";
-        btnDel.title = "Permanently delete record from vault";
-        btnDel.addEventListener("click", function () {
-          deleteBankAccount(acc.id);
-        });
-        tdActions.appendChild(btnDel);
-      }
-
-      tr.appendChild(tdMember);
-      tr.appendChild(tdBank);
-      tr.appendChild(tdIban);
-      tr.appendChild(tdCurr);
-      tr.appendChild(tdStatus);
-      tr.appendChild(tdAudit);
-      tr.appendChild(tdActions);
-
-      body.appendChild(tr);
-    });
-  }
-
-  function openBankAccountModal(account, prefillUser) {
-    var modal = document.getElementById("modal-bank-account");
-    if (!modal) return;
-
-    var titleEl = document.getElementById("modal-bank-title");
-    var form = document.getElementById("form-bank-account");
-    if (form) form.reset();
-
-    var msgEl = document.getElementById("bank-modal-msg");
-    if (msgEl) msgEl.textContent = "";
-
-    var ibanFeedback = document.getElementById("bank-iban-feedback");
-    if (ibanFeedback) ibanFeedback.textContent = "";
-
-    populateBankMemberDropdown();
-
-    if (account) {
-      if (titleEl) titleEl.textContent = "✏️ Edit Team Bank Account";
-      document.getElementById("bank-account-id").value = account.id || "";
-      document.getElementById("bank-user-id").value = account.userId || "";
-      document.getElementById("bank-member-name").value = account.userName || "";
-      document.getElementById("bank-member-email").value = account.userEmail || "";
-      document.getElementById("bank-member-role").value = account.userRole || "counselor";
-      document.getElementById("bank-beneficiary-name").value = account.beneficiaryName || "";
-      document.getElementById("bank-name").value = account.bankName || "";
-      document.getElementById("bank-country").value = account.bankCountry || "Czech Republic";
-      document.getElementById("bank-currency").value = account.currency || "CZK";
-      document.getElementById("bank-account-type").value = account.accountType || "Commission & Salary Payout";
-      document.getElementById("bank-notes").value = account.notes || "";
-      document.getElementById("bank-swift-bic").value = account.swiftBic || "";
-      document.getElementById("bank-iban").placeholder = account.maskedIban ? "Leave blank to keep (" + account.maskedIban + ")" : "e.g. CZ6508000000001928374650";
-      document.getElementById("bank-iban").value = "";
-      document.getElementById("bank-account-number").value = "";
-      if (document.getElementById("bank-member-select")) {
-        document.getElementById("bank-member-select").value = account.userId || "";
-      }
-    } else {
-      if (titleEl) titleEl.textContent = "🏦 Add Team Bank Account";
-      document.getElementById("bank-account-id").value = "";
-      document.getElementById("bank-user-id").value = "";
-      document.getElementById("bank-iban").placeholder = "e.g. CZ6508000000001928374650";
-
-      if (prefillUser) {
-        document.getElementById("bank-user-id").value = prefillUser.id || "";
-        document.getElementById("bank-member-name").value = prefillUser.fullName || prefillUser.email || "";
-        document.getElementById("bank-member-email").value = prefillUser.email || "";
-        document.getElementById("bank-member-role").value = prefillUser.role || "counselor";
-        document.getElementById("bank-beneficiary-name").value = prefillUser.fullName || "";
-        if (document.getElementById("bank-member-select")) {
-          document.getElementById("bank-member-select").value = prefillUser.id || "";
-        }
-      }
-    }
-
-    modal.classList.remove("hidden");
-    modal.style.display = "flex";
-  }
-
-  function closeBankAccountModal() {
-    var modal = document.getElementById("modal-bank-account");
-    if (modal) {
-      modal.classList.add("hidden");
-      modal.style.display = "none";
-    }
-  }
-
-  function saveBankAccount(e) {
-    if (e) e.preventDefault();
-
-    var msgEl = document.getElementById("bank-modal-msg");
-    var saveBtn = document.getElementById("btn-save-bank-modal");
-
-    var accountId = document.getElementById("bank-account-id").value.trim();
-    var userId = document.getElementById("bank-user-id").value.trim();
-    var userName = document.getElementById("bank-member-name").value.trim();
-    var userEmail = document.getElementById("bank-member-email").value.trim();
-    var userRole = document.getElementById("bank-member-role").value;
-    var beneficiaryName = document.getElementById("bank-beneficiary-name").value.trim();
-    var bankName = document.getElementById("bank-name").value.trim();
-    var bankCountry = document.getElementById("bank-country").value;
-    var currency = document.getElementById("bank-currency").value;
-    var accountType = document.getElementById("bank-account-type").value;
-    var iban = document.getElementById("bank-iban").value.trim();
-    var accountNumber = document.getElementById("bank-account-number").value.trim();
-    var swiftBic = document.getElementById("bank-swift-bic").value.trim();
-    var notes = document.getElementById("bank-notes").value.trim();
-
-    if (!userName || !userEmail) {
-      alert("Please provide the team member's full name and email.");
-      return;
-    }
-    if (!beneficiaryName || !bankName) {
-      alert("Please provide the beneficiary full name and bank institution name.");
-      return;
-    }
-
-    // For new accounts, IBAN is required
-    if (!accountId && !iban && !accountNumber) {
-      alert("Please enter a valid IBAN or account number for this bank profile.");
-      return;
-    }
-
-    if (msgEl) msgEl.textContent = "🔒 Encrypting & saving to vault...";
-    if (saveBtn) saveBtn.disabled = true;
-
-    var payload = {
-      id: accountId || undefined,
-      userId: userId || undefined,
-      userName: userName,
-      userEmail: userEmail,
-      userRole: userRole,
-      beneficiaryName: beneficiaryName,
-      bankName: bankName,
-      bankCountry: bankCountry,
-      currency: currency,
-      accountType: accountType,
-      iban: iban || undefined,
-      accountNumber: accountNumber || undefined,
-      swiftBic: swiftBic || undefined,
-      notes: notes
-    };
-
-    api("saveTeamBankAccount", { account: payload, currentRole: currentActiveRole }).then(function (res) {
-      if (res && res.ok) {
-        if (msgEl) msgEl.textContent = "Saved securely!";
-        if (typeof showToast === "function") {
-          showToast("🔒 Bank details encrypted & securely stored in vault.", "success");
-        }
-        closeBankAccountModal();
-        loadBankAccounts();
-      } else {
-        if (msgEl) msgEl.textContent = "Error: " + (res.error || "Failed to save");
-      }
-    }).catch(function (err) {
-      if (msgEl) msgEl.textContent = "Server error: " + err.message;
-    }).finally(function () {
-      if (saveBtn) saveBtn.disabled = false;
-    });
-  }
-
-  function revealBankAccount(accountId) {
-    var reason = prompt("Security Audit Protocol:\nPlease state the operational business reason for unmasking this bank account (e.g. 'Processing monthly commission payout via corporate banking'):", "Processing commission payout");
-    if (reason === null) return; // cancelled
-    if (!reason.trim()) reason = "Administrative payout verification";
-
-    api("revealTeamBankAccount", { accountId: accountId, reason: reason, currentRole: currentActiveRole }).then(function (res) {
-      if (res && res.ok && res.account) {
-        var acc = res.account;
-        document.getElementById("reveal-member-name").textContent = (acc.userName || "Staff Member") + " (" + (acc.userEmail || "") + ")";
-        document.getElementById("reveal-beneficiary-name").textContent = acc.beneficiaryName || "—";
-        document.getElementById("reveal-bank-name").textContent = (acc.bankName || "—") + " • " + (acc.bankCountry || "Czech Republic");
-        document.getElementById("reveal-iban").textContent = acc.iban || "—";
-        document.getElementById("reveal-account-number").textContent = acc.accountNumber || "—";
-        document.getElementById("reveal-swift-bic").textContent = acc.swiftBic || "—";
-        document.getElementById("reveal-currency-type").textContent = (acc.currency || "CZK") + " • " + (acc.accountType || "Commission Payout");
-
-        var modal = document.getElementById("modal-reveal-bank");
-        if (modal) {
-          modal.classList.remove("hidden");
-          modal.style.display = "flex";
-        }
-        if (typeof showToast === "function") {
-          showToast("👁️ Decrypted bank details displayed. Action logged to audit trail.", "info");
-        }
-      } else {
-        alert("Failed to decrypt bank account: " + (res && res.error ? res.error : "Unknown error"));
-      }
-    }).catch(function (err) {
-      alert("Security Error: " + err.message);
-    });
-  }
-
-  function closeRevealModal() {
-    var modal = document.getElementById("modal-reveal-bank");
-    if (modal) {
-      modal.classList.add("hidden");
-      modal.style.display = "none";
-    }
-  }
-
-  function verifyBankAccount(accountId) {
-    var acc = allBankAccounts.find(function (a) { return a.id === accountId; });
-    var name = acc ? (acc.userName || acc.userEmail) : "this account";
-    if (!confirm("Confirm Verification:\nHave you verified that the bank details for " + name + " match corporate records and official payout verification?\n\nThis will mark the account as Cleared for Payouts.")) {
-      return;
-    }
-
-    api("verifyTeamBankAccount", { accountId: accountId, currentRole: currentActiveRole }).then(function (res) {
-      if (res && res.ok) {
-        if (typeof showToast === "function") {
-          showToast("✅ Bank account verified and cleared for payouts.", "success");
-        }
-        loadBankAccounts();
-      } else {
-        alert("Verification failed: " + (res && res.error ? res.error : "Error"));
-      }
-    }).catch(function (err) {
-      alert("Error: " + err.message);
-    });
-  }
-
-  function deactivateBankAccount(accountId) {
-    var reason = prompt("Access Revocation Protocol:\nPlease specify the reason for deactivating this bank account (e.g. 'Staff member departed', 'Requested account update', 'Suspected inaccuracy'):", "Staff member departed");
-    if (reason === null) return;
-
-    api("deactivateTeamBankAccount", { accountId: accountId, reason: reason, currentRole: currentActiveRole }).then(function (res) {
-      if (res && res.ok) {
-        if (typeof showToast === "function") {
-          showToast("⛔ Bank account deactivated and revoked from payouts.", "info");
-        }
-        loadBankAccounts();
-      } else {
-        alert("Revocation failed: " + (res && res.error ? res.error : "Error"));
-      }
-    }).catch(function (err) {
-      alert("Error: " + err.message);
-    });
-  }
-
-  function deleteBankAccount(accountId) {
-    if (!confirm("Permanent Deletion Warning:\nAre you sure you want to completely remove this bank account record from the encrypted vault?\n\nNote: A deletion event will still be logged to the immutable security audit trail.")) {
-      return;
-    }
-
-    api("deleteTeamBankAccount", { accountId: accountId, currentRole: currentActiveRole }).then(function (res) {
-      if (res && res.ok) {
-        if (typeof showToast === "function") {
-          showToast("🗑️ Bank account record deleted.", "info");
-        }
-        loadBankAccounts();
-      } else {
-        alert("Delete failed: " + (res && res.error ? res.error : "Error"));
-      }
-    }).catch(function (err) {
-      alert("Error: " + err.message);
-    });
-  }
-
-  function exportBankDatabaseCsv() {
-    api("exportAllBankRecords", { currentRole: currentActiveRole }).then(function (blob) {
-      if (blob instanceof Blob) {
-        var url = window.URL.createObjectURL(blob);
-        var a = document.createElement("a");
-        a.href = url;
-        a.download = "czechbridge-bank-database-" + new Date().toISOString().slice(0, 10) + ".csv";
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        window.URL.revokeObjectURL(url);
-        if (typeof showToast === "function") {
-          showToast("📥 Exported Bank Database successfully.", "success");
-        }
-      } else {
-        throw new Error("Invalid blob returned");
-      }
-    }).catch(function (err) {
-      console.warn("Server CSV export error, generating client-side CSV:", err);
-      var headers = ["ID", "User / Member Name", "User Email", "Role", "Beneficiary", "Bank Name", "Country", "Currency", "Masked IBAN", "Masked Account #", "SWIFT/BIC", "Account Purpose", "Status", "Created At", "Updated At"];
-      var rows = (allBankAccounts || []).map(function (a) {
-        return [
-          a.id || "",
-          '"' + (a.userName || "").replace(/"/g, '""') + '"',
-          a.userEmail || "",
-          a.userRole || "",
-          '"' + (a.beneficiaryName || "").replace(/"/g, '""') + '"',
-          '"' + (a.bankName || "").replace(/"/g, '""') + '"',
-          a.bankCountry || "",
-          a.currency || "",
-          a.maskedIban || "",
-          a.maskedAccountNumber || "",
-          a.swiftBic || "",
-          '"' + (a.accountType || "").replace(/"/g, '""') + '"',
-          a.status || "",
-          a.createdAt || "",
-          a.updatedAt || ""
-        ].join(",");
-      });
-      var csvContent = headers.join(",") + "\n" + rows.join("\n");
-      var blob2 = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-      var url2 = window.URL.createObjectURL(blob2);
-      var a2 = document.createElement("a");
-      a2.href = url2;
-      a2.download = "czechbridge-bank-database-" + new Date().toISOString().slice(0, 10) + ".csv";
-      document.body.appendChild(a2);
-      a2.click();
-      document.body.removeChild(a2);
-      window.URL.revokeObjectURL(url2);
-      if (typeof showToast === "function") {
-        showToast("📥 Exported Bank Database CSV successfully.", "success");
-      }
-    });
-  }
-
-  function openAuditLogsModal() {
-    var modal = document.getElementById("modal-bank-audit-logs");
-    if (modal) {
-      modal.classList.remove("hidden");
-      modal.style.display = "flex";
-    }
-    loadAuditLogs();
-  }
-
-  function closeAuditLogsModal() {
-    var modal = document.getElementById("modal-bank-audit-logs");
-    if (modal) {
-      modal.classList.add("hidden");
-      modal.style.display = "none";
-    }
-  }
-
-  function loadAuditLogs() {
-    var body = document.getElementById("audit-logs-body");
-    if (body) {
-      body.innerHTML = '<tr><td colspan="5" class="muted" style="text-align:center; padding:2rem 1rem;">Loading security audit logs...</td></tr>';
-    }
-
-    api("getBankAuditLogs", { currentRole: currentActiveRole }).then(function (res) {
-      allBankAuditLogs = (res && res.logs) ? res.logs : [];
-      renderAuditLogs();
-    }).catch(function (err) {
-      if (body) {
-        body.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#dc2626; padding:2rem 1rem;">Failed to fetch audit logs: ' + esc(err.message) + '</td></tr>';
-      }
-    });
-  }
-
-  function renderAuditLogs() {
-    var body = document.getElementById("audit-logs-body");
-    if (!body) return;
-
-    var searchVal = (document.getElementById("audit-search-input") ? document.getElementById("audit-search-input").value.trim().toLowerCase() : "");
-
-    var filtered = allBankAuditLogs.filter(function (l) {
-      if (!searchVal) return true;
-      var str = ((l.action || "") + " " + (l.actorEmail || "") + " " + (l.targetUserName || "") + " " + (l.targetUserEmail || "") + " " + (l.details ? JSON.stringify(l.details) : "")).toLowerCase();
-      return str.indexOf(searchVal) !== -1;
-    });
-
-    if (!filtered.length) {
-      body.innerHTML = '<tr><td colspan="5" class="muted" style="text-align:center; padding:2rem 1rem;">No audit logs match filter criteria.</td></tr>';
-      return;
-    }
-
-    body.innerHTML = "";
-
-    filtered.forEach(function (log) {
-      var tr = document.createElement("tr");
-
-      // Timestamp
-      var tdTime = document.createElement("td");
-      var d = new Date(log.timestamp);
-      tdTime.innerHTML = '<span style="font-family:monospace; font-size:0.75rem; color:#475569;">' + (isNaN(d) ? esc(log.timestamp) : d.toLocaleString("en-GB")) + '</span>';
-
-      // Action Badge
-      var tdAction = document.createElement("td");
-      var badgeStyle = "background:#e2e8f0; color:#334155;";
-      if (log.action === "REVEAL_BANK_DETAILS") {
-        badgeStyle = "background:#fef3c7; color:#b45309; border:1px solid #fde68a;";
-      } else if (log.action === "VERIFY_BANK_ACCOUNT") {
-        badgeStyle = "background:#dcfce7; color:#15803d; border:1px solid #86efac;";
-      } else if (log.action === "DEACTIVATE_BANK_ACCOUNT") {
-        badgeStyle = "background:#fee2e2; color:#b91c1c; border:1px solid #fca5a5;";
-      } else if (log.action === "CREATE_BANK_ACCOUNT") {
-        badgeStyle = "background:#ecfdf5; color:#065f46; border:1px solid #a7f3d0;";
-      }
-      tdAction.innerHTML = '<span class="badge" style="' + badgeStyle + ' font-size:0.74rem; font-weight:800; padding:2px 6px;">' + esc(log.action) + '</span>';
-
-      // Actor
-      var tdActor = document.createElement("td");
-      tdActor.innerHTML = '<div style="font-weight:700; color:var(--blue-900); font-size:0.8rem;">' + esc(log.actorEmail || "unknown") + '</div>' +
-                          '<span class="badge" style="font-size:0.7rem; padding:1px 5px; background:#f1f5f9;">' + esc(log.actorRole || "admin") + '</span>';
-
-      // Target
-      var tdTarget = document.createElement("td");
-      tdTarget.innerHTML = '<div style="font-weight:600; font-size:0.8rem;">' + esc(log.targetUserName || "—") + '</div>' +
-                           '<div style="font-size:0.75rem; color:var(--muted);">' + esc(log.targetUserEmail || "") + '</div>';
-
-      // Details
-      var tdDetails = document.createElement("td");
-      var det = log.details || {};
-      var detailsText = "";
-      if (det.reason) detailsText += '<strong>Reason:</strong> ' + esc(det.reason) + '<br>';
-      if (det.bankName) detailsText += 'Bank: ' + esc(det.bankName) + ' (' + esc(det.currency || "CZK") + ')<br>';
-      if (det.maskedIban) detailsText += 'IBAN: <code>' + esc(det.maskedIban) + '</code>';
-      if (!detailsText) detailsText = '<span class="muted">—</span>';
-      tdDetails.innerHTML = '<div style="font-size:0.78rem; line-height:1.4;">' + detailsText + '</div>';
-
-      tr.appendChild(tdTime);
-      tr.appendChild(tdAction);
-      tr.appendChild(tdActor);
-      tr.appendChild(tdTarget);
-      tr.appendChild(tdDetails);
-
-      body.appendChild(tr);
-    });
-  }
-
-  // Export functions to window if needed
-  window.initBankAccountsTab = initBankAccountsTab;
-  window.openBankAccountModal = openBankAccountModal;
 
 })();
 

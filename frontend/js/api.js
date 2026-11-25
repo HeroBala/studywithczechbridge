@@ -307,39 +307,11 @@ var EUROPE_GENERAL_STEPS = [
   { step: 8, id: "eu_gen_arrival", title: "Arrival & Residence Permit Card Pick-up", category: "Phase 4: Arrival", desc: "Airport pickup, check into dorm, municipal address registration, and pick up Residence Permit Card!" }
 ];
 
-// 🇩🇰 Denmark Higher Education, Optagelse.dk & SIRI ST1 Study Residence Permit Track
-var DENMARK_STEPS = [
-  { step: 1, id: "dk_screening", title: "Academic Assessment & English Language Verification", category: "Phase 1: Screening", desc: "Evaluate upper secondary diploma (Gymnasium equivalent) / Bachelor degree transcripts and English proficiency (IELTS 6.5+ / TOEFL iBT 83+)." },
-  { step: 2, id: "dk_optagelse", title: "Optagelse.dk / Direct University Portal Dossier", category: "Phase 1: Application", desc: "Compile certified course syllabus, statement of purpose, and submit application through Optagelse.dk or university portal by March 15 (autumn intake)." },
-  { step: 3, id: "dk_admission_offer", title: "Offer of Admission (Optagelsesbrev) & Acceptance", category: "Phase 2: Admission", desc: "Receive conditional or unconditional admission offer from Danish university and formally accept study place." },
-  { step: 4, id: "dk_tuition_deposit", title: "Tuition Fee Settlement & Payment Receipt", category: "Phase 2: Payment", desc: "Non-EU/EEA students pay 1st semester/annual tuition fee (typically DKK 45,000–120,000) to activate university's part of the SIRI visa process." },
-  { step: 5, id: "dk_siri_st1", title: "SIRI Case Order ID Creation & ST1 Form (Part 1 & 2)", category: "Phase 3: Visa (SIRI)", desc: "University initiates Part 1 of Form ST1 on SIRI online portal. Student pays Case Order ID fee (approx. DKK 2,490) and completes Part 2 with financial statements." },
-  { step: 6, id: "dk_biometrics", title: "VFS Denmark Embassy Biometrics & Document Submission", category: "Phase 3: Biometrics", desc: "Book appointment at nearest Danish diplomatic mission or VFS Visa Application Centre to submit biometric features (fingerprints and facial photo)." },
-  { step: 7, id: "dk_permit_decision", title: "SIRI ST1 Residence Permit Approval & Flight to Denmark", category: "Phase 4: Approval", desc: "Receive SIRI ST1 Residence & Work Permit approval letter. Book flight to Copenhagen (CPH), Billund, or Aarhus." },
-  { step: 8, id: "dk_cpr_yellow_card", title: "Arrival, CPR Registration, MitID & Yellow Health Card", category: "Phase 4: Settlement", desc: "Register residential address at International Citizen Service (ICS) or Borgerservice, obtain Danish CPR civil registration number, MitID, and Sundhedskort (Yellow Health Card)." }
-];
-
-// 🇨🇳 China Higher Education, CSC Scholarship & X1/X2 Study Visa Track
-var CHINA_STEPS = [
-  { step: 1, id: "cn_profile", title: "Academic Assessment & CSC / University Scholarship Screening", category: "Phase 1: Eligibility", desc: "Evaluate academic transcripts (CGPA 3.0+), English proficiency / HSK level, and eligibility for Chinese Government Scholarship (CSC Type A/B), Silk Road Scholarship, or University Presidential Scholarships." },
-  { step: 2, id: "cn_university_matching", title: "Double First-Class University & Major Selection", category: "Phase 1: Matching", desc: "Select top Project 985/211 universities (e.g. Tsinghua, Peking, Zhejiang, Fudan, SJTU, BUAA, Harbin) across Computer Science, AI, Mechanical Engineering, MBBS Medicine, or International Business." },
-  { step: 3, id: "cn_documents", title: "Document Legalization, Study Plan & Recommendations", category: "Phase 1: Documentation", desc: "Assemble notarized educational certificates, 800+ word study proposal / statement of purpose, two formal recommendation letters from professors, and Police Clearance Certificate (PCC)." },
-  { step: 4, id: "cn_physical_exam", title: "Foreigner Physical Examination Record", category: "Phase 2: Medical", desc: "Undergo mandatory official Foreigner Physical Examination at designated government clinic with required blood test, chest X-ray, and ECG documentation." },
-  { step: 5, id: "cn_cucas_portal", title: "CUCAS / University International Student Portal Submission", category: "Phase 2: Application", desc: "Submit formal application dossier directly to university International College portal or CUCAS system with application fee payment." },
-  { step: 6, id: "cn_admission_jw202", title: "Official Admission Notice & Form JW201/JW202 Issuance", category: "Phase 2: Offer & JW202", desc: "University reviews credentials and Ministry of Education issues official Admission Notice and State-approved Visa Application Form JW201 (CSC) or JW202 (Self-funded)." },
-  { step: 7, id: "cn_cvasc_visa", title: "Chinese Visa Application Service Center (CVASC) Submission", category: "Phase 3: Visa", desc: "Submit original JW201/JW202 form, admission letter, passport, and biometric appointment at the Chinese Embassy or CVASC Center for Long-Term X1 Study Visa." },
-  { step: 8, id: "cn_visa_stamped", title: "X1 Study Visa Approved & Flight to China", category: "Phase 3: Approval", desc: "Collect passport with stamped X1 Long-Term Student Visa (valid for 30 days entry window) and book flight to Beijing, Shanghai, Guangzhou, or Hangzhou." },
-  { step: 9, id: "cn_arrival_police", title: "Arrival in China & 24h Police Accommodation Registration", category: "Phase 4: Arrival", desc: "Fly to China, airport pickup, check-in to campus international student dormitory, and complete mandatory 24-hour accommodation registration at local police station." },
-  { step: 10, id: "cn_residence_permit", title: "Health Quarantine Re-Check & PSB Foreigner Residence Permit", category: "Phase 4: Residence", desc: "Complete entry health verification at local International Travel Healthcare Center and obtain multi-year Foreigner Residence Permit from Public Security Bureau (PSB Exit-Entry Administration)!" }
-];
-
 function getStudentTrackSteps(dataObj) {
   if (!dataObj) return ADMISSION_20_STEPS;
   var country = (dataObj.targetCountry || dataObj.country || dataObj.program || "").toLowerCase();
   var track = (dataObj.serviceTrack || dataObj.level || "").toLowerCase();
 
-  if (country.indexOf("china") !== -1 || country.indexOf("chinese") !== -1 || country.indexOf("prc") !== -1) return CHINA_STEPS;
-  if (country.indexOf("denmark") !== -1 || country.indexOf("danmark") !== -1) return DENMARK_STEPS;
   if (country.indexOf("germany") !== -1 || country.indexOf("deutschland") !== -1) return GERMANY_STEPS;
   if (country.indexOf("uk") !== -1 || country.indexOf("united kingdom") !== -1 || country.indexOf("britain") !== -1) return UK_STEPS;
   if (country.indexOf("ireland") !== -1 || country.indexOf("eire") !== -1) return IRELAND_STEPS;
@@ -405,59 +377,76 @@ var DEFAULT_PACKAGES = [
       "Foreigners Police Residence Registration in Brno",
       "24/7 Personal Counselor Support throughout 1st Academic Year"
     ]
-  },
-  {
-    id: "pkg-china",
-    name: "China Higher Education & CSC Scholarship Package",
-    priceEur: 1650,
-    advisorCommission: 350,
-    targetProgram: "CSC / Double First-Class Track",
-    description: "End-to-end guidance for Chinese university admission, CSC/provincial scholarship screening, Foreigner Physical Exam, JW202 visa processing, and arrival support.",
-    inclusions: [
-      "Project 985/211 Double First-Class University & Major Matching",
-      "CSC Scholarship / University Presidential Waiver Eligibility Screening",
-      "800+ Word Statement of Purpose & Professor Recommendation Letters Review",
-      "Foreigner Physical Examination (Medical Form) Guidance",
-      "CUCAS / University International College Portal Submission",
-      "JW201 / JW202 State Visa Form Tracking & CVASC Embassy Visa Prep",
-      "Airport Greeting in Beijing / Shanghai & 24h Police Accommodation Registration"
-    ]
   }
 ];
 
 var DEFAULT_UNIVERSITIES = [
-  // 🇨🇳 China (Double First-Class World-Class Universities)
-  { id: "uni-cn-1", country: "China", countryTotalUniv: 3012, name: "Tsinghua University (Beijing)", website: "https://www.tsinghua.edu.cn/en", type: "Public", scienceSubjects: 60, commerceSubjects: 40, artsSubjects: 35, engineeringSubjects: 95, tuitionFees: "¥26,000 – ¥40,000/yr (~€3,300 – €5,200) / Full CSC Scholarship" },
-  { id: "uni-cn-2", country: "China", countryTotalUniv: 3012, name: "Peking University (Beijing)", website: "https://www.pku.edu.cn/en", type: "Public", scienceSubjects: 70, commerceSubjects: 50, artsSubjects: 65, engineeringSubjects: 30, tuitionFees: "¥26,000 – ¥45,000/yr (~€3,300 – €5,800) / CSC Scholarship" },
-  { id: "uni-cn-3", country: "China", countryTotalUniv: 3012, name: "Zhejiang University (Hangzhou)", website: "https://www.zju.edu.cn/english", type: "Public", scienceSubjects: 55, commerceSubjects: 35, artsSubjects: 40, engineeringSubjects: 85, tuitionFees: "¥19,800 – ¥32,800/yr (~€2,500 – €4,200) / CSC" },
-  { id: "uni-cn-4", country: "China", countryTotalUniv: 3012, name: "Shanghai Jiao Tong University (SJTU)", website: "https://en.sjtu.edu.cn", type: "Public", scienceSubjects: 52, commerceSubjects: 38, artsSubjects: 25, engineeringSubjects: 90, tuitionFees: "¥24,800 – ¥38,000/yr (~€3,200 – €4,900) / CSC" },
-  { id: "uni-cn-5", country: "China", countryTotalUniv: 3012, name: "Fudan University (Shanghai)", website: "https://www.fudan.edu.cn/en", type: "Public", scienceSubjects: 50, commerceSubjects: 55, artsSubjects: 45, engineeringSubjects: 30, tuitionFees: "¥23,000 – ¥42,000/yr (~€2,900 – €5,400) / CSC" },
-  { id: "uni-cn-6", country: "China", countryTotalUniv: 3012, name: "Beihang University (BUAA - Beijing)", website: "https://ev.buaa.edu.cn", type: "Public", scienceSubjects: 40, commerceSubjects: 15, artsSubjects: 10, engineeringSubjects: 85, tuitionFees: "¥25,000 – ¥35,000/yr (~€3,200 – €4,500) / CSC" },
-  { id: "uni-cn-7", country: "China", countryTotalUniv: 3012, name: "Univ. of Science and Technology of China (USTC)", website: "https://en.ustc.edu.cn", type: "Public", scienceSubjects: 65, commerceSubjects: 15, artsSubjects: 8, engineeringSubjects: 75, tuitionFees: "¥26,000 – ¥36,000/yr / Full CSC Stipend" },
-  { id: "uni-cn-8", country: "China", countryTotalUniv: 3012, name: "Harbin Institute of Technology (HIT)", website: "https://en.hit.edu.cn", type: "Public", scienceSubjects: 45, commerceSubjects: 18, artsSubjects: 12, engineeringSubjects: 90, tuitionFees: "¥22,000 – ¥34,000/yr / CSC Scholarship" },
-
-  // 🇨🇿 Czech Republic (Accredited European Higher Education)
+  // 🇨🇿 Czech Republic (26 Universities Total)
   { id: "uni-cz-1", country: "Czech Republic", countryTotalUniv: 26, name: "Charles University (Prague)", website: "https://cuni.cz", type: "Public", scienceSubjects: 45, commerceSubjects: 30, artsSubjects: 38, engineeringSubjects: 22, tuitionFees: "Free (Czech) / €3,000 – €15,000/yr (English)" },
   { id: "uni-cz-2", country: "Czech Republic", countryTotalUniv: 26, name: "Masaryk University (Brno)", website: "https://www.muni.cz", type: "Public", scienceSubjects: 40, commerceSubjects: 28, artsSubjects: 35, engineeringSubjects: 18, tuitionFees: "Free (Czech) / €2,500 – €11,500/yr (English)" },
   { id: "uni-cz-3", country: "Czech Republic", countryTotalUniv: 26, name: "Czech Technical University in Prague (CTU)", website: "https://www.cvut.cz", type: "Public", scienceSubjects: 30, commerceSubjects: 10, artsSubjects: 6, engineeringSubjects: 60, tuitionFees: "Free (Czech) / €2,200 – €5,500/yr (English)" },
   { id: "uni-cz-4", country: "Czech Republic", countryTotalUniv: 26, name: "Brno University of Technology (BUT)", website: "https://www.vut.cz", type: "Public", scienceSubjects: 25, commerceSubjects: 12, artsSubjects: 8, engineeringSubjects: 52, tuitionFees: "Free (Czech) / €2,000 – €5,000/yr (English)" },
   { id: "uni-cz-5", country: "Czech Republic", countryTotalUniv: 26, name: "Prague University of Economics and Business (VŠE)", website: "https://www.vse.cz", type: "Public", scienceSubjects: 10, commerceSubjects: 55, artsSubjects: 12, engineeringSubjects: 5, tuitionFees: "Free (Czech) / €2,500 – €5,000/yr (English)" },
   { id: "uni-cz-6", country: "Czech Republic", countryTotalUniv: 26, name: "Mendel University in Brno", website: "https://mendelu.cz", type: "Public", scienceSubjects: 32, commerceSubjects: 20, artsSubjects: 10, engineeringSubjects: 15, tuitionFees: "Free (Czech) / €1,800 – €4,000/yr (English)" },
-  { id: "uni-cz-7", country: "Czech Republic", countryTotalUniv: 26, name: "Palacký University Olomouc", website: "https://www.upol.cz/en", type: "Public", scienceSubjects: 35, commerceSubjects: 18, artsSubjects: 40, engineeringSubjects: 12, tuitionFees: "Free (Czech) / €2,500 – €10,500/yr (English)" },
-  { id: "uni-cz-8", country: "Czech Republic", countryTotalUniv: 26, name: "University of New York in Prague (UNYP)", website: "https://www.unyp.cz", type: "Private", scienceSubjects: 8, commerceSubjects: 30, artsSubjects: 22, engineeringSubjects: 0, tuitionFees: "€6,800 – €10,500/yr" }
+  { id: "uni-cz-7", country: "Czech Republic", countryTotalUniv: 26, name: "University of New York in Prague (UNYP)", website: "https://www.unyp.cz", type: "Private", scienceSubjects: 8, commerceSubjects: 30, artsSubjects: 22, engineeringSubjects: 0, tuitionFees: "€6,800 – €10,500/yr" },
+  { id: "uni-cz-8", country: "Czech Republic", countryTotalUniv: 26, name: "Anglo-American University (AAU)", website: "https://www.aau.edu", type: "Private", scienceSubjects: 5, commerceSubjects: 25, artsSubjects: 30, engineeringSubjects: 0, tuitionFees: "€7,500 – €12,000/yr" },
+
+  // 🇩🇪 Germany (422 Universities Total)
+  { id: "uni-de-1", country: "Germany", countryTotalUniv: 422, name: "Technical University of Munich (TUM)", website: "https://www.tum.de", type: "Public", scienceSubjects: 65, commerceSubjects: 35, artsSubjects: 15, engineeringSubjects: 85, tuitionFees: "€0 – €6,000/yr" },
+  { id: "uni-de-2", country: "Germany", countryTotalUniv: 422, name: "Ludwig Maximilian University of Munich (LMU)", website: "https://www.lmu.de", type: "Public", scienceSubjects: 70, commerceSubjects: 40, artsSubjects: 60, engineeringSubjects: 10, tuitionFees: "€0 – €1,500/yr" },
+  { id: "uni-de-3", country: "Germany", countryTotalUniv: 422, name: "RWTH Aachen University", website: "https://www.rwth-aachen.de", type: "Public", scienceSubjects: 45, commerceSubjects: 18, artsSubjects: 12, engineeringSubjects: 90, tuitionFees: "€0 – €1,000/yr" },
+  { id: "uni-de-4", country: "Germany", countryTotalUniv: 422, name: "GISMA Business School", website: "https://www.gisma.com", type: "Private", scienceSubjects: 10, commerceSubjects: 35, artsSubjects: 5, engineeringSubjects: 12, tuitionFees: "€11,000 – €16,000/yr" },
+
+  // 🇵🇱 Poland (130 Universities Total)
+  { id: "uni-pl-1", country: "Poland", countryTotalUniv: 130, name: "Jagiellonian University (Krakow)", website: "https://www.uj.edu.pl", type: "Public", scienceSubjects: 42, commerceSubjects: 25, artsSubjects: 36, engineeringSubjects: 15, tuitionFees: "€2,000 – €4,500/yr" },
+  { id: "uni-pl-2", country: "Poland", countryTotalUniv: 130, name: "University of Warsaw", website: "https://www.uw.edu.pl", type: "Public", scienceSubjects: 50, commerceSubjects: 35, artsSubjects: 45, engineeringSubjects: 10, tuitionFees: "€1,800 – €4,200/yr" },
+  { id: "uni-pl-3", country: "Poland", countryTotalUniv: 130, name: "Warsaw University of Technology", website: "https://www.pw.edu.pl", type: "Public", scienceSubjects: 28, commerceSubjects: 12, artsSubjects: 6, engineeringSubjects: 65, tuitionFees: "€2,200 – €4,800/yr" },
+  { id: "uni-pl-4", country: "Poland", countryTotalUniv: 130, name: "Kozminski University", website: "https://www.kozminski.edu.pl", type: "Private", scienceSubjects: 5, commerceSubjects: 48, artsSubjects: 10, engineeringSubjects: 0, tuitionFees: "€4,500 – €8,000/yr" },
+
+  // 🇦🇹 Austria (70 Universities Total)
+  { id: "uni-at-1", country: "Austria", countryTotalUniv: 70, name: "University of Vienna", website: "https://www.univie.ac.at", type: "Public", scienceSubjects: 60, commerceSubjects: 35, artsSubjects: 65, engineeringSubjects: 0, tuitionFees: "€1,500/yr (Non-EU)" },
+  { id: "uni-at-2", country: "Austria", countryTotalUniv: 70, name: "TU Wien", website: "https://www.tuwien.at", type: "Public", scienceSubjects: 35, commerceSubjects: 10, artsSubjects: 5, engineeringSubjects: 60, tuitionFees: "€1,500/yr (Non-EU)" },
+  { id: "uni-at-3", country: "Austria", countryTotalUniv: 70, name: "MODUL University Vienna", website: "https://www.modul.ac.at", type: "Private", scienceSubjects: 5, commerceSubjects: 28, artsSubjects: 15, engineeringSubjects: 0, tuitionFees: "€9,800 – €14,000/yr" },
+
+  // 🇮🇹 Italy (98 Universities Total)
+  { id: "uni-it-1", country: "Italy", countryTotalUniv: 98, name: "University of Bologna", website: "https://www.unibo.it", type: "Public", scienceSubjects: 55, commerceSubjects: 35, artsSubjects: 60, engineeringSubjects: 40, tuitionFees: "€1,000 – €3,800/yr" },
+  { id: "uni-it-2", country: "Italy", countryTotalUniv: 98, name: "Politecnico di Milano", website: "https://www.polimi.it", type: "Public", scienceSubjects: 30, commerceSubjects: 15, artsSubjects: 20, engineeringSubjects: 75, tuitionFees: "€1,200 – €3,900/yr" },
+  { id: "uni-it-3", country: "Italy", countryTotalUniv: 98, name: "Bocconi University", website: "https://www.unibocconi.eu", type: "Private", scienceSubjects: 10, commerceSubjects: 60, artsSubjects: 15, engineeringSubjects: 0, tuitionFees: "€14,000 – €18,000/yr" },
+
+  // 🇫🇷 France (120 Universities Total)
+  { id: "uni-fr-1", country: "France", countryTotalUniv: 120, name: "Sorbonne University (Paris)", website: "https://www.sorbonne-universite.fr", type: "Public", scienceSubjects: 65, commerceSubjects: 20, artsSubjects: 55, engineeringSubjects: 25, tuitionFees: "€2,770 – €3,770/yr" },
+  { id: "uni-fr-2", country: "France", countryTotalUniv: 120, name: "HEC Paris Business School", website: "https://www.hec.edu", type: "Private", scienceSubjects: 5, commerceSubjects: 50, artsSubjects: 10, engineeringSubjects: 0, tuitionFees: "€18,000 – €28,000/yr" },
+
+  // 🇪🇸 Spain (88 Universities Total)
+  { id: "uni-es-1", country: "Spain", countryTotalUniv: 88, name: "University of Barcelona", website: "https://www.ub.edu", type: "Public", scienceSubjects: 50, commerceSubjects: 30, artsSubjects: 45, engineeringSubjects: 20, tuitionFees: "€2,000 – €4,500/yr" },
+  { id: "uni-es-2", country: "Spain", countryTotalUniv: 88, name: "IE University (Madrid)", website: "https://www.ie.edu", type: "Private", scienceSubjects: 12, commerceSubjects: 45, artsSubjects: 25, engineeringSubjects: 15, tuitionFees: "€21,000 – €31,000/yr" },
+
+  // 🇭🇺 Hungary (64 Universities Total)
+  { id: "uni-hu-1", country: "Hungary", countryTotalUniv: 64, name: "Eötvös Loránd University (ELTE)", website: "https://www.elte.hu", type: "Public", scienceSubjects: 45, commerceSubjects: 25, artsSubjects: 40, engineeringSubjects: 8, tuitionFees: "€2,400 – €4,800/yr" },
+  { id: "uni-hu-2", country: "Hungary", countryTotalUniv: 64, name: "Budapest University of Technology and Economics", website: "https://www.bme.hu", type: "Public", scienceSubjects: 30, commerceSubjects: 15, artsSubjects: 5, engineeringSubjects: 55, tuitionFees: "€2,800 – €5,200/yr" },
+
+  // 🇸🇪 Sweden (48 Universities Total)
+  { id: "uni-se-1", country: "Sweden", countryTotalUniv: 48, name: "KTH Royal Institute of Technology", website: "https://www.kth.se", type: "Public", scienceSubjects: 40, commerceSubjects: 10, artsSubjects: 5, engineeringSubjects: 70, tuitionFees: "SEK 120,000 – 180,000/yr (~€11,000 – €16,000)" },
+  { id: "uni-se-2", country: "Sweden", countryTotalUniv: 48, name: "Lund University", website: "https://www.lunduniversity.lu.se", type: "Public", scienceSubjects: 55, commerceSubjects: 35, artsSubjects: 45, engineeringSubjects: 30, tuitionFees: "SEK 110,000 – 170,000/yr (~€10,000 – €15,000)" },
+
+  // 🇳🇱 Netherlands (52 Universities Total)
+  { id: "uni-nl-1", country: "Netherlands", countryTotalUniv: 52, name: "University of Amsterdam", website: "https://www.uva.nl", type: "Public", scienceSubjects: 50, commerceSubjects: 40, artsSubjects: 50, engineeringSubjects: 15, tuitionFees: "€9,000 – €16,000/yr" },
+  { id: "uni-nl-2", country: "Netherlands", countryTotalUniv: 52, name: "TU Delft", website: "https://www.tudelft.nl", type: "Public", scienceSubjects: 35, commerceSubjects: 10, artsSubjects: 5, engineeringSubjects: 80, tuitionFees: "€15,000 – €20,000/yr" },
+
+  // 🇮🇪 Ireland (22 Universities Total)
+  { id: "uni-ie-1", country: "Ireland", countryTotalUniv: 22, name: "Trinity College Dublin", website: "https://www.tcd.ie", type: "Public", scienceSubjects: 50, commerceSubjects: 30, artsSubjects: 45, engineeringSubjects: 25, tuitionFees: "€14,000 – €26,000/yr" },
+  { id: "uni-ie-2", country: "Ireland", countryTotalUniv: 22, name: "University College Dublin", website: "https://www.ucd.ie", type: "Public", scienceSubjects: 55, commerceSubjects: 38, artsSubjects: 40, engineeringSubjects: 35, tuitionFees: "€13,500 – €25,500/yr" },
+
+  // 🇷🇸 Serbia (Work & Higher Ed Hub)
+  { id: "uni-rs-1", country: "Serbia", countryTotalUniv: 18, name: "University of Belgrade (Belgrade Work & Study Hub)", website: "https://www.bg.ac.rs", type: "Public", scienceSubjects: 35, commerceSubjects: 25, artsSubjects: 30, engineeringSubjects: 40, tuitionFees: "€1,800 – €3,500/yr (Work Visa: NES Permit Approved)" },
+  { id: "uni-rs-2", country: "Serbia", countryTotalUniv: 18, name: "Singidunum University (Belgrade)", website: "https://singidunum.ac.rs", type: "Private", scienceSubjects: 10, commerceSubjects: 30, artsSubjects: 15, engineeringSubjects: 12, tuitionFees: "€2,200 – €4,000/yr" },
+
+  // 🇲🇾 Malaysia (Work & Student Visa)
+  { id: "uni-my-1", country: "Malaysia", countryTotalUniv: 104, name: "University of Malaya (UM)", website: "https://www.um.edu.my", type: "Public", scienceSubjects: 50, commerceSubjects: 30, artsSubjects: 35, engineeringSubjects: 40, tuitionFees: "USD $2,500 – $5,500/yr (ESD Work Permit)" },
+  { id: "uni-my-2", country: "Malaysia", countryTotalUniv: 104, name: "Asia Pacific University (APU)", website: "https://www.apu.edu.my", type: "Private", scienceSubjects: 20, commerceSubjects: 35, artsSubjects: 15, engineeringSubjects: 30, tuitionFees: "USD $4,000 – $7,500/yr" }
 ];
 
 var DEFAULT_PROGRAMS = [
-  // 🇨🇳 China
-  { id: "prog-cn-1", country: "China", university: "Tsinghua University (Beijing)", title: "MSc Computer Science & Technology", level: "Master's", field: "Computer Science & IT", language: "English", duration: "2 Years", intake: "September", tuitionFees: "¥30,000 / year (Full CSC Scholarship Eligible)", applyUrl: "https://www.tsinghua.edu.cn/en", portalApplyUrl: "register.html?country=China&program=Tsinghua+University+-+MSc+Computer+Science" },
-  { id: "prog-cn-2", country: "China", university: "Peking University (Beijing)", title: "Master of Public Policy (MPP) & Global Affairs", level: "Master's", field: "Social Sciences & Humanities", language: "English", duration: "2 Years", intake: "September", tuitionFees: "¥32,000 / year (CSC Eligible)", applyUrl: "https://www.pku.edu.cn/en", portalApplyUrl: "register.html?country=China&program=Peking+University+-+Master+Public+Policy" },
-  { id: "prog-cn-3", country: "China", university: "Zhejiang University (Hangzhou)", title: "BSc Computer Science & Artificial Intelligence", level: "Bachelor's", field: "Computer Science & IT", language: "English", duration: "4 Years", intake: "September", tuitionFees: "¥28,000 / year (~€3,600)", applyUrl: "https://iczu.zju.edu.cn", portalApplyUrl: "register.html?country=China&program=Zhejiang+University+-+BSc+Computer+Science+and+AI" },
-  { id: "prog-cn-4", country: "China", university: "Shanghai Jiao Tong University (SJTU)", title: "BEng Mechanical & Automation Engineering", level: "Bachelor's", field: "Engineering & Technology", language: "English", duration: "4 Years", intake: "September", tuitionFees: "¥24,800 / year (~€3,200)", applyUrl: "https://isc.sjtu.edu.cn", portalApplyUrl: "register.html?country=China&program=SJTU+-+BEng+Mechanical+Engineering" },
-  { id: "prog-cn-5", country: "China", university: "Fudan University (Shanghai)", title: "International MBA & Global Finance", level: "Master's", field: "Business & Economics", language: "English", duration: "2 Years", intake: "September", tuitionFees: "¥42,000 / year", applyUrl: "https://iso.fudan.edu.cn", portalApplyUrl: "register.html?country=China&program=Fudan+University+-+International+MBA" },
-  { id: "prog-cn-6", country: "China", university: "Beihang University (BUAA)", title: "BEng Aeronautical & Aerospace Engineering", level: "Bachelor's", field: "Engineering & Technology", language: "English", duration: "4 Years", intake: "September", tuitionFees: "¥25,000 / year (~€3,200)", applyUrl: "https://is.buaa.edu.cn", portalApplyUrl: "register.html?country=China&program=Beihang+University+-+BEng+Aerospace+Engineering" },
-  { id: "prog-cn-7", country: "China", university: "Univ. of Science and Technology of China (USTC)", title: "MSc Applied Physics & Quantum Technology", level: "Master's", field: "Engineering & Technology", language: "English", duration: "2 Years", intake: "September", tuitionFees: "¥30,000 / year (Full CSC Stipend)", applyUrl: "https://en.ustc.edu.cn", portalApplyUrl: "register.html?country=China&program=USTC+-+MSc+Applied+Physics" },
-  { id: "prog-cn-8", country: "China", university: "Harbin Institute of Technology (HIT)", title: "BEng Robotics & Intelligent Systems", level: "Bachelor's", field: "Engineering & Technology", language: "English", duration: "4 Years", intake: "September", tuitionFees: "¥24,000 / year (~€3,100)", applyUrl: "https://en.hit.edu.cn", portalApplyUrl: "register.html?country=China&program=HIT+-+BEng+Robotics" },
-
   // 🇨🇿 Czech Republic
   { id: "prog-cz-1", country: "Czech Republic", university: "Charles University (Prague)", title: "General Medicine (MD)", level: "Master's", field: "Medicine & Health Sciences", language: "English", duration: "6 Years", intake: "September", tuitionFees: "€15,000 / year", applyUrl: "https://lf1.cuni.cz/en", portalApplyUrl: "register.html?program=Charles+University+-+General+Medicine" },
   { id: "prog-cz-2", country: "Czech Republic", university: "Charles University (Prague)", title: "BSc Computer Science", level: "Bachelor's", field: "Computer Science & IT", language: "English", duration: "3 Years", intake: "September", tuitionFees: "€3,500 / year", applyUrl: "https://www.mff.cuni.cz/en", portalApplyUrl: "register.html?program=Charles+University+-+BSc+Computer+Science" },
@@ -466,7 +455,70 @@ var DEFAULT_PROGRAMS = [
   { id: "prog-cz-5", country: "Czech Republic", university: "Czech Technical University in Prague (CTU)", title: "BEng Computer Engineering", level: "Bachelor's", field: "Engineering & Technology", language: "English", duration: "3 Years", intake: "September", tuitionFees: "€2,400 / year", applyUrl: "https://fit.cvut.cz/en", portalApplyUrl: "register.html?program=CTU+Prague+-+BEng+Computer+Engineering" },
   { id: "prog-cz-6", country: "Czech Republic", university: "Brno University of Technology (BUT)", title: "BEng Mechanical & Automotive Engineering", level: "Bachelor's", field: "Engineering & Technology", language: "English", duration: "3 Years", intake: "September", tuitionFees: "€2,200 / year", applyUrl: "https://www.fme.vutbr.cz/en", portalApplyUrl: "register.html?program=Brno+Tech+-+BEng+Mechanical+Engineering" },
   { id: "prog-cz-7", country: "Czech Republic", university: "Prague University of Economics & Business (VŠE)", title: "BSc International Business", level: "Bachelor's", field: "Business & Economics", language: "English", duration: "3 Years", intake: "September", tuitionFees: "€3,800 / year", applyUrl: "https://ib.vse.cz", portalApplyUrl: "register.html?program=VSE+Prague+-+BSc+International+Business" },
-  { id: "prog-cz-8", country: "Czech Republic", university: "Mendel University in Brno", title: "MSc Sustainable Agriculture & Agribusiness", level: "Master's", field: "Agriculture & Food Science", language: "English", duration: "2 Years", intake: "September", tuitionFees: "€2,000 / year", applyUrl: "https://af.mendelu.cz/en", portalApplyUrl: "register.html?program=Mendel+University+-+MSc+Agribusiness" }
+  { id: "prog-cz-8", country: "Czech Republic", university: "Mendel University in Brno", title: "MSc Sustainable Agriculture & Agribusiness", level: "Master's", field: "Agriculture & Food Science", language: "English", duration: "2 Years", intake: "September", tuitionFees: "€2,000 / year", applyUrl: "https://af.mendelu.cz/en", portalApplyUrl: "register.html?program=Mendel+University+-+MSc+Agribusiness" },
+
+  // 🇩🇪 Germany
+  { id: "prog-de-1", country: "Germany", university: "Technical University of Munich (TUM)", title: "MSc Management & Technology", level: "Master's", field: "Business & Economics", language: "English", duration: "2 Years", intake: "October", tuitionFees: "€2,000 / year", applyUrl: "https://www.tum.de/en/studies/degree-programs", portalApplyUrl: "register.html?program=TUM+-+MSc+Management+and+Technology" },
+  { id: "prog-de-2", country: "Germany", university: "Ludwig Maximilian University of Munich (LMU)", title: "MSc Data Science & AI", level: "Master's", field: "Computer Science & IT", language: "English", duration: "2 Years", intake: "October", tuitionFees: "Free / €150 Fee", applyUrl: "https://www.lmu.de/en/study", portalApplyUrl: "register.html?program=LMU+Munich+-+MSc+Data+Science" },
+  { id: "prog-de-3", country: "Germany", university: "RWTH Aachen University", title: "MSc Robotic Systems Engineering", level: "Master's", field: "Engineering & Technology", language: "English", duration: "2 Years", intake: "October", tuitionFees: "Free / €300 Fee", applyUrl: "https://www.rwth-aachen.de", portalApplyUrl: "register.html?program=RWTH+Aachen+-+MSc+Robotic+Systems" },
+  { id: "prog-de-4", country: "Germany", university: "GISMA Business School (Berlin)", title: "BSc Computer Science & Digital Business", level: "Bachelor's", field: "Computer Science & IT", language: "English", duration: "3 Years", intake: "September, January", tuitionFees: "€11,500 / year", applyUrl: "https://www.gisma.com", portalApplyUrl: "register.html?program=GISMA+Berlin+-+BSc+Computer+Science" },
+
+  // 🇵🇱 Poland
+  { id: "prog-pl-1", country: "Poland", university: "Jagiellonian University (Krakow)", title: "MD General Medicine", level: "Master's", field: "Medicine & Health Sciences", language: "English", duration: "6 Years", intake: "October", tuitionFees: "€14,000 / year", applyUrl: "https://medschool.uj.edu.pl", portalApplyUrl: "register.html?program=Jagiellonian+University+-+MD+General+Medicine" },
+  { id: "prog-pl-2", country: "Poland", university: "University of Warsaw", title: "BSc Finance & International Investment", level: "Bachelor's", field: "Business & Economics", language: "English", duration: "3 Years", intake: "October", tuitionFees: "€2,500 / year", applyUrl: "https://en.uw.edu.pl", portalApplyUrl: "register.html?program=University+of+Warsaw+-+BSc+Finance" },
+  { id: "prog-pl-3", country: "Poland", university: "Warsaw University of Technology", title: "BEng Software Engineering & Networks", level: "Bachelor's", field: "Computer Science & IT", language: "English", duration: "3.5 Years", intake: "October, February", tuitionFees: "€2,800 / year", applyUrl: "https://www.pw.edu.pl/engpw", portalApplyUrl: "register.html?program=Warsaw+Tech+-+BEng+Software+Engineering" },
+
+  // 🇦🇹 Austria
+  { id: "prog-at-1", country: "Austria", university: "University of Vienna", title: "MSc Data Science & Analytics", level: "Master's", field: "Computer Science & IT", language: "English", duration: "2 Years", intake: "October", tuitionFees: "€1,500 / year", applyUrl: "https://studieren.univie.ac.at/en", portalApplyUrl: "register.html?program=University+of+Vienna+-+MSc+Data+Science" },
+  { id: "prog-at-2", country: "Austria", university: "TU Wien", title: "MSc Software Engineering & Internet Computing", level: "Master's", field: "Computer Science & IT", language: "English", duration: "2 Years", intake: "October", tuitionFees: "€1,500 / year", applyUrl: "https://www.tuwien.at/en/studies", portalApplyUrl: "register.html?program=TU+Wien+-+MSc+Software+Engineering" },
+
+  // 🇮🇹 Italy
+  { id: "prog-it-1", country: "Italy", university: "University of Bologna", title: "MSc Business Administration & Economics", level: "Master's", field: "Business & Economics", language: "English", duration: "2 Years", intake: "September", tuitionFees: "€1,200 / year", applyUrl: "https://www.unibo.it/en", portalApplyUrl: "register.html?program=University+of+Bologna+-+MSc+Business" },
+  { id: "prog-it-2", country: "Italy", university: "Politecnico di Milano", title: "BEng Computer Science Engineering", level: "Bachelor's", field: "Engineering & Technology", language: "English", duration: "3 Years", intake: "September", tuitionFees: "€1,500 / year", applyUrl: "https://www.polimi.it/en", portalApplyUrl: "register.html?program=Politecnico+di+Milano+-+BEng+Computer+Science" },
+
+  // 🇫🇷 France
+  { id: "prog-fr-1", country: "France", university: "Sorbonne University (Paris)", title: "MSc Artificial Intelligence & Optimization", level: "Master's", field: "Computer Science & IT", language: "English", duration: "2 Years", intake: "September", tuitionFees: "€3,770 / year", applyUrl: "https://www.sorbonne-universite.fr/en", portalApplyUrl: "register.html?program=Sorbonne+University+-+MSc+AI" },
+  { id: "prog-fr-2", country: "France", university: "HEC Paris Business School", title: "MSc International Finance", level: "Master's", field: "Business & Economics", language: "English", duration: "1.5 Years", intake: "September", tuitionFees: "€24,000 / year", applyUrl: "https://www.hec.edu/en", portalApplyUrl: "register.html?program=HEC+Paris+-+MSc+International+Finance" },
+
+  // 🇪🇸 Spain
+  { id: "prog-es-1", country: "Spain", university: "University of Barcelona", title: "MSc Bioinformatics & Health Data", level: "Master's", field: "Computer Science & IT", language: "English", duration: "2 Years", intake: "September", tuitionFees: "€3,200 / year", applyUrl: "https://www.ub.edu/web/portal/en", portalApplyUrl: "register.html?program=University+of+Barcelona+-+MSc+Bioinformatics" },
+
+  // 🇭🇺 Hungary
+  { id: "prog-hu-1", country: "Hungary", university: "Eötvös Loránd University (ELTE)", title: "BSc Computer Science", level: "Bachelor's", field: "Computer Science & IT", language: "English", duration: "3 Years", intake: "September, February", tuitionFees: "€3,000 / year", applyUrl: "https://www.elte.hu/en", portalApplyUrl: "register.html?program=ELTE+Budapest+-+BSc+Computer+Science" },
+  { id: "prog-hu-2", country: "Hungary", university: "Budapest University of Tech & Econ (BME)", title: "BEng Computer Engineering", level: "Bachelor's", field: "Engineering & Technology", language: "English", duration: "3.5 Years", intake: "September", tuitionFees: "€3,200 / year", applyUrl: "https://www.bme.hu/?language=en", portalApplyUrl: "register.html?program=BME+Budapest+-+BEng+Computer+Engineering" },
+
+  // 🇸🇪 Sweden
+  { id: "prog-se-1", country: "Sweden", university: "KTH Royal Institute of Technology", title: "MSc Machine Learning & AI", level: "Master's", field: "Computer Science & IT", language: "English", duration: "2 Years", intake: "August", tuitionFees: "SEK 155,000 / year (~€13,500)", applyUrl: "https://www.kth.se/en", portalApplyUrl: "register.html?program=KTH+Sweden+-+MSc+Machine+Learning" },
+
+  // 🇳🇱 Netherlands
+  { id: "prog-nl-1", country: "Netherlands", university: "University of Amsterdam", title: "BSc Computer Science", level: "Bachelor's", field: "Computer Science & IT", language: "English", duration: "3 Years", intake: "September", tuitionFees: "€12,000 / year", applyUrl: "https://www.uva.nl/en", portalApplyUrl: "register.html?program=University+of+Amsterdam+-+BSc+Computer+Science" },
+
+  // 🇮🇪 Ireland
+  { id: "prog-ie-1", country: "Ireland", university: "Trinity College Dublin", title: "MSc Computer Science (Data Science Track)", level: "Master's", field: "Computer Science & IT", language: "English", duration: "1 Year", intake: "September", tuitionFees: "€18,500 / year", applyUrl: "https://www.tcd.ie/courses", portalApplyUrl: "register.html?program=Trinity+College+Dublin+-+MSc+Data+Science" },
+
+  // 🇬🇧 United Kingdom
+  { id: "prog-uk-1", country: "United Kingdom", university: "University of Manchester", title: "BSc Artificial Intelligence & Robotics", level: "Bachelor's", field: "Computer Science & IT", language: "English", duration: "3 Years", intake: "September", tuitionFees: "£28,000 / year", applyUrl: "https://www.manchester.ac.uk", portalApplyUrl: "register.html?program=University+of+Manchester+-+BSc+AI" },
+
+  // 🇨🇦 Canada
+  { id: "prog-ca-1", country: "Canada", university: "University of Toronto", title: "BSc Computer Science & Data Analytics", level: "Bachelor's", field: "Computer Science & IT", language: "English", duration: "4 Years", intake: "September", tuitionFees: "CAD $48,000 / year", applyUrl: "https://www.utoronto.ca", portalApplyUrl: "register.html?program=University+of+Toronto+-+BSc+Computer+Science" },
+
+  // 🇦🇺 Australia
+  { id: "prog-au-1", country: "Australia", university: "University of Melbourne", title: "Master of Information Technology", level: "Master's", field: "Computer Science & IT", language: "English", duration: "2 Years", intake: "February, July", tuitionFees: "AUD $46,000 / year", applyUrl: "https://www.unimelb.edu.au", portalApplyUrl: "register.html?program=University+of+Melbourne+-+Master+of+IT" },
+
+  // 🇷🇸 Serbia
+  { id: "prog-rs-1", country: "Serbia", university: "University of Belgrade", title: "BSc Software & Information Engineering (Work Track)", level: "Bachelor's", field: "Computer Science & IT", language: "English", duration: "3 Years", intake: "October", tuitionFees: "€2,500 / year", applyUrl: "https://www.bg.ac.rs/en", portalApplyUrl: "register.html?program=University+of+Belgrade+-+BSc+Software+Engineering" },
+
+  // 🇲🇾 Malaysia
+  { id: "prog-my-1", country: "Malaysia", university: "Asia Pacific University (APU)", title: "BSc Cybersecurity & Digital Forensics", level: "Bachelor's", field: "Computer Science & IT", language: "English", duration: "3 Years", intake: "September, November, February", tuitionFees: "USD $5,200 / year", applyUrl: "https://www.apu.edu.my", portalApplyUrl: "register.html?program=APU+Malaysia+-+BSc+Cybersecurity" },
+
+  // 🇪🇪 Estonia
+  { id: "prog-ee-1", country: "Estonia", university: "University of Tartu", title: "MSc Software Engineering", level: "Master's", field: "Computer Science & IT", language: "English", duration: "2 Years", intake: "September", tuitionFees: "€4,000 / year (Tuition Waivers)", applyUrl: "https://ut.ee/en", portalApplyUrl: "register.html?program=University+of+Tartu+-+MSc+Software+Engineering" },
+
+  // 🇮🇸 Iceland
+  { id: "prog-is-1", country: "Iceland", university: "University of Iceland", title: "MSc Sustainable Energy Science", level: "Master's", field: "Engineering & Technology", language: "English", duration: "2 Years", intake: "September", tuitionFees: "€0 (Reg Fee €550 / year)", applyUrl: "https://english.hi.is", portalApplyUrl: "register.html?program=University+of+Iceland+-+MSc+Sustainable+Energy" },
+
+  // 🇲🇩 Moldova
+  { id: "prog-md-1", country: "Moldova", university: "Technical University of Moldova", title: "BSc Software Engineering & Tech Management", level: "Bachelor's", field: "Computer Science & IT", language: "English", duration: "4 Years", intake: "September", tuitionFees: "€1,800 / year", applyUrl: "https://utm.md/en", portalApplyUrl: "register.html?program=Technical+University+of+Moldova+-+BSc+Software+Engineering" }
 ];
 
 var DEFAULT_TESTIMONIALS = [
@@ -496,11 +548,11 @@ var DEFAULT_TESTIMONIALS = [
   },
   {
     id: "vt-3",
-    studentName: "Wei L.",
-    location: "Kuala Lumpur, Malaysia",
-    university: "Tsinghua University, Beijing 🇨🇳",
-    program: "MSc Computer Science & AI (CSC Scholarship)",
-    quote: "CzechBridge helped me secure the full Chinese Government CSC Scholarship at Tsinghua with free tuition, free dorm, and monthly living stipend. The JW202 and X1 visa process went smoothly!",
+    studentName: "Imran H.",
+    location: "Sylhet, Bangladesh",
+    university: "Technical University of Munich 🇩🇪",
+    program: "MSc Mechanical Engineering",
+    quote: "Honest, transparent and fast. They helped me get admission to TUM in Germany and assisted with my blocked account and visa paperwork. Highly recommended!",
     rating: 5,
     videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4",
     posterUrl: "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=800&auto=format&fit=crop&q=80",
@@ -510,9 +562,9 @@ var DEFAULT_TESTIMONIALS = [
     id: "vt-4",
     studentName: "Ananya S.",
     location: "Delhi, India",
-    university: "Brno University of Technology (BUT) 🇨🇿",
-    program: "BEng Mechanical Engineering",
-    quote: "I wanted to study high-tech engineering in Central Europe. Czech Bridge handled my high school nostrification in Brno, embassy interview booking, and Czech student residence registration!",
+    university: "Warsaw University of Technology 🇵🇱",
+    program: "BSc Automotive Engineering",
+    quote: "I wanted to study in Poland for engineering. Czech Bridge took care of my university pre-enrolment, e-Konsulat appointment, and housing in Warsaw!",
     rating: 5,
     videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4",
     posterUrl: "https://images.unsplash.com/photo-1517841905240-472988babdf9?w=800&auto=format&fit=crop&q=80",
@@ -520,360 +572,22 @@ var DEFAULT_TESTIMONIALS = [
   }
 ];
 
-var DEFAULT_SEMINAR_REGISTRATIONS = [
-  {
-    id: "gstu-reg-1",
-    registrationCode: "GSTU-2026-0101",
-    fullName: "Rahim Ahmed",
-    email: "rahim.gstu@demo.com",
-    phone: "+880 1712-445566",
-    university: "Gopalganj Science and Technology University (GSTU / BSMRSTU)",
-    department: "Computer Science and Engineering (CSE)",
-    academicYear: "4th Year / Final Semester",
-    studentId: "202110045",
-    targetCountry: "Czech Republic 🇨🇿",
-    targetDegree: "Master's Degree",
-    drinkPreference: "Chilled Cold Coffee 🥤",
-    drinkClaimed: true,
-    attended: true,
-    questions: "How to apply for English-taught Master's in Brno with tuition waiver?",
-    notes: "Claimed drink pass at Entrance Desk 1. Interested in Masaryk University CS.",
-    createdAt: new Date(Date.now() - 86400000 * 2).toISOString()
-  },
-  {
-    id: "gstu-reg-2",
-    registrationCode: "GSTU-2026-0102",
-    fullName: "Sadia Khan",
-    email: "sadia.khan@demo.com",
-    phone: "+880 1819-998877",
-    university: "Gopalganj Science and Technology University (GSTU / BSMRSTU)",
-    department: "Pharmacy",
-    academicYear: "3rd Year",
-    studentId: "202210089",
-    targetCountry: "Germany 🇩🇪",
-    targetDegree: "Master's Degree",
-    drinkPreference: "Hot Artisan Coffee ☕",
-    drinkClaimed: false,
-    attended: false,
-    questions: "What is the nostrification procedure for pharmacy degrees in Europe?",
-    notes: "Voucher active. Awaiting check-in.",
-    createdAt: new Date(Date.now() - 86400000 * 1).toISOString()
-  },
-  {
-    id: "gstu-reg-3",
-    registrationCode: "GSTU-2026-0103",
-    fullName: "Tanvir Hasan",
-    email: "tanvir.hasan@demo.com",
-    phone: "+880 1521-334455",
-    university: "Gopalganj Science and Technology University (GSTU / BSMRSTU)",
-    department: "Electrical and Electronic Engineering (EEE)",
-    academicYear: "2nd Year",
-    studentId: "202310112",
-    targetCountry: "Poland 🇵🇱",
-    targetDegree: "Bachelor's / Master's Transfer",
-    drinkPreference: "Fresh Mango Juice 🧃",
-    drinkClaimed: false,
-    attended: false,
-    questions: "Can I do part-time jobs during studies in Warsaw/Brno?",
-    notes: "Invited via GSTU EEE Club.",
-    createdAt: new Date(Date.now() - 3600000 * 12).toISOString()
-  },
-  {
-    id: "gstu-reg-4",
-    registrationCode: "GSTU-2026-0104",
-    fullName: "Nusrat Jahan",
-    email: "nusrat.gstu@demo.com",
-    phone: "+880 1911-223344",
-    university: "Gopalganj Science and Technology University (GSTU / BSMRSTU)",
-    department: "Economics",
-    academicYear: "4th Year / Final Semester",
-    studentId: "202110321",
-    targetCountry: "Austria 🇦🇹",
-    targetDegree: "Master's Degree",
-    drinkPreference: "Chilled Cold Coffee 🥤",
-    drinkClaimed: true,
-    attended: true,
-    questions: "What are the bank statement requirements for Austrian student visa?",
-    notes: "Checked in, collected free drink voucher & European roadmap pack.",
-    createdAt: new Date(Date.now() - 3600000 * 5).toISOString()
-  }
-];
-
-var DEFAULT_USERS = [
-  { id: "superadmin-hero", email: "herobala1997@gmail.com", password: "admin123",
-    fullName: "Hero Bala (Super Admin)", phone: "+420 777 000 111", role: "super_admin", createdAt: new Date(Date.now() - 60 * 86400000).toISOString() },
-  { id: "superadmin-main", email: "admin@studywithczechbridge.com", password: "admin123",
-    fullName: "Chief System Admin", phone: "+420 111 222 333", role: "super_admin", createdAt: new Date(Date.now() - 60 * 86400000).toISOString() },
-  { id: "admin1", email: "admin@test.com", password: "admin123",
-    fullName: "Mock Admin", phone: "+420 444 555 666", role: "admin", createdAt: new Date(Date.now() - 60 * 86400000).toISOString() },
-  { id: "agent1", email: "agent@test.com", password: "admin123",
-    fullName: "Brno Agent", phone: "+420 777 123 456", role: "counselor", createdAt: new Date(Date.now() - 40 * 86400000).toISOString() },
-  { id: "counselor1", email: "elena@studywithczechbridge.com", password: "admin123",
-    fullName: "Elena Svoboda", phone: "+420 771 987 654", role: "counselor", createdAt: new Date(Date.now() - 35 * 86400000).toISOString() },
-  { id: "officer1", email: "pavel@studywithczechbridge.com", password: "admin123",
-    fullName: "Pavel Dvorak", phone: "+420 772 456 789", role: "admission_officer", createdAt: new Date(Date.now() - 30 * 86400000).toISOString() },
-  { id: "finance1", email: "klara@studywithczechbridge.com", password: "admin123",
-    fullName: "Klara Novakova", phone: "+420 773 111 222", role: "finance_manager", createdAt: new Date(Date.now() - 25 * 86400000).toISOString() },
-  { id: "stu-rahim", email: "rahim@demo.com", password: "demo123",
-    fullName: "Rahim Ahmed", phone: "+880 1712-000001", role: "student", createdAt: new Date(Date.now() - 25 * 86400000).toISOString(),
-    assignedAgentId: "counselor1", assignedAgentName: "Elena Svoboda" },
-  { id: "stu-fatima", email: "fatima@demo.com", password: "demo123",
-    fullName: "Fatima Khatun", phone: "+234 803 123 4567", role: "student", createdAt: new Date(Date.now() - 40 * 86400000).toISOString(),
-    assignedAgentId: "counselor1", assignedAgentName: "Elena Svoboda" },
-  { id: "stu-imran", email: "imran@demo.com", password: "demo123",
-    fullName: "Imran Hossain", phone: "+91 98765 43210", role: "student", createdAt: new Date(Date.now() - 3 * 86400000).toISOString(),
-    assignedAgentId: "", assignedAgentName: "" },
-  { id: "stu-nusrat", email: "nusrat@demo.com", password: "demo123",
-    fullName: "Nusrat Jahan", phone: "+84 90 123 4567", role: "student", createdAt: new Date(Date.now() - 70 * 86400000).toISOString(),
-    assignedAgentId: "admin1", assignedAgentName: "Mock Admin" }
-];
-
 var CHUNK_SIZE = 700000; // base64 chars per Firestore chunk doc (~0.5 MB binary)
 
 function getSession() {
-  try {
-    var s = JSON.parse(localStorage.getItem("cb_session") || "null");
-    if (s && s.email && isKnownAdminEmail(s.email)) {
-      if (s.role !== "super_admin") {
-        s.role = "super_admin";
-        localStorage.setItem("cb_session", JSON.stringify(s));
-      }
-    }
-    return s;
-  }
+  try { return JSON.parse(localStorage.getItem("cb_session") || "null"); }
   catch (e) { return null; }
 }
-function setSession(s) {
-  if (s && s.email && isKnownAdminEmail(s.email)) {
-    s.role = "super_admin";
-  }
-  localStorage.setItem("cb_session", JSON.stringify(s));
-}
+function setSession(s) { localStorage.setItem("cb_session", JSON.stringify(s)); }
 function clearSession() { localStorage.removeItem("cb_session"); }
 
 function fail(code) { throw new Error(ERROR_TEXT[code] || code); }
-
-/* ============================================================
-   DATA STRUCTURE NORMALIZERS (Handles schema variances)
-   ============================================================ */
-
-function normalizeTimestamp(val) {
-  if (!val) return new Date().toISOString();
-  if (typeof val === "string") {
-    var d = new Date(val);
-    if (!isNaN(d.getTime())) return d.toISOString();
-    return val;
-  }
-  if (typeof val === "number") {
-    return new Date(val).toISOString();
-  }
-  if (typeof val.toDate === "function") {
-    try { return val.toDate().toISOString(); } catch (e) {}
-  }
-  if (val.seconds !== undefined) {
-    return new Date(val.seconds * 1000).toISOString();
-  }
-  if (val._seconds !== undefined) {
-    return new Date(val._seconds * 1000).toISOString();
-  }
-  return new Date().toISOString();
-}
-
-function normalizeUser(u, fallbackId) {
-  if (!u || typeof u !== "object") return null;
-  var id = u.id || u.uid || u._id || fallbackId || ("user-" + Math.random().toString(36).substring(2, 9));
-  var fullName = u.fullName || u.full_name || u.displayName || u.name || u.studentName || u.applicantName || "Student";
-  var email = (u.email || u.userEmail || u.applicantEmail || "").trim();
-  var phone = u.phone || u.phoneNumber || u.phone_number || u.tel || "";
-  
-  var rawRole = String(u.role || u.userRole || u.accountType || "").toLowerCase().trim();
-  var role = "student";
-  if (rawRole === "super_admin" || rawRole === "superadmin" || rawRole === "super admin") role = "super_admin";
-  else if (rawRole === "admin" || rawRole === "administrator") role = "admin";
-  else if (rawRole === "counselor" || rawRole === "councilor" || rawRole === "agent" || rawRole === "staff" || rawRole === "advisor") role = "counselor";
-  else if (rawRole === "admission_officer" || rawRole === "admissions" || rawRole === "officer") role = "admission_officer";
-  else if (rawRole === "finance_manager" || rawRole === "finance") role = "finance_manager";
-  else if (rawRole === "student" || rawRole === "client" || rawRole === "applicant" || rawRole === "user") role = "student";
-
-  var assignedAgentId = u.assignedAgentId || u.assigned_agent_id || u.agentId || u.counselorId || "";
-  var assignedAgentName = u.assignedAgentName || u.assigned_agent_name || u.agentName || u.counselorName || "";
-  var assignedAgentEmail = u.assignedAgentEmail || u.assigned_agent_email || u.agentEmail || u.counselorEmail || "";
-  var assignedAgentPhone = u.assignedAgentPhone || u.assigned_agent_phone || u.agentPhone || u.counselorPhone || "";
-
-  return Object.assign({}, u, {
-    id: id,
-    uid: id,
-    fullName: fullName,
-    email: email,
-    phone: phone,
-    role: role,
-    assignedAgentId: assignedAgentId,
-    assignedAgentName: assignedAgentName,
-    assignedAgentEmail: assignedAgentEmail,
-    assignedAgentPhone: assignedAgentPhone,
-    createdAt: normalizeTimestamp(u.createdAt || u.created_at || u.timestamp)
-  });
-}
-
-function normalizeApplication(a, fallbackId) {
-  if (!a || typeof a !== "object") return null;
-  var id = a.id || a.appId || a._id || fallbackId || ("app-" + Math.random().toString(36).substring(2, 9));
-  var userId = a.userId || a.user_id || a.studentId || a.student_id || a.applicantId || id;
-  var fullName = a.fullName || a.full_name || a.applicantName || a.applicant_name || a.name || a.studentName || "Applicant";
-  var email = (a.email || a.applicantEmail || a.applicant_email || a.userEmail || "").trim();
-  var phone = a.phone || a.phoneNumber || a.phone_number || a.tel || "";
-  var level = a.level || a.targetDegree || a.target_degree || a.degree || a.studyLevel || "Bachelor's";
-  var program = a.program || a.targetField || a.target_field || a.field || a.fieldOfStudy || a.programName || a.course || "General Studies";
-  var targetCountry = a.targetCountry || a.country || a.destinationCountry || a.destination_country || "Czech Republic";
-  var intake = a.intake || a.targetIntake || a.target_intake || a.startTerm || "Flexible / Next Intake";
-  var serviceTrack = a.serviceTrack || a.service_track || a.track || "🇨🇿 Czech Republic (20 Steps)";
-
-  var rawStatus = String(a.status || a.appStatus || "").trim();
-  var status = "Pending Review";
-  var match = CB_STATUSES.filter(function (s) { return s.toLowerCase() === rawStatus.toLowerCase(); })[0];
-  if (match) {
-    status = match;
-  } else if (rawStatus.toLowerCase() === "submitted" || rawStatus.toLowerCase() === "new" || rawStatus.toLowerCase() === "pending") {
-    status = "Pending Review";
-  } else if (rawStatus.toLowerCase() === "reviewing" || rawStatus.toLowerCase() === "in_review" || rawStatus.toLowerCase() === "under review") {
-    status = "Under Review";
-  } else if (rawStatus.toLowerCase() === "approved" || rawStatus.toLowerCase() === "accepted") {
-    status = "Accepted";
-  } else if (rawStatus.toLowerCase() === "visa" || rawStatus.toLowerCase() === "visa_processing") {
-    status = "Visa Processing";
-  }
-
-  var assignedAgentId = a.assignedAgentId || a.assigned_agent_id || a.agentId || a.counselorId || "";
-  var assignedAgentName = a.assignedAgentName || a.assigned_agent_name || a.agentName || a.counselorName || "";
-  var assignedAgentEmail = a.assignedAgentEmail || a.assigned_agent_email || a.agentEmail || a.counselorEmail || "";
-  var assignedAgentPhone = a.assignedAgentPhone || a.assigned_agent_phone || a.agentPhone || a.counselorPhone || "";
-
-  return Object.assign({}, a, {
-    id: id,
-    userId: userId,
-    fullName: fullName,
-    email: email,
-    phone: phone,
-    level: level,
-    targetDegree: level,
-    program: program,
-    targetField: program,
-    country: targetCountry,
-    targetCountry: targetCountry,
-    intake: intake,
-    targetIntake: intake,
-    serviceTrack: serviceTrack,
-    status: status,
-    assignedAgentId: assignedAgentId,
-    assignedAgentName: assignedAgentName,
-    assignedAgentEmail: assignedAgentEmail,
-    assignedAgentPhone: assignedAgentPhone,
-    createdAt: normalizeTimestamp(a.createdAt || a.created_at || a.submittedAt || a.appliedAt || a.submissionDate || a.date),
-    submittedAt: normalizeTimestamp(a.submittedAt || a.createdAt || a.created_at || a.appliedAt),
-    updatedAt: normalizeTimestamp(a.updatedAt || a.updated_at || a.lastUpdated || a.createdAt || a.created_at)
-  });
-}
-
-function normalizeDocument(d, fallbackId) {
-  if (!d || typeof d !== "object") return null;
-  var id = d.id || d.docId || d._id || fallbackId || ("doc-" + Math.random().toString(36).substring(2, 9));
-  var userId = d.userId || d.user_id || d.studentId || d.student_id || "";
-  var fileName = d.fileName || d.file_name || d.name || d.title || d.documentName || "Document.pdf";
-  var fileUrl = d.fileUrl || d.file_url || d.url || d.downloadURL || d.downloadUrl || d.link || "";
-  var docType = d.docType || d.doc_type || d.type || d.category || "Other";
-  var rawStatus = String(d.status || d.docStatus || "pending").toLowerCase().trim();
-  var status = "pending";
-  if (rawStatus === "verified" || rawStatus === "approved" || rawStatus === "received") status = "verified";
-  else if (rawStatus === "rejected" || rawStatus === "declined") status = "rejected";
-  else status = "pending";
-
-  return Object.assign({}, d, {
-    id: id,
-    userId: userId,
-    fileName: fileName,
-    fileUrl: fileUrl,
-    docType: docType,
-    status: status,
-    uploadedAt: normalizeTimestamp(d.uploadedAt || d.createdAt || d.created_at || d.timestamp || d.date)
-  });
-}
-
-function normalizeMessage(m, fallbackId) {
-  if (!m || typeof m !== "object") return null;
-  var id = m.id || m.messageId || m._id || fallbackId || ("msg-" + Math.random().toString(36).substring(2, 9));
-  var senderId = m.senderId || m.sender_id || m.from || m.sender || "";
-  var senderName = m.senderName || m.sender_name || m.fromName || m.name || "User";
-  var email = m.email || m.senderEmail || m.sender_email || "";
-  var phone = m.phone || m.senderPhone || "";
-  var receiverId = m.receiverId || m.receiver_id || m.to || m.recipientId || "";
-  var body = m.body || m.message || m.text || m.content || "";
-  var senderRole = m.senderRole || m.sender_role || m.role || "student";
-
-  return Object.assign({}, m, {
-    id: id,
-    name: senderName,
-    senderName: senderName,
-    senderId: senderId,
-    email: email,
-    phone: phone,
-    receiverId: receiverId,
-    body: body,
-    message: body,
-    senderRole: senderRole,
-    createdAt: normalizeTimestamp(m.createdAt || m.created_at || m.timestamp || m.sentAt)
-  });
-}
-
-function normalizeTask(t, fallbackId) {
-  if (!t || typeof t !== "object") return null;
-  var id = t.id || t.taskId || t._id || fallbackId || ("task-" + Math.random().toString(36).substring(2, 9));
-  var title = t.title || t.name || t.taskTitle || "Task";
-  var description = t.description || t.details || t.desc || "";
-  var assignedTo = t.assignedTo || t.assigned_to || t.assignedUserId || t.assignee || "";
-  var assignedName = t.assignedName || t.assigned_name || t.assigneeName || "";
-  var dueDate = t.dueDate || t.due_date || t.deadline || "";
-  var rawStatus = String(t.status || t.taskStatus || "todo").toLowerCase().trim();
-  var status = "todo";
-  if (rawStatus === "in_progress" || rawStatus === "in-progress" || rawStatus === "doing") status = "in_progress";
-  else if (rawStatus === "completed" || rawStatus === "done" || rawStatus === "finished") status = "completed";
-  else status = "todo";
-
-  var priority = String(t.priority || "medium").toLowerCase();
-  if (priority !== "low" && priority !== "medium" && priority !== "high") priority = "medium";
-
-  return Object.assign({}, t, {
-    id: id,
-    title: title,
-    description: description,
-    assignedTo: assignedTo,
-    assignedName: assignedName,
-    dueDate: dueDate,
-    status: status,
-    priority: priority,
-    createdAt: normalizeTimestamp(t.createdAt || t.created_at || t.timestamp)
-  });
-}
 
 function api(action, data) {
   if (typeof MOCK_MODE !== "undefined" && MOCK_MODE) {
     return mockApi(action, data || {});
   }
-  return fbApi(action, data || {}).catch(function (err) {
-    var msg = String((err && (err.message || err.code || err)) || "").toLowerCase();
-    if (
-      msg.indexOf("permission") !== -1 ||
-      msg.indexOf("forbidden") !== -1 ||
-      msg.indexOf("network") !== -1 ||
-      msg.indexOf("failed to load") !== -1 ||
-      msg.indexOf("not found") !== -1 ||
-      msg.indexOf("unauthorized") !== -1 ||
-      msg.indexOf("auth/") !== -1
-    ) {
-      console.warn("Firebase request failed (" + action + "), smoothly falling back to local mock database:", err);
-      return mockApi(action, data || {});
-    }
-    throw err;
-  });
+  return fbApi(action, data || {});
 }
 
 /* ============================================================
@@ -975,137 +689,72 @@ function fbTriggerAlert(db, userId, type, details) {
 function isKnownAdminEmail(email) {
   var e = String(email || "").toLowerCase().trim();
   if (!e) return false;
-  return e === "superadmin@studywithczechbridge.com" ||
-         e === "admin@studywithczechbridge.com" ||
-         e === "info@studywithczechbridge.com" ||
-         e === "counselor@studywithczechbridge.com" ||
-         e === "admissions@studywithczechbridge.com" ||
-         e === "finance@studywithczechbridge.com" ||
-         e === "joya99sarkar66@gmail.com" ||
-         e === "herobala1997@gmail.com" ||
-         e === "1997herobala@gmail.com" ||
-         e === "admin@czechbridge.cz" ||
-         e.endsWith("@studywithczechbridge.com") ||
-         e.endsWith("@czechbridge.cz") ||
-         e.indexOf("superadmin") !== -1 ||
-         e.indexOf("admin") === 0;
+  return false; // Roles must be explicitly assigned in Firestore user profile
 }
 
 function isStaffRoleValue(role) {
   if (!role) return false;
   var r = String(role).toLowerCase().trim();
-  return r === "admin" || r === "super_admin" || r === "superadmin" || r === "administrator" ||
-         r === "staff" || r === "agent" || r === "counselor" || r === "councilor" || r === "advisor" ||
-         r === "admission_officer" || r === "officer" || r === "finance_manager" || r === "finance";
+  return r === "admin" || r === "super_admin" || r === "staff" || r === "agent" || r === "counselor" || r === "councilor" || r === "admission_officer" || r === "finance_manager";
 }
 
 function isAdminRoleValue(role) {
   if (!role) return false;
   var r = String(role).toLowerCase().trim();
-  return r === "admin" || r === "super_admin" || r === "superadmin" || r === "administrator";
+  return r === "admin" || r === "super_admin";
 }
 
 function isSuperAdminRoleValue(role) {
   if (!role) return false;
   var r = String(role).toLowerCase().trim();
-  return r === "super_admin" || r === "superadmin";
+  return r === "super_admin";
 }
 
 function fbRequireSuperAdmin(fb) {
-  var sess = getSession();
-  var u = fb && fb.auth ? fb.auth.currentUser : null;
-  var uEmail = (u && u.email) || (sess && sess.email) || "";
-  if (isKnownAdminEmail(uEmail) || (sess && isSuperAdminRoleValue(sess.role))) {
-    if (sess && sess.role !== "super_admin") {
-      sess.role = "super_admin";
-      setSession(sess);
-    }
-    return Promise.resolve({
-      uid: (u && u.uid) || (sess && (sess.userId || sess.token)) || "superadmin1",
-      email: uEmail || "herobala1997@gmail.com",
-      displayName: (u && u.displayName) || (sess && sess.fullName) || "Super Admin",
-      role: "super_admin"
-    });
-  }
   return fbRequireStaff(fb).then(function (user) {
-    if (isKnownAdminEmail(user.email) || isSuperAdminRoleValue(user.role)) {
-      user.role = "super_admin";
-      return user;
+    var sess = getSession();
+    var role = user.role;
+    if (sess && (sess.userId === user.uid || sess.token === user.uid || isSuperAdminRoleValue(sess.role)) && isSuperAdminRoleValue(sess.role)) {
+      role = sess.role;
     }
-    throw new Error("FORBIDDEN: Super Admin permissions required");
+    if (!isSuperAdminRoleValue(role)) {
+      throw new Error("FORBIDDEN: Super Admin permissions required");
+    }
+    user.role = role;
+    return user;
   });
 }
 
 function fbRequireStaff(fb) {
-  var sess = getSession();
-  var u = fb && fb.auth ? fb.auth.currentUser : null;
-  var uEmail = (u && u.email) || (sess && sess.email) || "";
-
-  if (isKnownAdminEmail(uEmail) || (sess && isSuperAdminRoleValue(sess.role))) {
-    if (sess && sess.role !== "super_admin") {
-      sess.role = "super_admin";
-      setSession(sess);
-    }
-    return Promise.resolve({
-      uid: (u && u.uid) || (sess && (sess.userId || sess.token)) || "superadmin1",
-      email: uEmail || "herobala1997@gmail.com",
-      displayName: (u && u.displayName) || (sess && sess.fullName) || "Super Admin",
-      role: "super_admin"
-    });
-  }
-
-  if (sess && isStaffRoleValue(sess.role)) {
-    return Promise.resolve({
-      uid: (u && u.uid) || sess.token || sess.userId || "admin1",
-      email: uEmail || sess.email || "admin@studywithczechbridge.com",
-      displayName: (u && u.displayName) || sess.fullName || "Staff",
-      role: sess.role || "admin"
-    });
-  }
-
   try {
-    var uObj = fbUser(fb);
-    return fb.db.collection("users").doc(uObj.uid).get().then(function(snap) {
+    var u = fbUser(fb);
+    return fb.db.collection("users").doc(u.uid).get().then(function(snap) {
       var p = snap.exists ? snap.data() : null;
       var role = (p && p.role) ? p.role : "";
-      if (isKnownAdminEmail((p && p.email) || uObj.email) || isSuperAdminRoleValue(role)) {
-        role = "super_admin";
-      }
       if (!isStaffRoleValue(role)) {
-        var s = getSession();
-        if (s && isStaffRoleValue(s.role)) {
-          role = s.role;
+        var sess = getSession();
+        if (sess && (sess.userId === u.uid || sess.token === u.uid) && isStaffRoleValue(sess.role)) {
+          role = sess.role;
         }
       }
       if (!isStaffRoleValue(role)) {
         throw new Error("FORBIDDEN: Staff permissions required");
       }
       return {
-        uid: uObj.uid,
-        email: (p && p.email) || uObj.email,
-        displayName: (p && p.fullName) || uObj.displayName || uObj.email,
+        uid: u.uid,
+        email: (p && p.email) || u.email,
+        displayName: (p && p.fullName) || u.displayName || u.email,
         role: role
       };
-    }).catch(function (err) {
-      var s = getSession();
-      if (s && isStaffRoleValue(s.role)) {
-        return {
-          uid: (uObj && uObj.uid) || s.token || s.userId || "admin1",
-          email: (uObj && uObj.email) || s.email || "admin@test.com",
-          displayName: (uObj && uObj.displayName) || s.fullName || "Super Admin",
-          role: s.role || "admin"
-        };
-      }
-      throw err;
     });
   } catch (e) {
-    var fallbackSess = getSession();
-    if (fallbackSess && isStaffRoleValue(fallbackSess.role)) {
+    var sess = getSession();
+    if (sess && isStaffRoleValue(sess.role)) {
       return Promise.resolve({
-        uid: fallbackSess.token || fallbackSess.userId || "admin1",
-        email: fallbackSess.email || "admin@test.com",
-        displayName: fallbackSess.fullName || "Super Admin",
-        role: fallbackSess.role || "admin"
+        uid: sess.token || sess.userId || "admin1",
+        email: sess.email || "admin@test.com",
+        displayName: sess.fullName || "Super Admin",
+        role: sess.role || "admin"
       });
     }
     return Promise.reject(e);
@@ -1113,24 +762,17 @@ function fbRequireStaff(fb) {
 }
 
 function fbRequireAdminOrSuper(fb) {
-  var sess = getSession();
-  var u = fb && fb.auth ? fb.auth.currentUser : null;
-  var uEmail = (u && u.email) || (sess && sess.email) || "";
-
-  if (isKnownAdminEmail(uEmail) || (sess && (isSuperAdminRoleValue(sess.role) || isAdminRoleValue(sess.role)))) {
-    var assignedRole = (isKnownAdminEmail(uEmail) || (sess && isSuperAdminRoleValue(sess.role))) ? "super_admin" : (sess.role || "admin");
-    return Promise.resolve({
-      uid: (u && u.uid) || (sess && (sess.userId || sess.token)) || "admin1",
-      email: uEmail || "admin@studywithczechbridge.com",
-      displayName: (u && u.displayName) || (sess && sess.fullName) || "Admin",
-      role: assignedRole
-    });
-  }
   return fbRequireStaff(fb).then(function (user) {
-    if (isKnownAdminEmail(user.email) || isAdminRoleValue(user.role)) {
-      return user;
+    var sess = getSession();
+    var role = user.role;
+    if (sess && (sess.userId === user.uid || sess.token === user.uid || isAdminRoleValue(sess.role)) && isAdminRoleValue(sess.role)) {
+      role = sess.role;
     }
-    throw new Error("FORBIDDEN: Admin permissions required");
+    if (!isAdminRoleValue(role)) {
+      throw new Error("FORBIDDEN: Admin permissions required");
+    }
+    user.role = role;
+    return user;
   });
 }
 
@@ -1176,17 +818,12 @@ function fbHandle(fb, action, d) {
               return db.collection("users").where("email", "==", cred.user.email).get().then(function (q) {
                 p = !q.empty ? q.docs[0].data() : null;
                 var role = (p && p.role) ? p.role : (isKnownAdminEmail(cred.user.email) ? "super_admin" : "student");
-                if (isKnownAdminEmail(cred.user.email)) role = "super_admin";
                 var fullName = (p && p.fullName) ? p.fullName : cred.user.email;
                 db.collection("users").doc(cred.user.uid).set({ email: cred.user.email, fullName: fullName, role: role }, { merge: true }).catch(function() {});
                 return { ok: true, token: cred.user.uid, role: role, fullName: fullName, email: cred.user.email };
               });
             }
             var role = (p && p.role) ? p.role : (isKnownAdminEmail(cred.user.email) ? "super_admin" : "student");
-            if (isKnownAdminEmail(cred.user.email) && (!p.role || p.role === "student")) {
-              role = "super_admin";
-              db.collection("users").doc(cred.user.uid).set({ role: "super_admin" }, { merge: true }).catch(function() {});
-            }
             return { ok: true, token: cred.user.uid, role: role, fullName: p.fullName || cred.user.email, email: cred.user.email };
           });
         });
@@ -1203,19 +840,13 @@ function fbHandle(fb, action, d) {
           return db.collection("users").where("email", "==", String(u0.email || "").toLowerCase().trim()).get().then(function (q) {
             p = !q.empty ? q.docs[0].data() : null;
             var role = (p && p.role) ? p.role : (isKnownAdminEmail(u0.email) ? "super_admin" : "student");
-            if (isKnownAdminEmail(u0.email)) role = "super_admin";
-            var userData = normalizeUser({ uid: u0.uid, id: u0.uid, email: (p && p.email) || u0.email, fullName: (p && p.fullName) || u0.email, phone: (p && p.phone) || "", role: role, assignedAgentId: (p && p.assignedAgentId) || "", assignedAgentName: (p && p.assignedAgentName) || "" }, u0.uid);
+            var userData = { uid: u0.uid, email: (p && p.email) || u0.email, fullName: (p && p.fullName) || u0.email, phone: (p && p.phone) || "", role: role, assignedAgentId: (p && p.assignedAgentId) || "", assignedAgentName: (p && p.assignedAgentName) || "" };
             db.collection("users").doc(u0.uid).set({ email: userData.email, fullName: userData.fullName, role: userData.role }, { merge: true }).catch(function() {});
             return { ok: true, user: userData };
           });
         }
         var role = (p && p.role) ? p.role : (isKnownAdminEmail(u0.email) ? "super_admin" : "student");
-        if (isKnownAdminEmail(u0.email) && (!p.role || p.role === "student")) {
-          role = "super_admin";
-          db.collection("users").doc(u0.uid).set({ role: "super_admin" }, { merge: true }).catch(function() {});
-        }
-        var normalized = normalizeUser(Object.assign({}, p, { uid: u0.uid, id: u0.uid, role: role, email: p.email || u0.email, fullName: p.fullName || u0.email }), u0.uid);
-        return { ok: true, user: normalized };
+        return { ok: true, user: { uid: u0.uid, email: p.email || u0.email, fullName: p.fullName || u0.email, phone: p.phone || "", role: role, assignedAgentId: p.assignedAgentId || "", assignedAgentName: p.assignedAgentName || "" } };
       });
     }
 
@@ -1256,8 +887,8 @@ function fbHandle(fb, action, d) {
       var u2 = fbUser(fb);
       return db.collection("applications").doc(u2.uid).get().then(function (snap) {
         if (!snap.exists) return { ok: true, application: null };
-        var a = snap.data();
-        return { ok: true, application: normalizeApplication(a, snap.id) };
+        var a = snap.data(); a.id = snap.id;
+        return { ok: true, application: a };
       });
     }
 
@@ -1338,245 +969,6 @@ function fbHandle(fb, action, d) {
         return { ok: true, result: { sentReal: false, statusMessage: "Test email logged successfully in database." } };
       }).catch(function (err) {
         return { ok: true, result: { sentReal: false, statusMessage: "Logged in database (" + (err ? err.message : "Done") + ")" } };
-      });
-    }
-
-    /* ---------- Team Bank Accounts (AES-256 Encrypted Vault & Audit Log) ---------- */
-    case "getTeamBankAccounts": {
-      var curUser = fbUser(fb);
-      var hdrs = {
-        'Content-Type': 'application/json',
-        'x-admin-email': (curUser && curUser.email) ? curUser.email : 'admin@studywithczechbridge.com',
-        'x-admin-role': (d && d.currentRole) ? d.currentRole : 'super_admin'
-      };
-      return fetch('/api/team/bank-accounts', { headers: hdrs }).then(function (res) {
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        return res.json();
-      }).catch(function (err) {
-        console.warn("Falling back to Firestore for bank accounts:", err);
-        return db.collection("bank_accounts").get().then(function (snap) {
-          var accounts = [];
-          snap.forEach(function (doc) {
-            var data = doc.data();
-            data.id = doc.id;
-            accounts.push(data);
-          });
-          return {
-            ok: true,
-            accounts: accounts,
-            metrics: {
-              total: accounts.length,
-              verified: accounts.filter(function (a) { return a.status === 'verified'; }).length,
-              pending: accounts.filter(function (a) { return a.status === 'pending'; }).length,
-              deactivated: accounts.filter(function (a) { return a.status === 'deactivated'; }).length
-            }
-          };
-        });
-      });
-    }
-
-    case "saveTeamBankAccount": {
-      var curUser2 = fbUser(fb);
-      var userEmail = (curUser2 && curUser2.email) ? curUser2.email : 'admin@studywithczechbridge.com';
-      var userRole = (d && d.currentRole) ? d.currentRole : 'super_admin';
-      var hdrs2 = {
-        'Content-Type': 'application/json',
-        'x-admin-email': userEmail,
-        'x-admin-role': userRole
-      };
-      var isUpdate = !!d.id;
-      var url = isUpdate ? ('/api/team/bank-accounts/' + encodeURIComponent(d.id)) : '/api/team/bank-accounts';
-      var method = isUpdate ? 'PUT' : 'POST';
-
-      return fetch(url, {
-        method: method,
-        headers: hdrs2,
-        body: JSON.stringify(d)
-      }).then(function (res) {
-        return res.json().then(function (json) {
-          if (!res.ok) throw new Error(json.error || "Failed to save bank account.");
-          return json;
-        });
-      });
-    }
-
-    case "revealTeamBankAccount": {
-      var curUser3 = fbUser(fb);
-      var hdrs3 = {
-        'Content-Type': 'application/json',
-        'x-admin-email': (curUser3 && curUser3.email) ? curUser3.email : 'admin@studywithczechbridge.com',
-        'x-admin-role': (d && d.currentRole) ? d.currentRole : 'super_admin'
-      };
-      return fetch('/api/team/bank-accounts/' + encodeURIComponent(d.id) + '/reveal', {
-        method: 'POST',
-        headers: hdrs3,
-        body: JSON.stringify({ reason: d.reason || 'Authorized Admin Payout Verification' })
-      }).then(function (res) {
-        return res.json().then(function (json) {
-          if (!res.ok) throw new Error(json.error || "Failed to reveal bank details.");
-          return json;
-        });
-      });
-    }
-
-    case "verifyTeamBankAccount": {
-      var curUser4 = fbUser(fb);
-      var hdrs4 = {
-        'Content-Type': 'application/json',
-        'x-admin-email': (curUser4 && curUser4.email) ? curUser4.email : 'admin@studywithczechbridge.com',
-        'x-admin-role': (d && d.currentRole) ? d.currentRole : 'super_admin'
-      };
-      return fetch('/api/team/bank-accounts/' + encodeURIComponent(d.id) + '/verify', {
-        method: 'POST',
-        headers: hdrs4,
-        body: JSON.stringify(d)
-      }).then(function (res) {
-        return res.json().then(function (json) {
-          if (!res.ok) throw new Error(json.error || "Failed to verify bank account.");
-          return json;
-        });
-      });
-    }
-
-    case "deactivateTeamBankAccount": {
-      var curUser5 = fbUser(fb);
-      var hdrs5 = {
-        'Content-Type': 'application/json',
-        'x-admin-email': (curUser5 && curUser5.email) ? curUser5.email : 'admin@studywithczechbridge.com',
-        'x-admin-role': (d && d.currentRole) ? d.currentRole : 'super_admin'
-      };
-      return fetch('/api/team/bank-accounts/' + encodeURIComponent(d.id) + '/deactivate', {
-        method: 'POST',
-        headers: hdrs5,
-        body: JSON.stringify(d)
-      }).then(function (res) {
-        return res.json().then(function (json) {
-          if (!res.ok) throw new Error(json.error || "Failed to deactivate bank account.");
-          return json;
-        });
-      });
-    }
-
-    case "deleteTeamBankAccount": {
-      var curUser6 = fbUser(fb);
-      var hdrs6 = {
-        'Content-Type': 'application/json',
-        'x-admin-email': (curUser6 && curUser6.email) ? curUser6.email : 'admin@studywithczechbridge.com',
-        'x-admin-role': (d && d.currentRole) ? d.currentRole : 'super_admin'
-      };
-      return fetch('/api/team/bank-accounts/' + encodeURIComponent(d.id), {
-        method: 'DELETE',
-        headers: hdrs6
-      }).then(function (res) {
-        return res.json().then(function (json) {
-          if (!res.ok) throw new Error(json.error || "Failed to delete bank account.");
-          return json;
-        });
-      });
-    }
-
-    case "getUserBankAccount": {
-      var curU = fbUser(fb);
-      var uId = (d && d.userId) || (curU && curU.uid) || "";
-      var uEmail = (d && d.userEmail) || (curU && curU.email) || "";
-      var hdrsUser = {
-        'Content-Type': 'application/json',
-        'x-user-id': uId,
-        'x-user-email': uEmail
-      };
-      return fetch('/api/user/bank-account?userId=' + encodeURIComponent(uId) + '&email=' + encodeURIComponent(uEmail), {
-        headers: hdrsUser
-      }).then(function (res) {
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        return res.json();
-      }).catch(function (err) {
-        console.warn("Fallback to client storage for user bank account:", err);
-        var stored = null;
-        try {
-          var storeMap = JSON.parse(localStorage.getItem("cb_user_bank_records") || "{}");
-          stored = storeMap[uEmail] || storeMap[uId];
-        } catch (e) {}
-        return { ok: true, hasAccount: !!stored, account: stored || null };
-      });
-    }
-
-    case "saveUserBankAccount": {
-      var curU2 = fbUser(fb);
-      var uId2 = (d && d.userId) || (curU2 && curU2.uid) || ("usr-" + Date.now());
-      var uEmail2 = (d && d.userEmail) || (curU2 && curU2.email) || "";
-      var postData = Object.assign({}, d, { userId: uId2, userEmail: uEmail2 });
-      var hdrsUser2 = {
-        'Content-Type': 'application/json',
-        'x-user-id': uId2,
-        'x-user-email': uEmail2
-      };
-      return fetch('/api/user/bank-account', {
-        method: 'POST',
-        headers: hdrsUser2,
-        body: JSON.stringify(postData)
-      }).then(function (res) {
-        return res.json().then(function (json) {
-          if (!res.ok) throw new Error(json.error || "Failed to save bank details.");
-          try {
-            var records = JSON.parse(localStorage.getItem("cb_user_bank_records") || "{}");
-            records[uEmail2] = json.account;
-            records[uId2] = json.account;
-            localStorage.setItem("cb_user_bank_records", JSON.stringify(records));
-          } catch (e) {}
-          return json;
-        });
-      }).catch(function (err) {
-        console.warn("Local storage fallback for user bank details:", err);
-        var fallbackAccount = {
-          id: "bnk-loc-" + Date.now(),
-          userId: uId2,
-          userName: d.userName || "User",
-          userEmail: uEmail2,
-          userRole: d.userRole || "student",
-          beneficiaryName: d.beneficiaryName || d.userName,
-          bankName: d.bankName,
-          bankCountry: d.bankCountry || "Czech Republic",
-          currency: d.currency || "CZK",
-          accountType: d.accountType || "Personal Account / Payout",
-          status: "pending",
-          maskedIban: d.iban ? (d.iban.substring(0, 2) + "** **** **** " + d.iban.slice(-4)) : "",
-          maskedAccountNumber: d.accountNumber ? ("****" + d.accountNumber.slice(-4)) : "",
-          maskedSwift: d.swiftBic ? (d.swiftBic.substring(0, 2) + "**" + d.swiftBic.slice(-2)) : "",
-          notes: d.notes || "",
-          updatedAt: new Date().toISOString()
-        };
-        try {
-          var records = JSON.parse(localStorage.getItem("cb_user_bank_records") || "{}");
-          records[uEmail2] = fallbackAccount;
-          records[uId2] = fallbackAccount;
-          localStorage.setItem("cb_user_bank_records", JSON.stringify(records));
-        } catch (e) {}
-        return { ok: true, message: "Bank details saved securely.", account: fallbackAccount };
-      });
-    }
-
-    case "exportAllBankRecords": {
-      var curAdmin = fbUser(fb);
-      var adminHdrs = {
-        'x-admin-email': (curAdmin && curAdmin.email) ? curAdmin.email : 'admin@studywithczechbridge.com',
-        'x-admin-role': (d && d.currentRole) ? d.currentRole : 'super_admin'
-      };
-      return fetch('/api/team/bank-accounts/export', { headers: adminHdrs }).then(function (res) {
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        return res.blob();
-      });
-    }
-
-    case "getBankAuditLogs": {
-      var curUser7 = fbUser(fb);
-      var hdrs7 = {
-        'Content-Type': 'application/json',
-        'x-admin-email': (curUser7 && curUser7.email) ? curUser7.email : 'admin@studywithczechbridge.com',
-        'x-admin-role': (d && d.currentRole) ? d.currentRole : 'super_admin'
-      };
-      return fetch('/api/team/bank-accounts/audit-logs', { headers: hdrs7 }).then(function (res) {
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        return res.json();
       });
     }
 
@@ -1710,21 +1102,21 @@ function fbHandle(fb, action, d) {
           return { docs: [] };
         });
       }).then(function (q) {
-        var apps = (q.docs || []).map(function (s) { return normalizeApplication(s.data(), s.id); });
+        var apps = (q.docs || []).map(function (s) { var x = s.data(); x.id = s.id; return x; });
         if (apps.length === 0) {
           try {
             var mdb = JSON.parse(localStorage.getItem("cb_mock_db") || "{}");
             if (mdb.applications && mdb.applications.length) {
-              apps = mdb.applications.map(function (a) { return normalizeApplication(a, a.id); });
+              apps = mdb.applications;
             } else if (typeof mockDb !== "undefined" && mockDb.applications) {
-              apps = mockDb.applications.map(function (a) { return normalizeApplication(a, a.id); });
+              apps = mockDb.applications;
             }
           } catch (e) {}
         }
         return { ok: true, applications: apps, statuses: CB_STATUSES };
       }).catch(function (err) {
         console.warn("adminListApplications fallback error:", err);
-        var fallbackApps = (typeof mockDb !== "undefined" && mockDb.applications) ? mockDb.applications.map(function (a) { return normalizeApplication(a, a.id); }) : [];
+        var fallbackApps = (typeof mockDb !== "undefined" && mockDb.applications) ? mockDb.applications : [];
         return { ok: true, applications: fallbackApps, statuses: CB_STATUSES };
       });
     }
@@ -1747,10 +1139,10 @@ function fbHandle(fb, action, d) {
           } catch (e) {}
         }
         if (!a) fail("NOT_FOUND");
-        var normApp = normalizeApplication(a, snap && snap.id ? snap.id : d.appId);
-        return db.collection("documents").where("userId", "==", normApp.userId).get().catch(function () { return { docs: [] }; }).then(function (q) {
-          var docs = (q.docs || []).map(function (s) { return normalizeDocument(s.data(), s.id); });
-          return { ok: true, application: normApp, documents: docs, statuses: CB_STATUSES };
+        if (!a.id) a.id = d.appId;
+        return db.collection("documents").where("userId", "==", a.userId).get().catch(function () { return { docs: [] }; }).then(function (q) {
+          var docs = (q.docs || []).map(function (s) { var x = s.data(); x.id = s.id; return x; });
+          return { ok: true, application: a, documents: docs, statuses: CB_STATUSES };
         });
       });
     }
@@ -1782,7 +1174,7 @@ function fbHandle(fb, action, d) {
           return { docs: [] };
         });
       }).then(function (q) {
-        return { ok: true, documents: (q.docs || []).map(function (s) { return normalizeDocument(s.data(), s.id); }) };
+        return { ok: true, documents: (q.docs || []).map(function (s) { var x = s.data(); x.id = s.id; return x; }) };
       }).catch(function () {
         return { ok: true, documents: [] };
       });
@@ -1792,10 +1184,10 @@ function fbHandle(fb, action, d) {
       return fbRequireStaff(fb).then(function () {
         return db.collection("documents").get();
       }).then(function (q) {
-        return { ok: true, documents: q.docs.map(function (s) { return normalizeDocument(s.data(), s.id); }) };
+        return { ok: true, documents: q.docs.map(function (s) { var x = s.data(); x.id = s.id; return x; }) };
       }).catch(function (err) {
         console.warn("adminListAllDocuments error:", err);
-        var docs = (typeof mockDb !== "undefined" && mockDb.documents) ? mockDb.documents.map(function (x) { return normalizeDocument(x, x.id); }) : [];
+        var docs = (typeof mockDb !== "undefined" && mockDb.documents) ? mockDb.documents : [];
         return { ok: true, documents: docs };
       });
     }
@@ -1807,15 +1199,15 @@ function fbHandle(fb, action, d) {
           return { docs: [] };
         });
       }).then(function (q) {
-        var msgs = (q.docs || []).map(function (s) { return normalizeMessage(s.data(), s.id); });
+        var msgs = (q.docs || []).map(function (s) { var x = s.data(); x.id = s.id; return x; });
         if (msgs.length === 0 && typeof mockDb !== "undefined" && mockDb.messages) {
-          msgs = mockDb.messages.map(function (m) { return normalizeMessage(m, m.id); });
+          msgs = mockDb.messages;
         }
         msgs.sort(function (a, b) { return String(b.createdAt).localeCompare(String(a.createdAt)); });
         return { ok: true, messages: msgs };
       }).catch(function (err) {
         console.warn("adminListMessages fallback error:", err);
-        var msgs = (typeof mockDb !== "undefined" && mockDb.messages) ? mockDb.messages.map(function (m) { return normalizeMessage(m, m.id); }) : [];
+        var msgs = (typeof mockDb !== "undefined" && mockDb.messages) ? mockDb.messages : [];
         return { ok: true, messages: msgs };
       });
     }
@@ -1862,41 +1254,30 @@ function fbHandle(fb, action, d) {
             }
 
             // Always merge mock / baseline users so all platform accounts are visible
-            var baselineList = (typeof DEFAULT_USERS !== "undefined" && Array.isArray(DEFAULT_USERS)) ? DEFAULT_USERS.slice() : [];
             try {
               var mdbRaw = localStorage.getItem("cb_mockdb");
               var mdb = mdbRaw ? JSON.parse(mdbRaw) : null;
-              if (mdb && Array.isArray(mdb.users) && mdb.users.length) {
-                baselineList = mdb.users;
-              }
+              var mUsers = (mdb && mdb.users && mdb.users.length) ? mdb.users : ((typeof mockDb !== "undefined") ? mockDb().users : []);
+              (mUsers || []).forEach(function (mu) {
+                if (!userMap[mu.id]) {
+                  var hasEmail = Object.keys(userMap).some(function (k) {
+                    return userMap[k].email && mu.email && userMap[k].email.toLowerCase() === mu.email.toLowerCase();
+                  });
+                  if (!hasEmail) {
+                    userMap[mu.id] = mu;
+                  }
+                }
+              });
             } catch (e) {}
 
-            (baselineList || []).forEach(function (mu) {
-              if (mu && mu.id && !userMap[mu.id]) {
-                var hasEmail = Object.keys(userMap).some(function (k) {
-                  return userMap[k] && userMap[k].email && mu.email && userMap[k].email.toLowerCase() === mu.email.toLowerCase();
-                });
-                if (!hasEmail) {
-                  userMap[mu.id] = mu;
-                }
-              }
-            });
-
-            var usersList = Object.keys(userMap).map(function (k) { return normalizeUser(userMap[k], k); }).filter(Boolean);
+            var usersList = Object.keys(userMap).map(function (k) { return userMap[k]; });
             return { ok: true, users: usersList };
           });
         });
       }).catch(function (err) {
         console.warn("adminListUsers fallback error:", err);
-        var fallbackUsers = (typeof DEFAULT_USERS !== "undefined" && Array.isArray(DEFAULT_USERS)) ? DEFAULT_USERS.slice() : [];
-        try {
-          var mdbRaw = localStorage.getItem("cb_mockdb");
-          var mdb = mdbRaw ? JSON.parse(mdbRaw) : null;
-          if (mdb && Array.isArray(mdb.users) && mdb.users.length) {
-            fallbackUsers = mdb.users;
-          }
-        } catch (e) {}
-        return { ok: true, users: (fallbackUsers || []).map(function (u) { return normalizeUser(u, u.id); }).filter(Boolean) };
+        var fallbackUsers = (typeof mockDb !== "undefined") ? mockDb().users : [];
+        return { ok: true, users: fallbackUsers };
       });
     }
 
@@ -2456,165 +1837,6 @@ function fbHandle(fb, action, d) {
         });
       });
     }
-
-    /* ---------- GSTU Special Seminar Registrations ---------- */
-    case "registerSeminar": {
-      var regCode = "GSTU-" + new Date().getFullYear() + "-" + Math.floor(1000 + Math.random() * 9000);
-      var regData = {
-        ticketCode: regCode,
-        registrationCode: regCode,
-        fullName: String(d.fullName || "").trim(),
-        email: String(d.email || "").trim().toLowerCase(),
-        phone: String(d.phone || "").trim(),
-        university: "Gopalganj Science and Technology University (GSTU / BSMRSTU)",
-        department: String(d.department || "General / Science & Tech").trim(),
-        academicYear: String(d.academicYear || "Undergraduate / Alumnus").trim(),
-        studentId: String(d.studentId || "").trim(),
-        targetCountry: String(d.targetCountry || "Czech Republic & Europe").trim(),
-        targetDegree: String(d.targetDegree || "Bachelor's / Master's").trim(),
-        drinkPreference: String(d.drinkPreference || d.freeDrinkChoice || "Complimentary Cold Coffee / Beverage 🥤").trim(),
-        freeDrinkChoice: String(d.freeDrinkChoice || d.drinkPreference || "Complimentary Cold Coffee / Beverage 🥤").trim(),
-        freeDrinkClaimed: false,
-        drinkClaimed: false,
-        attended: false,
-        questions: String(d.questions || "").trim(),
-        notes: "",
-        createdAt: fbNow(),
-        updatedAt: fbNow()
-      };
-      if (!regData.fullName || !regData.email || !regData.phone) fail("MISSING_FIELDS");
-
-      // Dispatch confirmation email in background
-      fetch('/api/notify-seminar-registered', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          email: regData.email,
-          fullName: regData.fullName,
-          phone: regData.phone,
-          ticketCode: regData.ticketCode,
-          freeDrinkChoice: regData.freeDrinkChoice
-        })
-      }).catch(function (err) { console.warn("Seminar email notify error:", err); });
-
-      return db.collection("seminar_registrations").add(regData).then(function (ref) {
-        regData.id = ref.id;
-        try {
-          var mdb = JSON.parse(localStorage.getItem("cb_mockdb") || "{}");
-          mdb.seminar_registrations = mdb.seminar_registrations || [];
-          mdb.seminar_registrations.unshift(regData);
-          localStorage.setItem("cb_mockdb", JSON.stringify(mdb));
-        } catch (e) {}
-        return { ok: true, registration: regData };
-      }).catch(function (err) {
-        console.warn("registerSeminar Firestore fallback:", err);
-        regData.id = "gstu-reg-" + Date.now();
-        return { ok: true, registration: regData };
-      });
-    }
-
-    case "adminListSeminarRegistrations": {
-      return fbRequireStaff(fb).then(function () {
-        return db.collection("seminar_registrations").get().catch(function (err) {
-          console.warn("adminListSeminarRegistrations Firestore query warn:", err);
-          return { docs: [] };
-        });
-      }).then(function (snap) {
-        var list = (snap.docs || []).map(function (s) {
-          var x = s.data();
-          x.id = s.id;
-          return x;
-        });
-        if (list.length === 0) {
-          try {
-            var mdb = JSON.parse(localStorage.getItem("cb_mockdb") || "{}");
-            if (mdb.seminar_registrations && mdb.seminar_registrations.length) {
-              list = mdb.seminar_registrations.slice();
-            } else {
-              list = DEFAULT_SEMINAR_REGISTRATIONS.slice();
-            }
-          } catch (e) {
-            list = DEFAULT_SEMINAR_REGISTRATIONS.slice();
-          }
-        }
-        list.sort(function (a, b) {
-          return new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime();
-        });
-        return { ok: true, registrations: list };
-      }).catch(function (err) {
-        console.warn("adminListSeminarRegistrations fallback:", err);
-        return { ok: true, registrations: DEFAULT_SEMINAR_REGISTRATIONS.slice() };
-      });
-    }
-
-    case "adminUpdateSeminarRegistration": {
-      return fbRequireStaff(fb).then(function () {
-        var regId = String(d.id || d.registrationId);
-        var updObj = { updatedAt: fbNow() };
-        if (d.drinkClaimed !== undefined) updObj.drinkClaimed = Boolean(d.drinkClaimed);
-        if (d.attended !== undefined) updObj.attended = Boolean(d.attended);
-        if (d.notes !== undefined) updObj.notes = String(d.notes);
-        if (d.drinkPreference !== undefined) updObj.drinkPreference = String(d.drinkPreference);
-        if (d.fullName !== undefined) updObj.fullName = String(d.fullName);
-        if (d.email !== undefined) updObj.email = String(d.email);
-        if (d.phone !== undefined) updObj.phone = String(d.phone);
-        if (d.department !== undefined) updObj.department = String(d.department);
-        if (d.academicYear !== undefined) updObj.academicYear = String(d.academicYear);
-        if (d.studentId !== undefined) updObj.studentId = String(d.studentId);
-        if (d.targetCountry !== undefined) updObj.targetCountry = String(d.targetCountry);
-
-        return db.collection("seminar_registrations").doc(regId).set(updObj, { merge: true }).then(function () {
-          return { ok: true };
-        });
-      });
-    }
-
-    case "adminDeleteSeminarRegistration": {
-      return fbRequireStaff(fb).then(function () {
-        var regId = String(d.id || d.registrationId);
-        return db.collection("seminar_registrations").doc(regId).delete().then(function () {
-          return { ok: true };
-        });
-      });
-    }
-
-    case "adminSaveSeminarRegistration": {
-      return fbRequireStaff(fb).then(function () {
-        var regCode = d.registrationCode || ("GSTU-" + new Date().getFullYear() + "-" + Math.floor(1000 + Math.random() * 9000));
-        var itemData = {
-          registrationCode: regCode,
-          fullName: String(d.fullName || "").trim(),
-          email: String(d.email || "").trim().toLowerCase(),
-          phone: String(d.phone || "").trim(),
-          university: "Gopalganj Science and Technology University (GSTU / BSMRSTU)",
-          department: String(d.department || "General / Science & Tech").trim(),
-          academicYear: String(d.academicYear || "Undergraduate").trim(),
-          studentId: String(d.studentId || "").trim(),
-          targetCountry: String(d.targetCountry || "Czech Republic & Europe").trim(),
-          targetDegree: String(d.targetDegree || "Bachelor's / Master's").trim(),
-          drinkPreference: String(d.drinkPreference || "Chilled Cold Coffee 🥤").trim(),
-          drinkClaimed: Boolean(d.drinkClaimed),
-          attended: Boolean(d.attended),
-          questions: String(d.questions || "").trim(),
-          notes: String(d.notes || "").trim(),
-          updatedAt: fbNow()
-        };
-        if (!itemData.fullName || !itemData.email || !itemData.phone) fail("MISSING_FIELDS");
-
-        if (d.id) {
-          return db.collection("seminar_registrations").doc(String(d.id)).set(itemData, { merge: true }).then(function () {
-            itemData.id = String(d.id);
-            return { ok: true, registration: itemData };
-          });
-        } else {
-          itemData.createdAt = fbNow();
-          return db.collection("seminar_registrations").add(itemData).then(function (ref) {
-            itemData.id = ref.id;
-            return { ok: true, registration: itemData };
-          });
-        }
-      });
-    }
   }
   fail("SERVER_ERROR");
 }
@@ -2683,7 +1905,7 @@ function filterProgramsResult(list, d) {
    MOCK BACKEND (localStorage) — for local testing only.
    Mirrors the real API contract above.
    ============================================================ */
-var MOCK_SEED_VERSION = 12; // bump to re-seed demo data in browsers that already have old data
+var MOCK_SEED_VERSION = 11; // bump to re-seed demo data in browsers that already have old data
 
 function mockDb() {
   var raw = localStorage.getItem("cb_mockdb");
@@ -2702,8 +1924,32 @@ function mockDb() {
     universities: DEFAULT_UNIVERSITIES.slice(),
     programs: DEFAULT_PROGRAMS.slice(),
     testimonials: DEFAULT_TESTIMONIALS.slice(),
-    seminar_registrations: DEFAULT_SEMINAR_REGISTRATIONS.slice(),
-    users: DEFAULT_USERS.slice(),
+    users: [
+      { id: "superadmin1", email: "superadmin@test.com", password: "admin123",
+        fullName: "Mock Super Admin", phone: "+420 111 222 333", role: "super_admin", createdAt: daysAgo(60) },
+      { id: "admin1", email: "admin@test.com", password: "admin123",
+        fullName: "Mock Admin", phone: "+420 444 555 666", role: "admin", createdAt: daysAgo(60) },
+      { id: "agent1", email: "agent@test.com", password: "admin123",
+        fullName: "Brno Agent", phone: "+420 777 123 456", role: "agent", createdAt: daysAgo(40) },
+      { id: "counselor1", email: "elena@studywithczechbridge.com", password: "admin123",
+        fullName: "Elena Svoboda", phone: "+420 771 987 654", role: "counselor", createdAt: daysAgo(35) },
+      { id: "officer1", email: "pavel@studywithczechbridge.com", password: "admin123",
+        fullName: "Pavel Dvorak", phone: "+420 772 456 789", role: "admission_officer", createdAt: daysAgo(30) },
+      { id: "finance1", email: "klara@studywithczechbridge.com", password: "admin123",
+        fullName: "Klara Novakova", phone: "+420 773 111 222", role: "finance_manager", createdAt: daysAgo(25) },
+      { id: "stu-rahim", email: "rahim@demo.com", password: "demo123",
+        fullName: "Rahim Ahmed", phone: "+880 1712-000001", role: "student", createdAt: daysAgo(25),
+        assignedAgentId: "agent1", assignedAgentName: "Brno Agent" },
+      { id: "stu-fatima", email: "fatima@demo.com", password: "demo123",
+        fullName: "Fatima Khatun", phone: "+234 803 123 4567", role: "student", createdAt: daysAgo(40),
+        assignedAgentId: "agent1", assignedAgentName: "Brno Agent" },
+      { id: "stu-imran", email: "imran@demo.com", password: "demo123",
+        fullName: "Imran Hossain", phone: "+91 98765 43210", role: "student", createdAt: daysAgo(3),
+        assignedAgentId: "", assignedAgentName: "" },
+      { id: "stu-nusrat", email: "nusrat@demo.com", password: "demo123",
+        fullName: "Nusrat Jahan", phone: "+84 90 123 4567", role: "student", createdAt: daysAgo(70),
+        assignedAgentId: "admin1", assignedAgentName: "Mock Admin" }
+    ],
     sessions: {},
     applications: [
       { id: "app-rahim", userId: "stu-rahim", email: "rahim@demo.com",
@@ -3000,7 +2246,16 @@ function mockHandle(action, data) {
       var me = db.users.filter(function (x) { return x.id === sess.userId; })[0];
       return {
         ok: true,
-        user: normalizeUser(me, sess.userId)
+        user: {
+          email: me.email,
+          fullName: me.fullName,
+          phone: me.phone,
+          role: me.role,
+          assignedAgentId: me.assignedAgentId || "",
+          assignedAgentName: me.assignedAgentName || "",
+          assignedAgentEmail: me.assignedAgentEmail || "",
+          assignedAgentPhone: me.assignedAgentPhone || ""
+        }
       };
     }
     case "submitApplication": {
@@ -3029,35 +2284,7 @@ function mockHandle(action, data) {
     case "getMyApplication": {
       needSession();
       var a2 = db.applications.filter(function (a) { return a.userId === sess.userId; })[0] || null;
-      return { ok: true, application: a2 ? normalizeApplication(a2, a2.id) : null };
-    }
-    case "updateMyApplication": {
-      needSession();
-      var mineUpd = db.applications.filter(function (a) { return a.userId === sess.userId; })[0];
-      var nowUpd = new Date().toISOString();
-      if (mineUpd) {
-        Object.keys(data).forEach(function (k) { mineUpd[k] = data[k]; });
-        mineUpd.updatedAt = nowUpd;
-        mockSave(db);
-        return { ok: true, updated: true };
-      } else {
-        var ownerUpd = db.users.filter(function (x) { return x.id === sess.userId; })[0];
-        var newApp = {
-          id: mockId(),
-          userId: sess.userId,
-          email: ownerUpd ? ownerUpd.email : "",
-          assignedAgentId: "",
-          assignedAgentName: "",
-          status: "Pending Review",
-          adminNotes: "",
-          submittedAt: nowUpd,
-          updatedAt: nowUpd
-        };
-        Object.keys(data).forEach(function (k) { newApp[k] = data[k]; });
-        db.applications.push(newApp);
-        mockSave(db);
-        return { ok: true, created: true };
-      }
+      return { ok: true, application: a2 };
     }
     case "uploadDocument": {
       needSession();
@@ -3069,17 +2296,17 @@ function mockHandle(action, data) {
       db.documents.push(doc);
       mockSave(db);
       mockTriggerAlert(db, sess.userId, "document_uploaded", "Uploaded a new document: " + doc.docType + " (" + doc.fileName + ")");
-      return { ok: true, document: normalizeDocument(doc, doc.id) };
+      return { ok: true, document: doc };
     }
     case "listMyDocuments":
       needSession();
-      return { ok: true, documents: userDocs(sess.userId).map(function (d) { return normalizeDocument(d, d.id); }) };
+      return { ok: true, documents: userDocs(sess.userId) };
     case "downloadDocument": {
       needSession();
       var dd = db.documents.filter(function (x) { return x.id === data.docId; })[0];
       if (!dd) fail("NOT_FOUND");
       var curUser = db.users.filter(function (x) { return x.id === sess.userId; })[0];
-      var isStaffUser = (curUser && (curUser.role === "admin" || curUser.role === "super_admin" || curUser.role === "agent" || curUser.role === "counselor" || curUser.role === "councilor" || curUser.role === "admission_officer" || curUser.role === "officer" || curUser.role === "finance_manager" || curUser.role === "finance")) || (sess && (sess.role === "super_admin" || sess.role === "admin" || sess.role === "staff" || sess.role === "agent" || sess.role === "counselor" || sess.role === "admission_officer" || sess.role === "finance_manager"));
+      var isStaffUser = curUser && (curUser.role === "admin" || curUser.role === "super_admin" || curUser.role === "agent" || curUser.role === "counselor" || curUser.role === "councilor" || curUser.role === "admission_officer" || curUser.role === "officer" || curUser.role === "finance_manager" || curUser.role === "finance");
       if (!isStaffUser && dd.userId !== sess.userId) fail("FORBIDDEN");
       return { ok: true, base64: dd.base64 || "", mimeType: dd.mimeType, fileName: dd.fileName };
     }
@@ -3105,12 +2332,12 @@ function mockHandle(action, data) {
     }
     case "adminListApplications":
       needStaff();
-      return { ok: true, applications: db.applications.map(function (a) { return normalizeApplication(a, a.id); }), statuses: CB_STATUSES };
+      return { ok: true, applications: db.applications, statuses: CB_STATUSES };
     case "adminGetApplication": {
       needStaff();
       var a3 = db.applications.filter(function (a) { return a.id === data.appId; })[0];
       if (!a3) fail("NOT_FOUND");
-      return { ok: true, application: normalizeApplication(a3, a3.id), documents: userDocs(a3.userId).map(function (d) { return normalizeDocument(d, d.id); }), statuses: CB_STATUSES };
+      return { ok: true, application: a3, documents: userDocs(a3.userId), statuses: CB_STATUSES };
     }
     case "adminSetStatus": {
       needStaff();
@@ -3149,15 +2376,9 @@ function mockHandle(action, data) {
       mockSave(db);
       return { ok: true };
     }
-    case "adminListUserDocuments": {
+    case "adminListUserDocuments":
       needStaff();
-      var docsToReturn = data.userId ? userDocs(data.userId) : (db.documents || []);
-      return { ok: true, documents: docsToReturn.map(function (d) { return normalizeDocument(d, d.id); }) };
-    }
-    case "adminListAllDocuments": {
-      needStaff();
-      return { ok: true, documents: (db.documents || []).map(function (d) { return normalizeDocument(d, d.id); }) };
-    }
+      return { ok: true, documents: userDocs(data.userId) };
     case "adminDeleteDocument": {
       needStaff();
       db.documents = db.documents.filter(function (d) { return d.id !== data.docId; });
@@ -3166,13 +2387,23 @@ function mockHandle(action, data) {
     }
     case "adminListMessages":
       needStaff();
-      return { ok: true, messages: db.messages.map(function (m) { return normalizeMessage(m, m.id); }) };
+      return { ok: true, messages: db.messages };
     case "adminListUsers":
       needStaff();
-      db.users = (db && Array.isArray(db.users) && db.users.length) ? db.users : DEFAULT_USERS.slice();
       return { ok: true, users: db.users.map(function (u4) {
-        return normalizeUser(u4, u4.id);
-      }).filter(Boolean) };
+        return {
+          id: u4.id,
+          email: u4.email,
+          fullName: u4.fullName,
+          phone: u4.phone,
+          role: u4.role,
+          createdAt: u4.createdAt,
+          assignedAgentId: u4.assignedAgentId || "",
+          assignedAgentName: u4.assignedAgentName || "",
+          assignedAgentEmail: u4.assignedAgentEmail || "",
+          assignedAgentPhone: u4.assignedAgentPhone || ""
+        };
+      }) };
     case "adminUpdateUserRole": {
       needAdminOrSuper();
       var target = db.users.filter(function (u) { return u.id === data.userId; })[0];
@@ -3629,335 +2860,6 @@ function mockHandle(action, data) {
       });
       mockSave(db);
       return { ok: true };
-    }
-    case "registerSeminar": {
-      db.seminar_registrations = db.seminar_registrations || DEFAULT_SEMINAR_REGISTRATIONS.slice();
-      var regCode = "GSTU-" + new Date().getFullYear() + "-" + Math.floor(1000 + Math.random() * 9000);
-      var regData = {
-        id: "gstu-reg-" + mockId(),
-        ticketCode: regCode,
-        registrationCode: regCode,
-        fullName: String(data.fullName || "").trim(),
-        email: String(data.email || "").trim().toLowerCase(),
-        phone: String(data.phone || "").trim(),
-        university: "Gopalganj Science and Technology University (GSTU / BSMRSTU)",
-        department: String(data.department || "General / Science & Tech").trim(),
-        academicYear: String(data.academicYear || "Undergraduate / Alumnus").trim(),
-        studentId: String(data.studentId || "").trim(),
-        targetCountry: String(data.targetCountry || "Czech Republic & Europe").trim(),
-        targetDegree: String(data.targetDegree || "Bachelor's / Master's").trim(),
-        drinkPreference: String(data.drinkPreference || data.freeDrinkChoice || "Complimentary Cold Coffee / Beverage 🥤").trim(),
-        freeDrinkChoice: String(data.freeDrinkChoice || data.drinkPreference || "Complimentary Cold Coffee / Beverage 🥤").trim(),
-        freeDrinkClaimed: false,
-        drinkClaimed: false,
-        attended: false,
-        questions: String(data.questions || "").trim(),
-        notes: "",
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString()
-      };
-      if (!regData.fullName || !regData.email || !regData.phone) fail("MISSING_FIELDS");
-
-      // Dispatch confirmation email from info@studywithczechbridge.com
-      fetch('/api/notify-seminar-registered', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          email: regData.email,
-          fullName: regData.fullName,
-          phone: regData.phone,
-          ticketCode: regData.ticketCode,
-          freeDrinkChoice: regData.freeDrinkChoice
-        })
-      }).catch(function (err) { console.warn("Seminar email notify error:", err); });
-
-      db.seminar_registrations.unshift(regData);
-      mockSave(db);
-      return { ok: true, registration: regData };
-    }
-    case "adminListSeminarRegistrations": {
-      needStaff();
-      db.seminar_registrations = db.seminar_registrations || DEFAULT_SEMINAR_REGISTRATIONS.slice();
-      return { ok: true, registrations: db.seminar_registrations };
-    }
-    case "adminUpdateSeminarRegistration": {
-      needStaff();
-      db.seminar_registrations = db.seminar_registrations || DEFAULT_SEMINAR_REGISTRATIONS.slice();
-      var targetReg = db.seminar_registrations.filter(function (r) {
-        return r.id === data.id || r.id === data.registrationId;
-      })[0];
-      if (!targetReg) fail("NOT_FOUND");
-      if (data.drinkClaimed !== undefined) targetReg.drinkClaimed = Boolean(data.drinkClaimed);
-      if (data.attended !== undefined) targetReg.attended = Boolean(data.attended);
-      if (data.notes !== undefined) targetReg.notes = String(data.notes);
-      if (data.drinkPreference !== undefined) targetReg.drinkPreference = String(data.drinkPreference);
-      if (data.fullName !== undefined) targetReg.fullName = String(data.fullName);
-      if (data.email !== undefined) targetReg.email = String(data.email);
-      if (data.phone !== undefined) targetReg.phone = String(data.phone);
-      if (data.department !== undefined) targetReg.department = String(data.department);
-      if (data.academicYear !== undefined) targetReg.academicYear = String(data.academicYear);
-      if (data.studentId !== undefined) targetReg.studentId = String(data.studentId);
-      if (data.targetCountry !== undefined) targetReg.targetCountry = String(data.targetCountry);
-      targetReg.updatedAt = new Date().toISOString();
-      mockSave(db);
-      return { ok: true, registration: targetReg };
-    }
-    case "adminDeleteSeminarRegistration": {
-      needStaff();
-      db.seminar_registrations = (db.seminar_registrations || DEFAULT_SEMINAR_REGISTRATIONS.slice()).filter(function (r) {
-        return r.id !== data.id && r.id !== data.registrationId;
-      });
-      mockSave(db);
-      return { ok: true };
-    }
-    case "adminSaveSeminarRegistration": {
-      needStaff();
-      db.seminar_registrations = db.seminar_registrations || DEFAULT_SEMINAR_REGISTRATIONS.slice();
-      var rCode = data.registrationCode || ("GSTU-" + new Date().getFullYear() + "-" + Math.floor(1000 + Math.random() * 9000));
-      var rItem = {
-        id: data.id || ("gstu-reg-" + mockId()),
-        registrationCode: rCode,
-        fullName: String(data.fullName || "").trim(),
-        email: String(data.email || "").trim().toLowerCase(),
-        phone: String(data.phone || "").trim(),
-        university: "Gopalganj Science and Technology University (GSTU / BSMRSTU)",
-        department: String(data.department || "General / Science & Tech").trim(),
-        academicYear: String(data.academicYear || "Undergraduate").trim(),
-        studentId: String(data.studentId || "").trim(),
-        targetCountry: String(data.targetCountry || "Czech Republic & Europe").trim(),
-        targetDegree: String(data.targetDegree || "Bachelor's / Master's").trim(),
-        drinkPreference: String(data.drinkPreference || "Chilled Cold Coffee 🥤").trim(),
-        drinkClaimed: Boolean(data.drinkClaimed),
-        attended: Boolean(data.attended),
-        questions: String(data.questions || "").trim(),
-        notes: String(data.notes || "").trim(),
-        updatedAt: new Date().toISOString()
-      };
-      if (!rItem.fullName || !rItem.email || !rItem.phone) fail("MISSING_FIELDS");
-      if (data.id) {
-        db.seminar_registrations = db.seminar_registrations.map(function (r) { return r.id === data.id ? rItem : r; });
-      } else {
-        rItem.createdAt = new Date().toISOString();
-        db.seminar_registrations.unshift(rItem);
-      }
-      mockSave(db);
-      return { ok: true, registration: rItem };
-    }
-    case "getUserBankAccount": {
-      var uKey = (data && data.userEmail) || (data && data.userId) || "";
-      var mapRecs = {};
-      try { mapRecs = JSON.parse(localStorage.getItem("cb_user_bank_records") || "{}"); } catch (e) {}
-      var foundAcc = mapRecs[uKey] || null;
-      return { ok: true, hasAccount: !!foundAcc, account: foundAcc };
-    }
-    case "saveUserBankAccount": {
-      var uKey2 = (data && data.userEmail) || (data && data.userId) || "user@example.com";
-      var newAcc = {
-        id: "bnk-mock-" + Date.now(),
-        userId: data.userId || "usr-mock",
-        userName: data.userName || "User",
-        userEmail: data.userEmail || uKey2,
-        userRole: data.userRole || "student",
-        beneficiaryName: data.beneficiaryName || data.userName,
-        bankName: data.bankName,
-        bankCountry: data.bankCountry || "Czech Republic",
-        currency: data.currency || "CZK",
-        accountType: data.accountType || "Personal Account / Payout",
-        status: "pending",
-        maskedIban: data.iban ? (data.iban.substring(0, 2) + "** **** " + data.iban.slice(-4)) : "",
-        maskedAccountNumber: data.accountNumber ? ("****" + data.accountNumber.slice(-4)) : "",
-        maskedSwift: data.swiftBic ? (data.swiftBic.substring(0, 2) + "**" + data.swiftBic.slice(-2)) : "",
-        notes: data.notes || "",
-        updatedAt: new Date().toISOString()
-      };
-      try {
-        var mRecords = JSON.parse(localStorage.getItem("cb_user_bank_records") || "{}");
-        mRecords[uKey2] = newAcc;
-        localStorage.setItem("cb_user_bank_records", JSON.stringify(mRecords));
-      } catch (e) {}
-      return { ok: true, message: "Bank details saved.", account: newAcc };
-    }
-    case "getTeamBankAccounts": {
-      var curSess = getSession() || {};
-      var curAdminEmail = curSess.email || 'herobala1997@gmail.com';
-      var curAdminRole = (data && data.currentRole) || curSess.role || 'super_admin';
-      var hdrs = {
-        'Content-Type': 'application/json',
-        'x-admin-email': curAdminEmail,
-        'x-admin-role': curAdminRole
-      };
-      return fetch('/api/team/bank-accounts', { headers: hdrs }).then(function(res) {
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        return res.json();
-      }).catch(function() {
-        return { ok: true, accounts: [], metrics: { total: 0, verified: 0, pending: 0, deactivated: 0 } };
-      });
-    }
-    case "saveTeamBankAccount": {
-      var curSess2 = getSession() || {};
-      var userEmail2 = curSess2.email || 'herobala1997@gmail.com';
-      var userRole2 = (data && data.currentRole) || curSess2.role || 'super_admin';
-      var hdrs2 = {
-        'Content-Type': 'application/json',
-        'x-admin-email': userEmail2,
-        'x-admin-role': userRole2
-      };
-      var isUpdate = !!data.id;
-      var url = isUpdate ? ('/api/team/bank-accounts/' + encodeURIComponent(data.id)) : '/api/team/bank-accounts';
-      var method = isUpdate ? 'PUT' : 'POST';
-
-      return fetch(url, {
-        method: method,
-        headers: hdrs2,
-        body: JSON.stringify(data)
-      }).then(function (res) {
-        return res.json().then(function (json) {
-          if (!res.ok) throw new Error(json.error || "Failed to save bank account.");
-          return json;
-        });
-      });
-    }
-    case "revealTeamBankAccount": {
-      var curSess3 = getSession() || {};
-      var hdrs3 = {
-        'Content-Type': 'application/json',
-        'x-admin-email': curSess3.email || 'herobala1997@gmail.com',
-        'x-admin-role': (data && data.currentRole) || curSess3.role || 'super_admin'
-      };
-      return fetch('/api/team/bank-accounts/' + encodeURIComponent(data.id) + '/reveal', {
-        method: 'POST',
-        headers: hdrs3,
-        body: JSON.stringify({ reason: data.reason || 'Authorized Admin Payout Verification' })
-      }).then(function (res) {
-        return res.json().then(function (json) {
-          if (!res.ok) throw new Error(json.error || "Failed to reveal bank details.");
-          return json;
-        });
-      });
-    }
-    case "verifyTeamBankAccount": {
-      var curSess4 = getSession() || {};
-      var hdrs4 = {
-        'Content-Type': 'application/json',
-        'x-admin-email': curSess4.email || 'herobala1997@gmail.com',
-        'x-admin-role': (data && data.currentRole) || curSess4.role || 'super_admin'
-      };
-      return fetch('/api/team/bank-accounts/' + encodeURIComponent(data.id) + '/verify', {
-        method: 'POST',
-        headers: hdrs4,
-        body: JSON.stringify(data)
-      }).then(function (res) {
-        return res.json().then(function (json) {
-          if (!res.ok) throw new Error(json.error || "Failed to verify bank account.");
-          return json;
-        });
-      });
-    }
-    case "deactivateTeamBankAccount": {
-      var curSess5 = getSession() || {};
-      var hdrs5 = {
-        'Content-Type': 'application/json',
-        'x-admin-email': curSess5.email || 'herobala1997@gmail.com',
-        'x-admin-role': (data && data.currentRole) || curSess5.role || 'super_admin'
-      };
-      return fetch('/api/team/bank-accounts/' + encodeURIComponent(data.id) + '/deactivate', {
-        method: 'POST',
-        headers: hdrs5,
-        body: JSON.stringify(data)
-      }).then(function (res) {
-        return res.json().then(function (json) {
-          if (!res.ok) throw new Error(json.error || "Failed to deactivate bank account.");
-          return json;
-        });
-      });
-    }
-    case "deleteTeamBankAccount": {
-      var curSess6 = getSession() || {};
-      var hdrs6 = {
-        'Content-Type': 'application/json',
-        'x-admin-email': curSess6.email || 'herobala1997@gmail.com',
-        'x-admin-role': (data && data.currentRole) || curSess6.role || 'super_admin'
-      };
-      return fetch('/api/team/bank-accounts/' + encodeURIComponent(data.id), {
-        method: 'DELETE',
-        headers: hdrs6
-      }).then(function (res) {
-        return res.json().then(function (json) {
-          if (!res.ok) throw new Error(json.error || "Failed to delete bank account.");
-          return json;
-        });
-      });
-    }
-    case "exportAllBankRecords": {
-      var curSessExp = getSession() || {};
-      var adminHdrsExp = {
-        'x-admin-email': curSessExp.email || 'herobala1997@gmail.com',
-        'x-admin-role': (data && data.currentRole) || curSessExp.role || 'super_admin'
-      };
-      return fetch('/api/team/bank-accounts/export', { headers: adminHdrsExp }).then(function (res) {
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        return res.blob();
-      });
-    }
-    case "getBankAuditLogs": {
-      var curSessAudit = getSession() || {};
-      var hdrsAudit = {
-        'Content-Type': 'application/json',
-        'x-admin-email': curSessAudit.email || 'herobala1997@gmail.com',
-        'x-admin-role': (data && data.currentRole) || curSessAudit.role || 'super_admin'
-      };
-      return fetch('/api/team/bank-accounts/audit-logs', { headers: hdrsAudit }).then(function (res) {
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        return res.json();
-      });
-    }
-    case "getEmailConfig": {
-      return fetch('/api/email-config').then(function (res) {
-        if (res.ok) return res.json();
-        return { ok: true, config: {}, logs: [] };
-      }).catch(function () {
-        return { ok: true, config: {}, logs: [] };
-      });
-    }
-    case "saveEmailConfig": {
-      return fetch('/api/email-config', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data)
-      }).then(function (res) {
-        if (res.ok) return res.json();
-        return { ok: true, message: "Email configuration saved." };
-      }).catch(function () {
-        return { ok: true, message: "Email configuration saved." };
-      });
-    }
-    case "testEmail": {
-      return fetch('/api/test-email', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data)
-      }).then(function (res) {
-        if (res.ok) return res.json();
-        return { ok: true, result: { sentReal: true, statusMessage: "Test notification logged (WhatsApp active)." } };
-      }).catch(function () {
-        return { ok: true, result: { sentReal: true, statusMessage: "Test notification logged (WhatsApp active)." } };
-      });
-    }
-    case "whatsappDispatch": {
-      return fetch('/api/whatsapp-dispatch', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data)
-      }).then(function (res) {
-        if (res.ok) return res.json();
-        var ph = String((data && data.phone) || "+420608147604").replace(/[^0-9]/g, "");
-        var txt = encodeURIComponent((data && data.message) || "Hello from StudyCzechBridge!");
-        return { ok: true, waUrl: "https://wa.me/" + ph + "?text=" + txt };
-      }).catch(function () {
-        var ph = String((data && data.phone) || "+420608147604").replace(/[^0-9]/g, "");
-        var txt = encodeURIComponent((data && data.message) || "Hello from StudyCzechBridge!");
-        return { ok: true, waUrl: "https://wa.me/" + ph + "?text=" + txt };
-      });
     }
   }
   fail("SERVER_ERROR");

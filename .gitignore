@@ -5,7 +5,7 @@ firebase-debug.log
 .DS_Store
 Thumbs.db
 screenshots/
+# Environment variables / secrets
 .env
 .env.*
-.env.example
-email-config.json
+!.env.example
