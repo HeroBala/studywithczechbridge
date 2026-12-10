@@ -272,8 +272,8 @@
     }).join('');
 
     var accountLink = isStaff
-      ? '<a href="/admin.html" class="scb-btn scb-btn-outline scb-btn-sm">Admin</a>'
-      : '<a href="/order/status" class="scb-btn scb-btn-outline scb-btn-sm">Order Status</a>';
+      ? '<a href="/admin.html" class="scb-btn scb-btn-outline scb-btn-sm scb-nav-account-btn">Admin</a>'
+      : '<a href="/order/status" class="scb-btn scb-btn-outline scb-btn-sm scb-nav-account-btn">Order Status</a>';
 
     var ctaLabel = navCfg.ctaLabel || 'Start Your Journey';
     var ctaHref = navCfg.ctaHref || '/#destinations';
@@ -281,27 +281,44 @@
 
     return (
       '<header class="' + headerClass + '" id="scb-site-header">' +
-        '<div class="scb-container scb-nav-row">' +
+        '<div class="scb-container scb-nav-container scb-nav-row" id="scb-nav-row">' +
           '<a href="/" class="scb-brand">' +
-            '<img src="' + esc(STATE.settings.logoUrl || '/assets/logo-mark.svg') + '" alt="' + esc(STATE.settings.companyName) + '" referrerPolicy="no-referrer">' +
+            '<span class="scb-brand-logo-wrap">' +
+              '<img src="' + esc(STATE.settings.logoUrl || '/assets/logo-mark.svg') + '" alt="' + esc(STATE.settings.companyName) + '" referrerPolicy="no-referrer">' +
+            '</span>' +
             '<span class="scb-brand-text">' +
               '<span class="scb-brand-title">' + esc(STATE.settings.companyName || 'Study with Czech Bridge') + '</span>' +
               '<span class="scb-brand-sub">HJ Global Solutions s.r.o.</span>' +
             '</span>' +
           '</a>' +
-          '<ul class="scb-nav-links">' + linksHtml + '</ul>' +
-          '<div class="scb-nav-actions">' +
+          '<ul class="scb-nav-links" id="scb-nav-links">' + linksHtml + '</ul>' +
+          '<div class="scb-nav-actions" id="scb-nav-actions">' +
             '<form class="scb-nav-search" id="scb-header-search-form">' +
-              '<svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>' +
+              '<svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>' +
               '<input type="search" id="scb-header-search-input" placeholder="Search services..." value="' + esc(STATE.searchQuery) + '" aria-label="Search services">' +
             '</form>' +
+            '<button type="button" class="scb-search-toggle" id="scb-search-toggle-btn" aria-label="Search services" aria-expanded="false" aria-controls="scb-search-drawer">' +
+              '<svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>' +
+            '</button>' +
             accountLink +
             '<a href="' + esc(ctaHref) + '" class="scb-btn scb-btn-primary scb-btn-sm scb-nav-cta scb-magnetic-cta">' + esc(ctaLabel) + '</a>' +
-            '<button type="button" class="scb-mobile-toggle" id="scb-mobile-menu-btn" aria-label="Open menu" aria-expanded="false">&#9776;</button>' +
+            '<button type="button" class="scb-mobile-toggle" id="scb-mobile-menu-btn" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="scb-mobile-drawer">' +
+              '<svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>' +
+            '</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="scb-search-drawer" id="scb-search-drawer" aria-hidden="true">' +
+          '<div class="scb-container scb-nav-container">' +
+            '<form class="scb-search-drawer-form" id="scb-popover-search-form">' +
+              '<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>' +
+              '<input type="search" id="scb-popover-search-input" placeholder="Search European study services, visas, admissions..." value="' + esc(STATE.searchQuery) + '" aria-label="Search European study services">' +
+              '<button type="submit" class="scb-btn scb-btn-primary scb-btn-sm">Search</button>' +
+              '<button type="button" class="scb-search-drawer-close" id="scb-search-close-btn" aria-label="Close search">&times;</button>' +
+            '</form>' +
           '</div>' +
         '</div>' +
         '<div class="scb-mega-menu" id="scb-mega-menu" aria-hidden="true">' +
-          '<div class="scb-container">' +
+          '<div class="scb-container scb-nav-container">' +
             '<div class="scb-mega-grid">' + megaCardsHtml + '</div>' +
             '<div class="scb-mega-foot">' +
               '<span>Choose a destination to view transparent EUR admission, nostrification, and visa support services.</span>' +
@@ -309,7 +326,11 @@
             '</div>' +
           '</div>' +
         '</div>' +
-        '<div class="scb-mobile-drawer" id="scb-mobile-drawer">' +
+        '<div class="scb-mobile-drawer" id="scb-mobile-drawer" aria-hidden="true">' +
+          '<form class="scb-drawer-search-form" id="scb-drawer-search-form">' +
+            '<input type="search" id="scb-drawer-search-input" placeholder="Search services..." value="' + esc(STATE.searchQuery) + '" aria-label="Search services in menu">' +
+            '<button type="submit" class="scb-btn scb-btn-navy scb-btn-sm">Find</button>' +
+          '</form>' +
           '<nav>' +
             navItems.map(function (item) {
               return '<a href="' + esc(item.href) + '">' + esc(item.label) + '</a>';
@@ -317,12 +338,15 @@
             '<a href="/order/status">Order Status</a>' +
             (isStaff ? '<a href="/admin.html">Admin Console</a>' : '<a href="/login.html">Client Portal Login</a>') +
           '</nav>' +
-          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">' +
+          '<div class="scb-drawer-countries">' +
             STATE.countries.slice(0, 4).map(function (c) {
-              return '<a href="/study/' + esc(c.slug) + '" class="scb-btn scb-btn-outline scb-btn-sm" style="justify-content:flex-start;">' + esc(c.flag) + ' ' + esc(c.name) + '</a>';
+              return '<a href="/study/' + esc(c.slug) + '" class="scb-btn scb-btn-outline scb-btn-sm scb-drawer-country-btn">' + esc(c.flag) + ' ' + esc(c.name) + '</a>';
             }).join('') +
           '</div>' +
-          '<a href="' + esc(ctaHref) + '" class="scb-btn scb-btn-primary" style="width:100%;">' + esc(ctaLabel) + '</a>' +
+          '<div class="scb-drawer-ctas">' +
+            '<a href="/order/status" class="scb-btn scb-btn-outline scb-btn-sm">Order Status</a>' +
+            '<a href="' + esc(ctaHref) + '" class="scb-btn scb-btn-primary scb-btn-sm">' + esc(ctaLabel) + '</a>' +
+          '</div>' +
         '</div>' +
       '</header>'
     );
@@ -506,7 +530,7 @@
       '<section class="scb-cinema-hero" id="hero">' +
         '<div class="scb-cinema-media">' + mediaHtml + '</div>' +
         '<div class="scb-cinema-scrim"></div>' +
-        '<div class="scb-container">' +
+        '<div class="scb-container scb-cinema-content-wrap">' +
           '<div class="scb-cinema-inner">' +
             '<div class="scb-cinema-kicker scb-hero-stagger">Study with Czech Bridge &middot; Brno, Czech Republic</div>' +
             '<h1 class="scb-cinema-title scb-hero-stagger">' + esc(hero.headline || 'Your Future. Your Freedom. Your Europe.') + '</h1>' +
@@ -521,15 +545,17 @@
             '</div>' +
             '<div class="scb-cinema-trust scb-hero-stagger">' +
               trustItems.map(function (t) {
-                return '<span>' + renderCheckSvg() + esc(t) + '</span>';
+                return '<span>' + renderCheckSvg() + '<span>' + esc(t) + '</span></span>';
               }).join('') +
             '</div>' +
           '</div>' +
         '</div>' +
-        '<a href="#lifestyle" class="scb-scroll-cue" aria-label="Scroll to discover European student life">' +
-          '<span>Scroll to Explore</span>' +
-          '<span class="scb-scroll-line"></span>' +
-        '</a>' +
+        '<div class="scb-cinema-scroll-row">' +
+          '<a href="#lifestyle" class="scb-scroll-cue" aria-label="Scroll to discover European student life">' +
+            '<span>Scroll to Explore</span>' +
+            '<span class="scb-scroll-line"></span>' +
+          '</a>' +
+        '</div>' +
       '</section>'
     );
   }
@@ -865,7 +891,7 @@
             '<div class="scb-cinema-kicker" style="margin-bottom:14px;">Study with Czech Bridge &middot; HJ Global Solutions s.r.o.</div>' +
             '<h2>' + esc(closing.headline || 'Europe Is Waiting. Your Future Starts Now.') + '</h2>' +
             '<p>' + esc(closing.subtitle || 'Take the first step towards your international education journey. Choose your destination, select your service and get started today.') + '</p>' +
-            '<div style="display:flex;flex-wrap:wrap;gap:14px;margin-bottom:26px;">' +
+            '<div class="scb-closing-actions" style="display:flex;flex-wrap:wrap;gap:14px;margin-bottom:26px;">' +
               '<a href="' + esc(closing.primaryCtaHref || '/#destinations') + '" class="scb-btn scb-btn-primary scb-btn-lg scb-magnetic-cta">' + esc(closing.primaryCtaLabel || 'Start My European Journey') + '</a>' +
               '<a href="' + esc(closing.secondaryCtaHref || '/services') + '" class="scb-btn scb-btn-glass scb-btn-lg">' + esc(closing.secondaryCtaLabel || 'Explore All Services') + '</a>' +
             '</div>' +
@@ -976,7 +1002,7 @@
       '</section>' +
 
       '<section class="scb-section scb-section-alt">' +
-        '<div class="scb-container" style="display:grid;grid-template-columns:1.2fr 0.8fr;gap:28px;">' +
+        '<div class="scb-container scb-country-details-grid">' +
           '<div>' +
             '<h2 style="margin-bottom:12px;">Admission Requirements &amp; Timelines</h2>' +
             '<p style="font-size:0.88rem;color:var(--scb-warn-ink);background:var(--scb-warn-bg);border:1px solid #FDE68A;padding:10px 14px;border-radius:8px;margin-bottom:14px;"><strong>Programme-Dependent Notice:</strong> ' + esc(c.programmeDependentNote) + '</p>' +
@@ -1166,7 +1192,7 @@
     var st = STATE.settings;
     return (
       '<section class="scb-section">' +
-        '<div class="scb-container" style="display:grid;grid-template-columns:1fr 1fr;gap:32px;">' +
+        '<div class="scb-container scb-support-grid">' +
           '<div>' +
             '<div class="scb-eyebrow">Student Support Desk</div>' +
             '<h1 style="margin-bottom:12px;">Contact &amp; Support</h1>' +
@@ -1218,10 +1244,10 @@
           (STATE.routeType === 'payment-success'
             ? '<p style="color:var(--scb-muted);margin-bottom:20px;">Thank you for completing checkout on Stripe. Orders are marked <strong>Paid</strong> strictly upon verified Stripe webhook confirmation. Look up your order below to confirm status and start document onboarding.</p>'
             : '<p style="color:var(--scb-muted);margin-bottom:20px;">Enter your Order Reference and checkout email address to view your payment verification status and upload onboarding documents.</p>') +
-          '<form id="scb-order-lookup-form" style="background:#fff;border:1px solid var(--scb-line);border-radius:12px;padding:18px;margin-bottom:22px;display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end;">' +
+          '<form id="scb-order-lookup-form" class="scb-order-lookup-form">' +
             '<div class="scb-form-group" style="margin:0;"><label for="ord-ref-inp">Order Reference *</label><input type="text" id="ord-ref-inp" required value="' + esc(ref) + '" placeholder="SCB-2026-XXXXXX"></div>' +
             '<div class="scb-form-group" style="margin:0;"><label for="ord-email-inp">Checkout Email ' + (token ? '(Verified by Link)' : '*') + '</label><input type="email" id="ord-email-inp" ' + (token ? '' : 'required') + ' placeholder="you@example.com"></div>' +
-            '<button type="submit" class="scb-btn scb-btn-navy" style="height:42px;">Check Order</button>' +
+            '<button type="submit" class="scb-btn scb-btn-navy scb-order-lookup-btn">Check Order</button>' +
           '</form>' +
           '<div id="scb-order-result"></div>' +
         '</div>' +
@@ -1408,6 +1434,42 @@
       });
     }
 
+    var navRow = document.getElementById('scb-nav-row');
+    var searchDrawer = document.getElementById('scb-search-drawer');
+    var searchToggleBtn = document.getElementById('scb-search-toggle-btn');
+
+    function syncAdaptiveNav() {
+      if (!header || !navRow) return;
+      header.classList.remove('nav-collapsed', 'search-compact');
+      var vw = window.innerWidth || document.documentElement.clientWidth || 1280;
+      if (vw <= 1340 || navRow.scrollWidth > navRow.clientWidth + 2) {
+        header.classList.add('search-compact');
+      }
+      if (vw <= 1100 || navRow.scrollWidth > navRow.clientWidth + 2) {
+        header.classList.add('nav-collapsed');
+        if (megaMenu && megaMenu.classList.contains('open')) {
+          closeMega();
+        }
+      } else if (mobileDrawer && mobileDrawer.classList.contains('open')) {
+        mobileDrawer.classList.remove('open');
+        mobileDrawer.setAttribute('aria-hidden', 'true');
+        var mb = document.getElementById('scb-mobile-menu-btn');
+        if (mb) mb.setAttribute('aria-expanded', 'false');
+      }
+    }
+
+    syncAdaptiveNav();
+    window.addEventListener('resize', syncAdaptiveNav, { passive: true });
+    cleanupFns.push(function () { window.removeEventListener('resize', syncAdaptiveNav); });
+    if (typeof window.ResizeObserver !== 'undefined') {
+      var navRo = new window.ResizeObserver(syncAdaptiveNav);
+      navRo.observe(navRow);
+      cleanupFns.push(function () { navRo.disconnect(); });
+    }
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(syncAdaptiveNav).catch(function () {});
+    }
+
     var lastY = window.scrollY || 0;
     var ticking = false;
 
@@ -1416,8 +1478,9 @@
       var isHome = STATE.routeType === 'home';
       var megaOpen = megaMenu && megaMenu.classList.contains('open');
       var drawerOpen = mobileDrawer && mobileDrawer.classList.contains('open');
+      var searchOpen = searchDrawer && searchDrawer.classList.contains('open');
 
-      if (isHome && y < 48 && !megaOpen && !drawerOpen) {
+      if (isHome && y < 48 && !megaOpen && !drawerOpen && !searchOpen) {
         header.classList.add('over-hero');
         header.classList.remove('scrolled');
       } else {
@@ -1425,7 +1488,7 @@
         header.classList.add('scrolled');
       }
 
-      if (hideOnScrollDown && !megaOpen && !drawerOpen && document.activeElement !== searchInp) {
+      if (hideOnScrollDown && !megaOpen && !drawerOpen && !searchOpen && document.activeElement !== searchInp) {
         if (y > 180 && y - lastY > 8) {
           header.classList.add('is-hidden');
         } else if (lastY - y > 6 || y < 120) {
@@ -1449,6 +1512,49 @@
     window.addEventListener('scroll', onScroll, { passive: true });
     cleanupFns.push(function () { window.removeEventListener('scroll', onScroll); });
     syncHeaderState();
+
+    if (searchToggleBtn && searchDrawer) {
+      var closeSearchDrawer = function () {
+        searchDrawer.classList.remove('open');
+        searchDrawer.setAttribute('aria-hidden', 'true');
+        searchToggleBtn.setAttribute('aria-expanded', 'false');
+        syncHeaderState();
+      };
+      searchToggleBtn.addEventListener('click', function () {
+        if (mobileDrawer && mobileDrawer.classList.contains('open')) {
+          mobileDrawer.classList.remove('open');
+          mobileDrawer.setAttribute('aria-hidden', 'true');
+          var mb = document.getElementById('scb-mobile-menu-btn');
+          if (mb) mb.setAttribute('aria-expanded', 'false');
+        }
+        var isOpen = searchDrawer.classList.toggle('open');
+        searchDrawer.setAttribute('aria-hidden', isOpen ? 'false' : 'true');
+        searchToggleBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        syncHeaderState();
+        if (isOpen) {
+          var popInp = document.getElementById('scb-popover-search-input');
+          if (popInp) setTimeout(function () { popInp.focus(); }, 40);
+        }
+      });
+      var searchCloseBtn = document.getElementById('scb-search-close-btn');
+      if (searchCloseBtn) searchCloseBtn.addEventListener('click', closeSearchDrawer);
+      var onSearchOutsideClick = function (e) {
+        if (searchDrawer.classList.contains('open') && !header.contains(e.target)) {
+          closeSearchDrawer();
+        }
+      };
+      var onSearchEsc = function (e) {
+        if (e.key === 'Escape' && searchDrawer.classList.contains('open')) {
+          closeSearchDrawer();
+        }
+      };
+      document.addEventListener('click', onSearchOutsideClick);
+      document.addEventListener('keydown', onSearchEsc);
+      cleanupFns.push(function () {
+        document.removeEventListener('click', onSearchOutsideClick);
+        document.removeEventListener('keydown', onSearchEsc);
+      });
+    }
 
     // Active section ScrollSpy on homepage
     if (STATE.routeType === 'home' && typeof IntersectionObserver !== 'undefined') {
@@ -1844,7 +1950,7 @@
           '</div>' +
           '<div style="background:#fff;border:1px solid var(--scb-line);border-radius:12px;padding:18px;margin-bottom:18px;">' +
             '<h3 style="margin-bottom:10px;">Order Summary</h3>' +
-            '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;font-size:0.9rem;">' +
+            '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:10px;font-size:0.9rem;">' +
               '<div><span style="color:var(--scb-subtle);">Order Ref:</span><br><strong class="scb-mono">' + esc(o.orderRef) + '</strong></div>' +
               '<div><span style="color:var(--scb-subtle);">Service:</span><br><strong>' + esc(o.productName) + '</strong></div>' +
               '<div><span style="color:var(--scb-subtle);">Destination:</span><br><strong>' + esc(o.countryName) + '</strong></div>' +
@@ -1940,9 +2046,45 @@
   function bindGlobalEvents() {
     var mobileBtn = document.getElementById('scb-mobile-menu-btn');
     var mobileDrawer = document.getElementById('scb-mobile-drawer');
+    var searchDrawerEl = document.getElementById('scb-search-drawer');
+    var searchToggleEl = document.getElementById('scb-search-toggle-btn');
+
+    function executeCatalogSearch(qVal) {
+      var q = String(qVal || '').trim();
+      STATE.searchQuery = q;
+      ['scb-header-search-input', 'scb-popover-search-input', 'scb-drawer-search-input'].forEach(function (id) {
+        var inp = document.getElementById(id);
+        if (inp && inp.value !== q) inp.value = q;
+      });
+      if (searchDrawerEl && searchDrawerEl.classList.contains('open')) {
+        searchDrawerEl.classList.remove('open');
+        searchDrawerEl.setAttribute('aria-hidden', 'true');
+        if (searchToggleEl) searchToggleEl.setAttribute('aria-expanded', 'false');
+      }
+      if (mobileDrawer && mobileDrawer.classList.contains('open')) {
+        mobileDrawer.classList.remove('open');
+        mobileDrawer.setAttribute('aria-hidden', 'true');
+        if (mobileBtn) mobileBtn.setAttribute('aria-expanded', 'false');
+      }
+      if (document.getElementById('scb-catalog-search')) {
+        document.getElementById('scb-catalog-search').value = q;
+        refreshProductGridOnly();
+        var el = document.getElementById('scb-product-grid');
+        if (el) el.scrollIntoView({ behavior: 'smooth' });
+      } else {
+        window.location.href = '/services?q=' + encodeURIComponent(q);
+      }
+    }
+
     if (mobileBtn && mobileDrawer) {
       mobileBtn.addEventListener('click', function () {
+        if (searchDrawerEl && searchDrawerEl.classList.contains('open')) {
+          searchDrawerEl.classList.remove('open');
+          searchDrawerEl.setAttribute('aria-hidden', 'true');
+          if (searchToggleEl) searchToggleEl.setAttribute('aria-expanded', 'false');
+        }
         var open = mobileDrawer.classList.toggle('open');
+        mobileDrawer.setAttribute('aria-hidden', open ? 'false' : 'true');
         mobileBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
         var header = document.getElementById('scb-site-header');
         if (header) {
@@ -1958,6 +2100,7 @@
       mobileDrawer.querySelectorAll('a').forEach(function (a) {
         a.addEventListener('click', function () {
           mobileDrawer.classList.remove('open');
+          mobileDrawer.setAttribute('aria-hidden', 'true');
           mobileBtn.setAttribute('aria-expanded', 'false');
         });
       });
@@ -1967,16 +2110,21 @@
     if (headerSearchForm) {
       headerSearchForm.addEventListener('submit', function (e) {
         e.preventDefault();
-        var q = document.getElementById('scb-header-search-input').value.trim();
-        STATE.searchQuery = q;
-        if (document.getElementById('scb-catalog-search')) {
-          document.getElementById('scb-catalog-search').value = q;
-          refreshProductGridOnly();
-          var el = document.getElementById('scb-product-grid');
-          if (el) el.scrollIntoView({ behavior: 'smooth' });
-        } else {
-          window.location.href = '/services?q=' + encodeURIComponent(q);
-        }
+        executeCatalogSearch(document.getElementById('scb-header-search-input').value);
+      });
+    }
+    var popoverSearchForm = document.getElementById('scb-popover-search-form');
+    if (popoverSearchForm) {
+      popoverSearchForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        executeCatalogSearch(document.getElementById('scb-popover-search-input').value);
+      });
+    }
+    var drawerSearchForm = document.getElementById('scb-drawer-search-form');
+    if (drawerSearchForm) {
+      drawerSearchForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        executeCatalogSearch(document.getElementById('scb-drawer-search-input').value);
       });
     }
 
