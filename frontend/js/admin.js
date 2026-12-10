@@ -4,7 +4,41 @@
 
 (function () {
   var sess = requireAdmin();
-  if (!sess) return;
+  var initializedSessionData = false;
+
+  function accAuthHeaders(withJson) {
+    var h = {};
+    if (withJson) h["Content-Type"] = "application/json";
+    var tok = (typeof getMemoryAdminSession === "function" && getMemoryAdminSession() && getMemoryAdminSession().token) || (sess && sess.token) || "";
+    if (tok) h["Authorization"] = "Bearer " + tok;
+    return h;
+  }
+
+  function cbToast(msg, isErr) {
+    if (window.AdminControlCenter && typeof window.AdminControlCenter.toast === "function") {
+      window.AdminControlCenter.toast(msg, isErr ? "error" : "info");
+      return;
+    }
+    var container = document.getElementById("toast-container");
+    if (!container) return;
+    var el = document.createElement("div");
+    el.style.cssText = "background:var(--acc-surface, #fff);color:var(--acc-text, #0f172a);border-left:4px solid " + (isErr ? "#dc2626" : "#059669") + ";padding:0.7rem 1rem;border-radius:8px;box-shadow:var(--shadow-lg);font-size:0.85rem;font-weight:700;";
+    el.textContent = msg;
+    container.appendChild(el);
+    setTimeout(function () { if (el.parentNode) el.remove(); }, 3800);
+  }
+
+  function showToast(msg, variant) {
+    cbToast(msg, variant === "error" || variant === "err");
+  }
+
+  function cbConfirm(title, message, onConfirm) {
+    if (window.AdminControlCenter && typeof window.AdminControlCenter.confirm === "function") {
+      window.AdminControlCenter.confirm(title, message, onConfirm);
+      return;
+    }
+    onConfirm();
+  }
 
   var BADGE_CLASS = {
     "Pending Review": "st-pending",
@@ -72,120 +106,98 @@
     if (r === "counselor" || r === "councilor" || r === "agent" || r === "staff") return "counselor";
     if (r === "admission_officer" || r === "officer") return "admission_officer";
     if (r === "finance_manager" || r === "finance") return "finance_manager";
+    if (r === "content_manager") return "content_manager";
+    if (r === "support_staff") return "support_staff";
     if (r === "student" || r === "user") return "student";
     return "admin";
   }
 
   function getRoleLabel(role) {
     var r = normalizeRole(role);
-    if (r === "super_admin") return "👑 Super Admin";
-    if (r === "admin") return "🛡️ Admin";
-    if (r === "counselor") return "🧭 Education Counselor";
-    if (r === "admission_officer") return "🎓 Admission Officer";
-    if (r === "finance_manager") return "💳 Finance Manager";
-    if (r === "student") return "🎓 Student";
+    if (r === "super_admin") return "Super Admin";
+    if (r === "admin") return "Admin";
+    if (r === "counselor") return "Counselor";
+    if (r === "admission_officer") return "Admission Officer";
+    if (r === "finance_manager") return "Finance Manager";
+    if (r === "content_manager") return "Content Manager";
+    if (r === "support_staff") return "Support Staff";
+    if (r === "student") return "Student";
     return role ? String(role) : "User";
   }
 
+  var ALL_MKT_TABS = [
+    "mkt-overview", "mkt-activity", "mkt-notifications",
+    "mkt-products", "mkt-add-product", "mkt-categories", "mkt-countries", "packages", "mkt-product-config", "mkt-stripe",
+    "mkt-orders", "mkt-payments", "mkt-customers", "applications", "mkt-student-profiles", "mkt-onboarding",
+    "mkt-studio", "mkt-nav", "mkt-content", "mkt-media", "testimonials", "unidb", "mkt-legal", "mkt-seo",
+    "counselor", "taskboard", "journey", "superdocs", "messages", "email",
+    "ops", "mkt-transactions", "mkt-refunds", "mkt-reports", "extract",
+    "mkt-settings", "mkt-roles", "users", "mkt-payment-settings", "mkt-smtp", "mkt-security", "mkt-backups", "mkt-audit"
+  ];
+
   var ROLE_CONFIGS = {
     super_admin: {
-      title: "🛠️ Admin Panel — Super Admin Control Center",
-      label: "👑 Super Admin",
+      title: "Admin Control Center",
+      label: "Super Admin",
       badgeClass: "badge-role super_admin",
-      defaultTab: "applications",
-      allowedTabs: ["unidb", "testimonials", "applications", "counselor", "journey", "taskboard", "packages", "superdocs", "users", "email", "extract", "messages", "ops"],
+      defaultTab: "mkt-overview",
+      allowedTabs: ALL_MKT_TABS,
       statLabels: ["Students", "Applications", "Documents", "Messages"],
-      bannerHtml: '<div style="background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%); color: white; padding: 1.25rem 1.5rem; border-radius: 12px; border: 1px solid rgba(255,255,255,0.15); box-shadow: var(--shadow-md); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">' +
-        '<div>' +
-          '<div style="text-transform: uppercase; font-size: 0.72rem; letter-spacing: 1px; color: #a5b4fc; font-weight: 800;">👑 Super Admin Management Dashboard</div>' +
-          '<h2 style="margin: 0.2rem 0; color: white; font-size: 1.25rem;">Full System Control & System Administration</h2>' +
-          '<p style="margin: 0; color: #cbd5e1; font-size: 0.88rem;">Manage applications, assign user roles, configure private SMTP/email, adjust package fees, and manage financial operations.</p>' +
-        '</div>' +
-        '<div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">' +
-          '<button class="btn btn-primary btn-sm" onclick="switchTab(\'users\')" style="font-weight:700;">👥 Manage Users & Roles</button>' +
-          '<button class="btn btn-outline btn-sm" onclick="switchTab(\'ops\')" style="color:white; border-color:rgba(255,255,255,0.4); font-weight:700;">📈 Finance & Ops</button>' +
-          '<button class="btn btn-outline btn-sm" onclick="switchTab(\'email\')" style="color:white; border-color:rgba(255,255,255,0.4); font-weight:700;">📧 Private Email</button>' +
-        '</div>' +
-      '</div>'
+      bannerHtml: ""
     },
     admin: {
-      title: "🛠️ Admin Panel — Administrator Portal",
-      label: "🛡️ Admin",
+      title: "Admin Control Center",
+      label: "Admin",
       badgeClass: "badge-role admin",
-      defaultTab: "applications",
-      allowedTabs: ["unidb", "testimonials", "applications", "counselor", "journey", "taskboard", "packages", "superdocs", "users", "email", "extract", "messages", "ops"],
+      defaultTab: "mkt-overview",
+      allowedTabs: ALL_MKT_TABS.filter(function (t) { return t !== "mkt-roles" && t !== "mkt-backups"; }),
       statLabels: ["Students", "Applications", "Documents", "Messages"],
-      bannerHtml: '<div style="background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); color: white; padding: 1.25rem 1.5rem; border-radius: 12px; border: 1px solid rgba(255,255,255,0.15); box-shadow: var(--shadow-md); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">' +
-        '<div>' +
-          '<div style="text-transform: uppercase; font-size: 0.72rem; letter-spacing: 1px; color: #38bdf8; font-weight: 800;">🛡️ Administrator Workspace</div>' +
-          '<h2 style="margin: 0.2rem 0; color: white; font-size: 1.25rem;">Student Applications & Operations Management</h2>' +
-          '<p style="margin: 0; color: #cbd5e1; font-size: 0.88rem;">Oversee application reviews, assign counselors to students, track 20-step roadmaps, and manage task boards.</p>' +
-        '</div>' +
-        '<div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">' +
-          '<button class="btn btn-primary btn-sm" onclick="switchTab(\'applications\')" style="font-weight:700;">📋 Review Applications</button>' +
-          '<button class="btn btn-outline btn-sm" onclick="switchTab(\'counselor\')" style="color:white; border-color:rgba(255,255,255,0.4); font-weight:700;">🇨🇿 Counselor Workspace</button>' +
-        '</div>' +
-      '</div>'
+      bannerHtml: ""
     },
     counselor: {
-      title: "🛠️ Admin Panel — Education Counselor Workspace",
-      label: "🧭 Education Counselor",
+      title: "Counselor Operations Workspace",
+      label: "Counselor",
       badgeClass: "badge-role agent",
-      defaultTab: "counselor",
-      allowedTabs: ["unidb", "testimonials", "applications", "counselor", "journey", "taskboard", "packages", "superdocs", "users", "email", "extract", "messages", "ops"],
+      defaultTab: "mkt-overview",
+      allowedTabs: ["mkt-overview", "mkt-activity", "mkt-notifications", "mkt-products", "mkt-countries", "mkt-orders", "mkt-customers", "applications", "mkt-student-profiles", "mkt-onboarding", "unidb", "testimonials", "counselor", "taskboard", "journey", "superdocs", "messages", "email", "users"],
       statLabels: ["Assigned Students", "Active Apps", "Pending Tasks", "Messages"],
-      bannerHtml: '<div style="background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); color: white; padding: 1.25rem 1.5rem; border-radius: 12px; border: 1px solid rgba(255,255,255,0.15); box-shadow: var(--shadow-md); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">' +
-        '<div>' +
-          '<div style="text-transform: uppercase; font-size: 0.72rem; letter-spacing: 1px; color: #bae6fd; font-weight: 800;">🧭 Education Counselor & Brno Advisor Workspace</div>' +
-          '<h2 style="margin: 0.2rem 0; color: white; font-size: 1.25rem;">My Assigned Students & 20-Step Admission Guidance</h2>' +
-          '<p style="margin: 0; color: #f0f9ff; font-size: 0.88rem;">Guide your assigned students through nostrification, visa preparation, university submissions, and document updates.</p>' +
-        '</div>' +
-        '<div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">' +
-          '<button class="btn btn-light btn-sm" onclick="switchTab(\'counselor\')" style="font-weight:800; color:#0369a1; background:white;">🇨🇿 Counselor Workspace</button>' +
-          '<button class="btn btn-outline btn-sm" onclick="switchTab(\'users\')" style="color:white; border-color:rgba(255,255,255,0.6); font-weight:700;">👥 Users & Roles</button>' +
-          '<button class="btn btn-outline btn-sm" onclick="switchTab(\'journey\')" style="color:white; border-color:rgba(255,255,255,0.6); font-weight:700;">🎓 20-Step Roadmap</button>' +
-        '</div>' +
-      '</div>'
+      bannerHtml: ""
     },
     admission_officer: {
-      title: "🛠️ Admin Panel — Admission & Evaluation Officer Portal",
-      label: "🎓 Admission Officer",
+      title: "Admission Evaluation Desk",
+      label: "Admission Officer",
       badgeClass: "badge-role admission_officer",
-      defaultTab: "applications",
-      allowedTabs: ["unidb", "testimonials", "applications", "counselor", "journey", "taskboard", "packages", "superdocs", "users", "email", "extract", "messages", "ops"],
+      defaultTab: "mkt-overview",
+      allowedTabs: ["mkt-overview", "mkt-activity", "mkt-notifications", "mkt-orders", "mkt-customers", "applications", "mkt-student-profiles", "mkt-onboarding", "unidb", "journey", "superdocs", "taskboard", "messages", "email", "users"],
       statLabels: ["Total Applications", "Pending Review", "Legalization Apps", "Offer Letters Issued"],
-      bannerHtml: '<div style="background: linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%); color: white; padding: 1.25rem 1.5rem; border-radius: 12px; border: 1px solid rgba(255,255,255,0.15); box-shadow: var(--shadow-md); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">' +
-        '<div>' +
-          '<div style="text-transform: uppercase; font-size: 0.72rem; letter-spacing: 1px; color: #ddd6fe; font-weight: 800;">🎓 Admission & Academic Evaluation Desk</div>' +
-          '<h2 style="margin: 0.2rem 0; color: white; font-size: 1.25rem;">Application Credential Evaluation & Offer Issuance</h2>' +
-          '<p style="margin: 0; color: #f5f3ff; font-size: 0.88rem;">Verify student transcripts, process nostrification and super-legalization status, and update official university offer stage.</p>' +
-        '</div>' +
-        '<div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">' +
-          '<button class="btn btn-light btn-sm" onclick="switchTab(\'applications\')" style="font-weight:800; color:#5b21b6; background:white;">📋 Applications Queue</button>' +
-          '<button class="btn btn-outline btn-sm" onclick="switchTab(\'users\')" style="color:white; border-color:rgba(255,255,255,0.6); font-weight:700;">👥 Users Directory</button>' +
-          '<button class="btn btn-outline btn-sm" onclick="switchTab(\'unidb\')" style="color:white; border-color:rgba(255,255,255,0.6); font-weight:700;">🏛️ Universities DB</button>' +
-        '</div>' +
-      '</div>'
+      bannerHtml: ""
     },
     finance_manager: {
-      title: "🛠️ Admin Panel — Financial & Operations Portal",
-      label: "💳 Finance Manager",
+      title: "Finance & Transactions Center",
+      label: "Finance Manager",
       badgeClass: "badge-role finance_manager",
-      defaultTab: "ops",
-      allowedTabs: ["unidb", "testimonials", "applications", "counselor", "journey", "taskboard", "packages", "superdocs", "users", "email", "extract", "messages", "ops"],
+      defaultTab: "mkt-overview",
+      allowedTabs: ["mkt-overview", "mkt-activity", "mkt-notifications", "mkt-products", "packages", "mkt-stripe", "mkt-orders", "mkt-payments", "mkt-customers", "ops", "mkt-transactions", "mkt-refunds", "mkt-reports", "extract", "mkt-payment-settings", "mkt-audit"],
       statLabels: ["Package Revenue (€)", "Tuition Deposits (€)", "Active Packages", "Advisor Commissions (€)"],
-      bannerHtml: '<div style="background: linear-gradient(135deg, #059669 0%, #047857 100%); color: white; padding: 1.25rem 1.5rem; border-radius: 12px; border: 1px solid rgba(255,255,255,0.15); box-shadow: var(--shadow-md); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">' +
-        '<div>' +
-          '<div style="text-transform: uppercase; font-size: 0.72rem; letter-spacing: 1px; color: #a7f3d0; font-weight: 800;">💳 Financial & Operations Portal</div>' +
-          '<h2 style="margin: 0.2rem 0; color: white; font-size: 1.25rem;">Service Packages, Deposits & Counselor Payouts</h2>' +
-          '<p style="margin: 0; color: #ecfdf5; font-size: 0.88rem;">Monitor package revenues, track tuition fee deposits, manage service charge pricing, and execute advisor payouts.</p>' +
-        '</div>' +
-        '<div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">' +
-          '<button class="btn btn-light btn-sm" onclick="switchTab(\'ops\')" style="font-weight:800; color:#047857; background:white;">📈 Finance Overview</button>' +
-          '<button class="btn btn-outline btn-sm" onclick="switchTab(\'users\')" style="color:white; border-color:rgba(255,255,255,0.6); font-weight:700;">👥 Users Directory</button>' +
-          '<button class="btn btn-outline btn-sm" onclick="switchTab(\'packages\')" style="color:white; border-color:rgba(255,255,255,0.6); font-weight:700;">🏷️ Service Packages</button>' +
-        '</div>' +
-      '</div>'
+      bannerHtml: ""
+    },
+    content_manager: {
+      title: "Marketplace & Website Studio",
+      label: "Content Manager",
+      badgeClass: "badge-role content_manager",
+      defaultTab: "mkt-overview",
+      allowedTabs: ["mkt-overview", "mkt-activity", "mkt-notifications", "mkt-products", "mkt-add-product", "mkt-categories", "mkt-countries", "packages", "mkt-product-config", "mkt-stripe", "mkt-studio", "mkt-nav", "mkt-content", "mkt-media", "testimonials", "unidb", "mkt-legal", "mkt-seo", "mkt-settings"],
+      statLabels: ["Services", "Destinations", "Media Assets", "Testimonials"],
+      bannerHtml: ""
+    },
+    support_staff: {
+      title: "Student Support Workspace",
+      label: "Support Staff",
+      badgeClass: "badge-role support_staff",
+      defaultTab: "mkt-overview",
+      allowedTabs: ["mkt-overview", "mkt-activity", "mkt-notifications", "mkt-products", "mkt-countries", "mkt-orders", "mkt-customers", "applications", "mkt-student-profiles", "mkt-onboarding", "taskboard", "journey", "superdocs", "messages", "email"],
+      statLabels: ["Customers", "Orders", "Open Tasks", "Unread Inquiries"],
+      bannerHtml: ""
     }
   };
 
@@ -228,15 +240,21 @@
       var l4 = document.getElementById("s-lbl-4"); if (l4) l4.textContent = cfg.statLabels[3];
     }
 
-    // Filter Visible Tabs
+    // Filter Visible Tabs (keep flex display from .acc-nav-item)
     var tabs = document.querySelectorAll(".admin-tab");
     tabs.forEach(function (t) {
       var tabKey = t.getAttribute("data-tab");
       if (cfg.allowedTabs.indexOf(tabKey) !== -1) {
-        t.style.display = "inline-block";
+        t.style.display = "";
       } else {
         t.style.display = "none";
       }
+    });
+
+    // Hide empty sidebar nav groups
+    document.querySelectorAll(".acc-nav-group").forEach(function (grp) {
+      var visibleChild = grp.querySelector(".admin-tab:not([style*='display: none'])");
+      grp.style.display = visibleChild ? "" : "none";
     });
 
     // Check if current active tab is allowed; if not, switch to default allowed tab
@@ -259,46 +277,88 @@
     }
   }
 
-  // Attempt immediate render if DOM element already exists
-  if (sess) {
-    renderRoleUI(sess.role);
+  function refreshServerAdminStats() {
+    if (window.AdminMarketplace && typeof window.AdminMarketplace.refreshOverviewStats === "function") {
+      window.AdminMarketplace.refreshOverviewStats();
+    }
   }
 
-  runOnReady(function () {
-    // Render current role in subtitle & banner
-    if (sess) {
-      renderRoleUI(sess.role);
+  function activateAuthenticatedAdmin(activeSess) {
+    sess = activeSess;
+    if (!sess) return;
+
+    var gateEl = document.getElementById("admin-auth-gate");
+    var shellEl = document.getElementById("admin-console-shell");
+    if (gateEl) gateEl.style.display = "none";
+    if (shellEl) shellEl.style.display = "flex";
+
+    renderRoleUI(sess.role || "super_admin");
+
+    var requestedTab = "";
+    try {
+      var urlParams = new URLSearchParams(window.location.search);
+      requestedTab = urlParams.get("tab") || window.location.hash.replace("#", "");
+    } catch (e) {}
+
+    if (sess.authSource === "server") {
+      if (!initializedSessionData) {
+        initializedSessionData = true;
+        refreshServerAdminStats();
+        if (window.AdminControlCenter && typeof window.AdminControlCenter.onSessionReady === "function") {
+          window.AdminControlCenter.onSessionReady(sess);
+        }
+      }
+      switchTab(requestedTab || "mkt-overview");
+      return;
     }
 
+    if (!initializedSessionData) {
+      initializedSessionData = true;
+      api("getMe").then(function (meRes) {
+        if (meRes && meRes.user) {
+          var freshRole = meRes.user.role || (sess ? sess.role : null) || ((typeof isKnownAdminEmail === "function" && isKnownAdminEmail(meRes.user.email || (sess && sess.email))) ? "super_admin" : "student");
+          var userIsStaff = (typeof window.isStaffRole === "function" && window.isStaffRole(freshRole)) || freshRole === "admin" || freshRole === "super_admin" || freshRole === "staff" || freshRole === "agent" || freshRole === "counselor" || freshRole === "admission_officer" || freshRole === "finance_manager" || (typeof isKnownAdminEmail === "function" && isKnownAdminEmail(meRes.user.email || sess.email));
+          if (!userIsStaff) {
+            location.href = "dashboard.html";
+            return;
+          }
+          sess.role = freshRole;
+          if (meRes.user.fullName) sess.fullName = meRes.user.fullName;
+          if (meRes.user.email) sess.email = meRes.user.email;
+          setSession(sess);
+
+          renderRoleUI(freshRole);
+        }
+      }).catch(function (err) {
+        console.warn("Could not refresh user role from Firestore:", err);
+      });
+
+      if (requestedTab) {
+        switchTab(requestedTab);
+      }
+      loadAll();
+      initAlerts();
+    } else if (requestedTab) {
+      switchTab(requestedTab);
+    }
+  }
+
+  window.initAdminConsoleWithSession = activateAuthenticatedAdmin;
+  window.resetAdminConsoleSession = function () {
+    sess = null;
+    initializedSessionData = false;
+  };
+
+  runOnReady(function () {
     // Set up preview role switcher
     var previewSelect = document.getElementById("preview-role-select");
     if (previewSelect) {
       previewSelect.addEventListener("change", function () {
         var selectedRole = this.value;
         renderRoleUI(selectedRole);
-        loadStats();
+        if (sess && sess.authSource !== "server") loadStats();
       });
     }
-
-    // Fetch fresh profile from Firestore
-    api("getMe").then(function (meRes) {
-      if (meRes && meRes.user) {
-        var freshRole = meRes.user.role || (sess ? sess.role : null) || ((typeof isKnownAdminEmail === "function" && isKnownAdminEmail(meRes.user.email || (sess && sess.email))) ? "super_admin" : "student");
-        var userIsStaff = (typeof window.isStaffRole === "function" && window.isStaffRole(freshRole)) || freshRole === "admin" || freshRole === "super_admin" || freshRole === "staff" || freshRole === "agent" || freshRole === "counselor" || freshRole === "admission_officer" || freshRole === "finance_manager" || (typeof isKnownAdminEmail === "function" && isKnownAdminEmail(meRes.user.email || sess.email));
-        if (!userIsStaff) {
-          location.href = "dashboard.html";
-          return;
-        }
-        sess.role = freshRole;
-        if (meRes.user.fullName) sess.fullName = meRes.user.fullName;
-        if (meRes.user.email) sess.email = meRes.user.email;
-        setSession(sess);
-
-        renderRoleUI(freshRole);
-      }
-    }).catch(function (err) {
-      console.warn("Could not refresh user role from Firestore:", err);
-    });
 
     // Set up click handlers on Tab buttons
     var tabs = document.querySelectorAll(".admin-tab");
@@ -309,19 +369,25 @@
       });
     });
 
-    // Check URL parameters or hash for target tab (e.g. ?tab=counselor or #consultant)
-    try {
-      var urlParams = new URLSearchParams(window.location.search);
-      var initialTab = urlParams.get("tab") || window.location.hash.replace("#", "");
-      if (initialTab) {
-        switchTab(initialTab);
+    if (sess) {
+      activateAuthenticatedAdmin(sess);
+    }
+
+    document.getElementById("refresh-btn").addEventListener("click", function () {
+      if (sess && sess.authSource === "server") {
+        refreshServerAdminStats();
+        if (activeTab && activeTab.indexOf("mkt-") === 0 && window.AdminMarketplace) {
+          window.AdminMarketplace.loadTab(activeTab);
+        } else if (activeTab === "applications") {
+          loadApps();
+        } else if (activeTab) {
+          switchTab(activeTab);
+        }
+        cbToast("Control Center refreshed.");
+      } else if (sess) {
+        loadAll();
       }
-    } catch(e) {}
-
-    loadAll();
-    initAlerts();
-
-    document.getElementById("refresh-btn").addEventListener("click", loadAll);
+    });
     document.getElementById("f-search").addEventListener("input", renderApps);
     document.getElementById("f-status").addEventListener("change", renderApps);
     
@@ -494,13 +560,13 @@
         var submitBtn = document.getElementById("btn-submit-quick-task");
 
         if (!title) {
-          alert("Please enter a task title.");
+          cbToast("Please enter a task title.", true);
           return;
         }
 
         var activeRoleNorm = normalizeRole(currentActiveRole);
         if (activeRoleNorm !== "super_admin" && activeRoleNorm !== "admin") {
-          alert("⚠️ Access Restricted: Only Super Admin and Admin can assign tasks.");
+          cbToast("Access Restricted: Only Super Admin and Admin can assign tasks.", true);
           return;
         }
 
@@ -523,12 +589,10 @@
         }).then(function () {
           document.getElementById("m-quick-task-title").value = "";
           document.getElementById("m-quick-task-desc").value = "";
-          if (typeof showToast === "function") {
-            showToast("✅ Task assigned to " + currentApp.fullName + " successfully!");
-          }
+          cbToast("Task assigned to " + currentApp.fullName + " successfully!");
           loadAndRenderModalTasks(targetId, currentApp.id);
         }).catch(function (err) {
-          alert("Error creating task: " + err.message);
+          cbToast("Error creating task: " + err.message, true);
         }).finally(function () {
           submitBtn.disabled = false;
           submitBtn.textContent = "🚀 Assign Task to Student";
@@ -556,6 +620,12 @@
     if (rawName === "programs" || rawName === "program" || rawName === "universities") rawName = "unidb";
     if (rawName === "finance" || rawName === "financial" || rawName === "billing") rawName = "ops";
 
+    if (window.AdminControlCenter && typeof window.AdminControlCenter.canLeaveTab === "function") {
+      if (!window.AdminControlCenter.canLeaveTab(activeTab, rawName)) {
+        return;
+      }
+    }
+
     activeTab = rawName;
     
     // Deactivate all tab headers
@@ -574,9 +644,21 @@
     var activePanel = document.getElementById("panel-" + rawName);
     if (activePanel) activePanel.classList.remove("hidden");
 
+    // Show legacy 4-KPI strip only on legacy panels (not mkt-* dashboards)
+    var statCardsEl = document.getElementById("stat-cards");
+    if (statCardsEl) {
+      if (rawName.indexOf("mkt-") === 0) statCardsEl.classList.add("hidden");
+      else statCardsEl.classList.remove("hidden");
+    }
+
+    if (window.AdminControlCenter && typeof window.AdminControlCenter.onTabSwitch === "function") {
+      window.AdminControlCenter.onTabSwitch(rawName, activeBtn);
+    }
+
     // Context-specific loads
     if (rawName === "applications") {
-      renderApps();
+      if (sess && sess.authSource === "server" && !allApps.length) loadApps();
+      else renderApps();
     } else if (rawName === "taskboard") {
       loadTasks();
     } else if (rawName === "users") {
@@ -601,6 +683,8 @@
       initUniDbTab();
     } else if (rawName === "testimonials") {
       initTestimonialsTab();
+    } else if (rawName.indexOf("mkt-") === 0 && window.AdminMarketplace) {
+      window.AdminMarketplace.loadTab(rawName);
     }
   }
 
@@ -609,10 +693,10 @@
   /* ============================================================
      1. 20-Step Journey Management
      ============================================================ */
-  function initJourneyTab() {
+  function populateJourneyDropdown() {
     var select = document.getElementById("journey-student-select");
     if (!select) return;
-
+    var prevVal = select.value;
     select.innerHTML = '<option value="">-- Choose a student application --</option>';
     allApps.forEach(function (app) {
       var opt = document.createElement("option");
@@ -620,6 +704,26 @@
       opt.textContent = (app.fullName || app.email) + " (" + (app.program || "No program") + " — " + app.status + ")";
       select.appendChild(opt);
     });
+    if (prevVal) select.value = prevVal;
+  }
+
+  function initJourneyTab() {
+    var select = document.getElementById("journey-student-select");
+    if (!select) return;
+
+    if (!allApps.length) {
+      select.innerHTML = '<option value="">Loading applications...</option>';
+      api("adminListApplications").then(function (res) {
+        allApps = res.applications || [];
+        if (res.statuses) statuses = res.statuses;
+        populateJourneyDropdown();
+      }).catch(function (err) {
+        console.warn("Could not load applications for 20-step roadmap:", err);
+        populateJourneyDropdown();
+      });
+    } else {
+      populateJourneyDropdown();
+    }
 
     select.removeEventListener("change", onJourneyStudentChange);
     select.addEventListener("change", onJourneyStudentChange);
@@ -802,7 +906,7 @@
     // Trigger email update notification to student
     fetch('/api/notify-admission-update', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: accAuthHeaders(true),
       body: JSON.stringify({
         studentEmail: selectedJourneyApp.email,
         studentName: selectedJourneyApp.fullName || 'Student',
@@ -816,8 +920,8 @@
       saveBtn.disabled = false;
       saveBtn.textContent = "💾 Save Step Updates & Notify Student";
       renderJourneyStepsGrid(selectedJourneyApp);
-      alert("✅ Admission Journey updated successfully and notification email dispatched to " + selectedJourneyApp.email);
-    }, 400);
+      cbToast("Admission Journey updated successfully for " + (selectedJourneyApp.email || selectedJourneyApp.fullName));
+    }, 300);
   }
 
   /* ============================================================
@@ -853,7 +957,7 @@
       form.onsubmit = function (e) {
         e.preventDefault();
         if (normalizeRole(currentActiveRole) !== "super_admin") {
-          alert("🔒 Access Restricted: Only Super Admin can modify private SMTP settings.");
+          cbToast("Access Restricted: Only Super Admin can modify private SMTP settings.", true);
           return;
         }
         var saveBtn = document.getElementById("btn-save-smtp");
@@ -878,13 +982,13 @@
         .then(function (res) {
           saveBtn.disabled = false;
           saveBtn.textContent = "💾 Save Email Configuration";
-          if (res && res.ok) alert("✅ Private SMTP settings saved successfully!");
-          else alert("Error saving SMTP settings: " + (res ? res.message || "Unknown" : "Error"));
+          if (res && res.ok) cbToast("Private SMTP settings saved successfully!");
+          else cbToast("Error saving SMTP settings: " + (res ? res.message || "Unknown" : "Error"), true);
         })
         .catch(function (err) {
           saveBtn.disabled = false;
           saveBtn.textContent = "💾 Save Email Configuration";
-          alert("Error saving SMTP settings: " + err.message);
+          cbToast("Error saving SMTP settings: " + err.message, true);
         });
       };
     }
@@ -892,8 +996,12 @@
     var testBtn = document.getElementById("btn-test-smtp");
     if (testBtn) {
       testBtn.onclick = function () {
-        var recipient = prompt("Enter email address to send test email to:", document.getElementById("smtp-admin-email").value || "info@studywithczechbridge.com");
-        if (!recipient) return;
+        var adminEmailEl = document.getElementById("smtp-admin-email");
+        var recipient = (adminEmailEl ? adminEmailEl.value.trim() : "") || "info@studywithczechbridge.com";
+        if (!recipient || recipient.indexOf("@") === -1) {
+          cbToast("Enter a valid Notification Admin Email above first.", true);
+          return;
+        }
 
         testBtn.disabled = true;
         testBtn.textContent = "Sending Test...";
@@ -903,16 +1011,16 @@
           testBtn.disabled = false;
           testBtn.textContent = "🧪 Send Test Email";
           if (res && res.ok) {
-            alert("✅ Test email dispatched!\nStatus: " + (res.result ? res.result.statusMessage : 'Success'));
+            cbToast("Test email dispatched to " + recipient + " (" + (res.result ? res.result.statusMessage : "Success") + ")");
             initEmailTab(); // refresh logs
           } else {
-            alert("Test email error: " + (res ? res.message : "Error"));
+            cbToast("Test email error: " + (res ? res.message : "Error"), true);
           }
         })
         .catch(function (err) {
           testBtn.disabled = false;
           testBtn.textContent = "🧪 Send Test Email";
-          alert("Test email error: " + err.message);
+          cbToast("Test email error: " + err.message, true);
         });
       };
     }
@@ -946,24 +1054,33 @@
   /* Email Template Studio Handlers */
   var loadedTemplatesCache = [];
 
-  function loadEmailTemplatesStudio() {
-    // Populate Student Recipients Dropdown
+  function populateTemplateRecipientSelect() {
     var studentSelect = document.getElementById("tpl-send-student");
-    if (studentSelect) {
-      studentSelect.innerHTML = '<option value="">-- Choose student / applicant --</option>';
-      allUsers.forEach(function (u) {
-        var opt = document.createElement("option");
-        opt.value = u.email;
-        opt.dataset.name = u.fullName || u.email;
-        opt.dataset.country = u.targetCountry || u.country || u.nationality || "Czech Republic";
-        opt.dataset.program = u.program || u.serviceTrack || "Study Program";
-        opt.textContent = (u.fullName || u.email) + " (" + u.email + ")";
-        studentSelect.appendChild(opt);
-      });
+    if (!studentSelect) return;
+    studentSelect.innerHTML = '<option value="">-- Choose student / applicant --</option>';
+    allUsers.forEach(function (u) {
+      var opt = document.createElement("option");
+      opt.value = u.email;
+      opt.dataset.name = u.fullName || u.email;
+      opt.dataset.country = u.targetCountry || u.country || u.nationality || "Czech Republic";
+      opt.dataset.program = u.program || u.serviceTrack || "Study Program";
+      opt.textContent = (u.fullName || u.email) + " (" + u.email + ")";
+      studentSelect.appendChild(opt);
+    });
+  }
+
+  function loadEmailTemplatesStudio() {
+    if (!allUsers.length) {
+      api("adminListUsers").then(function (r) {
+        allUsers = r.users || [];
+        populateTemplateRecipientSelect();
+      }).catch(function () {});
+    } else {
+      populateTemplateRecipientSelect();
     }
 
     // Fetch Saved Email Templates
-    fetch("/api/email-templates")
+    fetch("/api/email-templates", { headers: accAuthHeaders(false) })
       .then(function (r) { return r.json(); })
       .then(function (res) {
         loadedTemplatesCache = res.templates || [];
@@ -982,21 +1099,22 @@
     if (!listEl) return;
 
     if (!loadedTemplatesCache.length) {
-      listEl.innerHTML = '<div class="muted center py-3">No saved email templates yet. Click "+ Create New Email Template" above.</div>';
+      listEl.innerHTML = '<div class="muted center py-3">No saved email templates yet. Click "+ Create New Template" above.</div>';
       return;
     }
 
     listEl.innerHTML = loadedTemplatesCache.map(function (tpl) {
+      var tplTitle = tpl.title || tpl.name || "Untitled Template";
       return (
-        '<div style="background:white; border:1px solid var(--line); border-radius:8px; padding:0.85rem; box-shadow:var(--shadow-sm);">' +
+        '<div style="background:var(--acc-surface, white); border:1px solid var(--line); border-radius:8px; padding:0.85rem; box-shadow:var(--shadow-sm);">' +
           '<div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:0.35rem;">' +
-            '<strong style="color:var(--blue-900); font-size:0.9rem;">' + esc(tpl.name) + '</strong>' +
-            '<span class="badge" style="background:#edf2f7; color:#2d3748; font-size:0.7rem; font-weight:700;">' + esc(tpl.category || "General") + '</span>' +
+            '<strong style="color:var(--blue-900); font-size:0.9rem;">' + esc(tplTitle) + '</strong>' +
+            '<span class="badge" style="font-size:0.7rem; font-weight:700;">' + esc(tpl.category || "General") + '</span>' +
           '</div>' +
           '<div style="font-size:0.8rem; font-weight:600; color:var(--blue-800); margin-bottom:0.35rem;">Subject: ' + esc(tpl.subject) + '</div>' +
-          '<div class="muted" style="font-size:0.75rem; white-space:pre-wrap; max-height:60px; overflow:hidden; text-overflow:ellipsis; margin-bottom:0.5rem; background:#fafafa; padding:0.4rem; border-radius:4px; border:1px solid #eee;">' + esc(tpl.body) + '</div>' +
+          '<div class="muted" style="font-size:0.75rem; white-space:pre-wrap; max-height:60px; overflow:hidden; text-overflow:ellipsis; margin-bottom:0.5rem; padding:0.4rem; border-radius:4px; border:1px solid var(--line);">' + esc(tpl.body) + '</div>' +
           '<div style="display:flex; gap:0.4rem; justify-content:flex-end;">' +
-            '<button class="btn btn-outline btn-sm btn-use-tpl" data-id="' + tpl.id + '" style="font-size:0.75rem; padding:0.2rem 0.5rem; border-color:var(--teal-600); color:var(--teal-700);">⚡ Use Template</button>' +
+            '<button class="btn btn-outline btn-sm btn-use-tpl" data-id="' + tpl.id + '" style="font-size:0.75rem; padding:0.2rem 0.5rem;">⚡ Use Template</button>' +
             '<button class="btn btn-outline btn-sm btn-edit-tpl" data-id="' + tpl.id + '" style="font-size:0.75rem; padding:0.2rem 0.5rem;">✏️ Edit</button>' +
             '<button class="btn btn-outline btn-sm btn-del-tpl" data-id="' + tpl.id + '" style="font-size:0.75rem; padding:0.2rem 0.5rem; border-color:var(--red-500); color:var(--red-500);">🗑️</button>' +
           '</div>' +
@@ -1021,9 +1139,10 @@
         var id = this.getAttribute("data-id");
         var tpl = loadedTemplatesCache.filter(function (x) { return x.id === id; })[0];
         if (!tpl) return;
-        document.getElementById("tpl-modal-title").textContent = "Edit Email Template: " + tpl.name;
+        var tplTitle = tpl.title || tpl.name || "";
+        document.getElementById("tpl-modal-title").textContent = "Edit Email Template: " + tplTitle;
         document.getElementById("tpl-edit-id").value = tpl.id;
-        document.getElementById("tpl-edit-title").value = tpl.name;
+        document.getElementById("tpl-edit-title").value = tplTitle;
         document.getElementById("tpl-edit-category").value = tpl.category || "General";
         document.getElementById("tpl-edit-subject").value = tpl.subject;
         document.getElementById("tpl-edit-body").value = tpl.body;
@@ -1034,11 +1153,12 @@
     listEl.querySelectorAll(".btn-del-tpl").forEach(function (btn) {
       btn.onclick = function () {
         var id = this.getAttribute("data-id");
-        if (!confirm("Are you sure you want to delete this email template?")) return;
-        fetch("/api/email-templates/" + id, { method: "DELETE" })
-          .then(function (r) { return r.json(); })
-          .then(function () { loadEmailTemplatesStudio(); })
-          .catch(function (err) { alert("Delete template error: " + err.message); });
+        cbConfirm("Delete Email Template", "Are you sure you want to delete this email template?", function () {
+          fetch("/api/email-templates/" + encodeURIComponent(id), { method: "DELETE", headers: accAuthHeaders(false) })
+            .then(function (r) { return r.json(); })
+            .then(function () { cbToast("Template deleted."); loadEmailTemplatesStudio(); })
+            .catch(function (err) { cbToast("Delete template error: " + err.message, true); });
+        });
       };
     });
   }
@@ -1051,7 +1171,7 @@
     loadedTemplatesCache.forEach(function (t) {
       var opt = document.createElement("option");
       opt.value = t.id;
-      opt.textContent = "[" + (t.category || "General") + "] " + t.name;
+      opt.textContent = "[" + (t.category || "General") + "] " + (t.title || t.name || "Untitled");
       sel.appendChild(opt);
     });
   }
@@ -1104,21 +1224,21 @@
         saveBtn.disabled = true;
         var payload = {
           id: document.getElementById("tpl-edit-id").value,
-          name: document.getElementById("tpl-edit-title").value.trim(),
+          title: document.getElementById("tpl-edit-title").value.trim(),
           category: document.getElementById("tpl-edit-category").value.trim(),
           subject: document.getElementById("tpl-edit-subject").value.trim(),
           body: document.getElementById("tpl-edit-body").value.trim()
         };
 
-        if (!payload.name || !payload.subject || !payload.body) {
-          alert("Template Name, Subject, and Body are required.");
+        if (!payload.title || !payload.subject || !payload.body) {
+          cbToast("Template Name, Subject, and Body are required.", true);
           saveBtn.disabled = false;
           return;
         }
 
         fetch("/api/email-templates", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: accAuthHeaders(true),
           body: JSON.stringify(payload)
         })
           .then(function (r) { return r.json(); })
@@ -1126,14 +1246,15 @@
             saveBtn.disabled = false;
             if (res.ok) {
               modal.style.display = "none";
+              cbToast("Email template saved.");
               loadEmailTemplatesStudio();
             } else {
-              alert("Save template failed: " + (res.error || "Unknown error"));
+              cbToast("Save template failed: " + (res.message || res.error || "Unknown error"), true);
             }
           })
           .catch(function (err) {
             saveBtn.disabled = false;
-            alert("Save template error: " + err.message);
+            cbToast("Save template error: " + err.message, true);
           });
       };
     }
@@ -1148,11 +1269,11 @@
         var statusSpan = document.getElementById("tpl-send-status");
 
         if (!recipientEmail) {
-          alert("Please select a target recipient student first.");
+          cbToast("Please select a target recipient student first.", true);
           return;
         }
         if (!subject || !body) {
-          alert("Subject and Body cannot be empty.");
+          cbToast("Subject and Body cannot be empty.", true);
           return;
         }
 
@@ -1161,17 +1282,17 @@
 
         fetch("/api/send-template-email", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: accAuthHeaders(true),
           body: JSON.stringify({
             templateId: document.getElementById("tpl-select-template").value,
-            recipientEmail: recipientEmail,
-            customSubject: subject,
-            customBody: body,
+            to: recipientEmail,
+            subject: subject,
+            body: body,
             variables: {
               student_name: getSelectedStudentData("name"),
               country: getSelectedStudentData("country"),
               program_or_job: getSelectedStudentData("program"),
-              counselor_name: (sess && sess.user ? sess.user.fullName : "Czech Bridge Admissions Team"),
+              counselor_name: (sess && sess.fullName ? sess.fullName : "Czech Bridge Admissions Team"),
               notes: document.getElementById("tpl-dispatch-notes").value.trim()
             }
           })
@@ -1182,19 +1303,20 @@
             if (res.ok) {
               statusSpan.textContent = "✅ Dispatched successfully!";
               statusSpan.style.color = "var(--green)";
+              cbToast("Email dispatched to " + recipientEmail);
               initEmailTab(); // Refresh email log
               setTimeout(function () { statusSpan.textContent = ""; }, 4000);
             } else {
               statusSpan.textContent = "❌ Failed to send";
               statusSpan.style.color = "var(--red-500)";
-              alert("Error dispatching email: " + (res.error || "SMTP error"));
+              cbToast("Error dispatching email: " + (res.message || res.error || "SMTP error"), true);
             }
           })
           .catch(function (err) {
             sendBtn.disabled = false;
             statusSpan.textContent = "❌ Network error";
             statusSpan.style.color = "var(--red-500)";
-            alert("Error sending template email: " + err.message);
+            cbToast("Error sending template email: " + err.message, true);
           });
       };
     }
@@ -1311,7 +1433,7 @@
         });
         triggerDownload(docExport, filename, format);
       }).catch(function (err) {
-        alert("Error exporting docs: " + err.message);
+        cbToast("Error exporting docs: " + err.message, true);
       });
       return;
     } else if (dataType === "financials") {
@@ -1333,7 +1455,7 @@
 
   function triggerDownload(dataArray, filename, format) {
     if (!dataArray || !dataArray.length) {
-      alert("No records found to export.");
+      cbToast("No records found to export.", true);
       return;
     }
 
@@ -1461,7 +1583,7 @@
     var bulkAgentSel = document.getElementById("bulk-agent-select");
     if (!bulkAgentSel) return;
     var agents = allUsers.filter(function (u) {
-      return u.role === "agent" || u.role === "admin" || u.role === "super_admin";
+      return u.role === "agent" || u.role === "counselor" || u.role === "councilor" || u.role === "admin" || u.role === "super_admin";
     });
     bulkAgentSel.innerHTML = '<option value="">-- Bulk Assign Counselor --</option>' +
       agents.map(function (ag) {
@@ -1590,7 +1712,7 @@
   function executeBulkAction() {
     var checked = document.querySelectorAll(".chk-app-item:checked");
     if (!checked.length) {
-      alert("Please select at least one application.");
+      cbToast("Please select at least one application.", true);
       return;
     }
 
@@ -1599,40 +1721,40 @@
     var bulkBtn = document.getElementById("btn-apply-bulk-action");
 
     if (!newStatus && !newAgentId) {
-      alert("Please choose a Status or Counselor to apply bulk changes.");
+      cbToast("Please choose a Status or Counselor to apply bulk changes.", true);
       return;
     }
 
     var agentSel = document.getElementById("bulk-agent-select");
     var newAgentName = (agentSel && agentSel.selectedIndex >= 0 && newAgentId) ? agentSel.options[agentSel.selectedIndex].text : "";
 
-    if (!confirm("Are you sure you want to update " + checked.length + " selected applications?")) return;
+    cbConfirm("Apply Bulk Updates", "Are you sure you want to update " + checked.length + " selected applications?", function () {
+      bulkBtn.disabled = true;
+      bulkBtn.textContent = "⏳ Processing...";
 
-    bulkBtn.disabled = true;
-    bulkBtn.textContent = "⏳ Processing...";
+      var promises = [];
+      checked.forEach(function (chk) {
+        var appId = chk.getAttribute("data-id");
+        var userId = chk.getAttribute("data-user-id");
 
-    var promises = [];
-    checked.forEach(function (chk) {
-      var appId = chk.getAttribute("data-id");
-      var userId = chk.getAttribute("data-user-id");
+        if (newAgentId) {
+          promises.push(api("adminAssignAgent", { studentId: userId, agentId: newAgentId, agentName: newAgentName }));
+        }
+        if (newStatus) {
+          promises.push(api("adminSetStatus", { appId: appId, status: newStatus, adminNotes: "Bulk status update applied by advisor." }));
+        }
+      });
 
-      if (newAgentId) {
-        promises.push(api("adminAssignAgent", { studentId: userId, agentId: newAgentId, agentName: newAgentName }));
-      }
-      if (newStatus) {
-        promises.push(api("adminSetStatus", { appId: appId, status: newStatus, adminNotes: "Bulk status update applied by advisor." }));
-      }
-    });
-
-    Promise.all(promises).then(function () {
-      bulkBtn.disabled = false;
-      bulkBtn.textContent = "Execute Bulk Action";
-      alert("✅ Bulk update completed successfully for " + checked.length + " candidates!");
-      loadApps();
-    }).catch(function (err) {
-      bulkBtn.disabled = false;
-      bulkBtn.textContent = "Execute Bulk Action";
-      alert("Bulk operation error: " + err.message);
+      Promise.all(promises).then(function () {
+        bulkBtn.disabled = false;
+        bulkBtn.textContent = "Execute Bulk Action";
+        cbToast("Bulk update completed successfully for " + checked.length + " candidates!");
+        loadApps();
+      }).catch(function (err) {
+        bulkBtn.disabled = false;
+        bulkBtn.textContent = "Execute Bulk Action";
+        cbToast("Bulk operation error: " + err.message, true);
+      });
     });
   }
 
@@ -1697,7 +1819,7 @@
       var agentSel = document.getElementById("m-agent");
       if (agentSel) {
         var agentsList = allUsers.filter(function (u) {
-          return u.role === "agent" || u.role === "admin" || u.role === "super_admin";
+          return u.role === "agent" || u.role === "counselor" || u.role === "councilor" || u.role === "admin" || u.role === "super_admin";
         });
         agentSel.innerHTML = '<option value="">-- No Counselor Assigned --</option>' +
           agentsList.map(function (ag) {
@@ -1801,18 +1923,21 @@
           this.disabled = true;
           api("adminUpdateTask", { taskId: taskId, status: newSt }).then(function () {
             loadAndRenderModalTasks(targetUserId, targetAppId);
-          }).catch(function (err) { alert(err.message); });
+          }).catch(function (err) { cbToast(err.message, true); });
         };
       });
 
       container.querySelectorAll(".btn-m-del-task").forEach(function (btn) {
         btn.onclick = function () {
-          if (!confirm("Delete this assigned task?")) return;
-          var taskId = this.getAttribute("data-id");
-          this.disabled = true;
-          api("adminDeleteTask", { taskId: taskId }).then(function () {
-            loadAndRenderModalTasks(targetUserId, targetAppId);
-          }).catch(function (err) { alert(err.message); });
+          var self = this;
+          var taskId = self.getAttribute("data-id");
+          cbConfirm("Delete Task", "Delete this assigned task?", function () {
+            self.disabled = true;
+            api("adminDeleteTask", { taskId: taskId }).then(function () {
+              cbToast("Assigned task deleted.");
+              loadAndRenderModalTasks(targetUserId, targetAppId);
+            }).catch(function (err) { cbToast(err.message, true); });
+          });
         };
       });
 
@@ -1841,7 +1966,7 @@
       view.addEventListener("click", function () {
         view.disabled = true;
         view.textContent = "Loading...";
-        cbOpenDocument(d.id).catch(function (err) { alert(err.message); }).finally(function () {
+        cbOpenDocument(d.id).catch(function (err) { cbToast(err.message, true); }).finally(function () {
           view.disabled = false;
           view.textContent = "View";
         });
@@ -1851,15 +1976,17 @@
       del.className = "btn btn-danger btn-sm";
       del.textContent = "Delete";
       del.addEventListener("click", function () {
-        if (!confirm("Delete " + d.fileName + " permanently?")) return;
-        del.disabled = true;
-        api("adminDeleteDocument", { docId: d.id }).then(function () {
-          return api("adminGetApplication", { appId: currentApp.id });
-        }).then(function (res) {
-          renderModalDocs(res.documents || []);
-        }).catch(function (err) {
-          alert(err.message);
-          del.disabled = false;
+        cbConfirm("Delete Document", "Delete " + d.fileName + " permanently?", function () {
+          del.disabled = true;
+          api("adminDeleteDocument", { docId: d.id }).then(function () {
+            cbToast("Document deleted.");
+            return api("adminGetApplication", { appId: currentApp.id });
+          }).then(function (res) {
+            renderModalDocs(res.documents || []);
+          }).catch(function (err) {
+            cbToast(err.message, true);
+            del.disabled = false;
+          });
         });
       });
       actions.appendChild(del);
@@ -2019,10 +2146,11 @@
           var selId = this.value;
           var selName = selId ? this.options[this.selectedIndex].text.split(" (")[0] : "";
           api("adminAssignAgent", { studentId: u.id, agentId: selId, agentName: selName }).then(function () {
+            cbToast("Counselor assignment updated.");
             loadUsers();
             loadApps();
           }).catch(function (err) {
-            alert("Could not assign agent: " + err.message);
+            cbToast("Could not assign agent: " + err.message, true);
           });
         });
 
@@ -2082,15 +2210,11 @@
       saveRoleBtn.addEventListener("click", function () {
         saveRoleBtn.disabled = true;
         api("adminUpdateUserRole", { userId: u.id, role: roleSelect.value }).then(function () {
-          if (typeof showToast === "function") {
-            showToast("✅ Role updated successfully for " + (u.fullName || u.email));
-          } else {
-            alert("Role updated successfully for " + (u.fullName || u.email));
-          }
+          cbToast("Role updated successfully for " + (u.fullName || u.email));
           loadUsers();
           loadApps();
         }).catch(function (err) {
-          alert("Error updating role: " + err.message);
+          cbToast("Error updating role: " + err.message, true);
           saveRoleBtn.disabled = false;
         });
       });
@@ -2132,17 +2256,17 @@
       deleteUserBtn.style.borderColor = "#ef4444";
       deleteUserBtn.style.color = "#dc2626";
       deleteUserBtn.addEventListener("click", function () {
-        if (confirm("Are you sure you want to permanently delete user account: " + (u.fullName || u.email) + "?")) {
+        cbConfirm("Delete User Account", "Are you sure you want to permanently delete user account: " + (u.fullName || u.email) + "?", function () {
           deleteUserBtn.disabled = true;
           api("adminDeleteUser", { userId: u.id }).then(function () {
-            if (typeof showToast === "function") showToast("🗑️ User deleted.");
+            cbToast("User deleted.");
             loadUsers();
             loadApps();
           }).catch(function (err) {
-            alert("Delete failed: " + err.message);
+            cbToast("Delete failed: " + err.message, true);
             deleteUserBtn.disabled = false;
           });
-        }
+        });
       });
 
       if (normActRole === "super_admin" || normActRole === "admin") {
@@ -2191,19 +2315,25 @@
       }
 
       body.innerHTML = docs.map(function (d) {
-        var fileLink = d.fileUrl || d.url || "#";
         var fileName = d.fileName ? esc(d.fileName) : "View File";
         var dateStr = fmtDate(d.uploadedAt || d.createdAt);
         var legState = d.legalizationState || "None";
 
         return '<tr>' +
           '<td><strong>' + esc(d.docType || "Official Document") + '</strong></td>' +
-          '<td><a href="' + esc(fileLink) + '" target="_blank" style="color:var(--blue-700); font-weight:600;">📄 ' + fileName + '</a></td>' +
+          '<td><button type="button" class="btn-ud-open" data-doc-id="' + escAttr(d.id) + '" style="background:none;border:none;padding:0;cursor:pointer;color:var(--blue-700);font-weight:600;">📄 ' + fileName + '</button></td>' +
           '<td>' + dateStr + '</td>' +
           '<td><span class="badge" style="font-size:0.75rem;">' + esc(legState) + '</span></td>' +
-          '<td><a href="' + esc(fileLink) + '" target="_blank" class="btn btn-dark btn-sm" style="padding:0.2rem 0.5rem; font-size:0.75rem;">⬇ Download / View</a></td>' +
+          '<td><button type="button" class="btn btn-dark btn-sm btn-ud-open" data-doc-id="' + escAttr(d.id) + '" style="padding:0.2rem 0.5rem; font-size:0.75rem;">⬇ Download / View</button></td>' +
         '</tr>';
       }).join("");
+
+      body.querySelectorAll(".btn-ud-open").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var docId = this.getAttribute("data-doc-id");
+          cbOpenDocument(docId).catch(function (err) { cbToast("Download failed: " + err.message, true); });
+        });
+      });
     }).catch(function (err) {
       body.innerHTML = '<tr><td colspan="5" class="muted error">Error loading documents: ' + esc(err.message) + '</td></tr>';
     });
@@ -2277,16 +2407,17 @@
       msgs.forEach(function (m) {
         var tr = document.createElement("tr");
         var mailtoUrl = "mailto:" + encodeURIComponent(m.email || "") + "?subject=" + encodeURIComponent("Re: Study Czech Bridge Inquiry") + "&body=" + encodeURIComponent("Hi " + (m.name || "") + ",\n\nThanks for reaching out to Czech Bridge!\n\nBest regards,\nAdmissions Team");
-        
+        var stBadge = m.status ? '<span class="badge ' + (m.status === "resolved" ? "st-approved" : (m.status === "in_progress" ? "st-review" : "st-pending")) + '" style="margin-left:0.35rem;">' + esc(m.status) + "</span>" : "";
+
         tr.innerHTML =
           "<td>" + fmtDate(m.createdAt) + "</td>" +
-          "<td><strong>" + esc(m.name) + "</strong></td>" +
+          "<td><strong>" + esc(m.name) + "</strong>" + stBadge + "</td>" +
           "<td>" + esc(m.email) + (m.phone ? "<br><span class='muted' style='font-size:0.75rem;'>" + esc(m.phone) + "</span>" : "") + "</td>" +
           "<td>" + esc(m.program || "General Inquiry") + "</td>" +
           "<td style='max-width:300px;'>" + esc(m.message) + "</td>" +
           "<td style='white-space:nowrap;'>" +
             "<a href='" + mailtoUrl + "' class='btn btn-outline btn-sm' style='font-size:0.75rem; padding:0.2rem 0.45rem; margin-right:0.3rem;'>✉️ Reply</a>" +
-            "<button class='btn btn-outline btn-sm btn-delete-msg' data-id='" + m.id + "' style='font-size:0.75rem; padding:0.2rem 0.45rem; border-color:#ef4444; color:#dc2626;'>🗑️</button>" +
+            "<button class='btn btn-outline btn-sm btn-delete-msg' data-id='" + m.id + "' style='font-size:0.75rem; padding:0.2rem 0.45rem;'>✓ Resolve</button>" +
           "</td>";
 
         body.appendChild(tr);
@@ -2295,14 +2426,12 @@
       body.querySelectorAll(".btn-delete-msg").forEach(function (btn) {
         btn.addEventListener("click", function () {
           var mId = this.getAttribute("data-id");
-          if (confirm("Delete this contact message?")) {
-            api("adminDeleteMessage", { messageId: mId }).then(function () {
-              if (typeof showToast === "function") showToast("🗑️ Message deleted.");
-              loadMessages();
-            }).catch(function (err) {
-              alert("Could not delete message: " + err.message);
-            });
-          }
+          api("adminDeleteMessage", { messageId: mId }).then(function () {
+            cbToast("Inquiry updated.");
+            loadMessages();
+          }).catch(function (err) {
+            cbToast("Could not update message: " + err.message, true);
+          });
         });
       });
     }).catch(function (err) {
@@ -2504,9 +2633,10 @@
           expenses: targetApp.expenses || []
         }).then(function () {
           feedback.textContent = "Saved ✓";
+          cbToast("Advisor commission saved.");
           loadOpsPanel();
         }).catch(function (err) {
-          alert("Error: " + err.message);
+          cbToast("Error: " + err.message, true);
         }).finally(function () {
           btn.disabled = false;
           btn.textContent = "Save";
@@ -2523,7 +2653,7 @@
   function openFinancialLedgerModal(appId) {
     activeFinApp = allApps.filter(function (a) { return a.id === appId; })[0];
     if (!activeFinApp) {
-      alert("Application record not found.");
+      cbToast("Application record not found.", true);
       return;
     }
 
@@ -2646,7 +2776,7 @@
       var statusEl = document.getElementById("ops-notes-status");
 
       if (!selectedId) {
-        alert("Please select a student to attach private notes.");
+        cbToast("Please select a student to attach private notes.", true);
         return;
       }
 
@@ -2658,12 +2788,13 @@
         adminPrivateNotes: notesText
       }).then(function () {
         statusEl.textContent = "Saved memo!";
+        cbToast("Private operational memo saved.");
         // update memory
         var memoApp = opsStudentsList.filter(function (a) { return a.id === selectedId; })[0];
         if (memoApp) memoApp.adminPrivateNotes = notesText;
         setTimeout(function () { statusEl.textContent = ""; }, 3000);
       }).catch(function (err) {
-        alert("Could not save private memo: " + err.message);
+        cbToast("Could not save private memo: " + err.message, true);
       }).finally(function () {
         document.getElementById("btn-ops-save-notes").disabled = false;
       });
@@ -2699,7 +2830,7 @@
           row.style.justify = "space-between";
           row.style.alignItems = "center";
           row.style.padding = "0.3rem 0.1rem";
-          row.style.borderBottom = "1px solid var(--blue-50)";
+          row.style.borderBottom = "1px solid var(--acc-border, var(--line))";
           row.style.fontSize = "0.8rem";
 
           var state = doc.legalizationState || "None";
@@ -2737,7 +2868,7 @@
               fd.textContent = "✓";
               setTimeout(function () { fd.textContent = ""; }, 2000);
             }).catch(function (err) {
-              alert("Error updating legalization state: " + err.message);
+              cbToast("Error updating legalization state: " + err.message, true);
               fd.textContent = "✕";
             }).finally(function () {
               sel.disabled = false;
@@ -2754,7 +2885,7 @@
     // CSV Data Exporter for analysts
     document.getElementById("btn-export-csv").addEventListener("click", function () {
       if (!opsStudentsList.length) {
-        alert("No student data available to export.");
+        cbToast("No student data available to export.", true);
         return;
       }
 
@@ -2800,7 +2931,7 @@
     // JSON Data Exporter for developers
     document.getElementById("btn-export-json").addEventListener("click", function () {
       if (!opsStudentsList.length) {
-        alert("No student data available to export.");
+        cbToast("No student data available to export.", true);
         return;
       }
 
@@ -2811,28 +2942,6 @@
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
-    });
-
-    // Seed/Wipe button
-    document.getElementById("btn-ops-reseed").addEventListener("click", function () {
-      if (!confirm("⚠️ WARNING: This will completely wipe the current local storage database and restore the default global mock student list. Active sessions will be kept. Proceed?")) {
-        return;
-      }
-
-      var self = this;
-      self.disabled = true;
-      self.textContent = "Re-seeding database...";
-
-      api("adminReseedDemoData").then(function () {
-        alert("🎉 Database successfully re-seeded with 4 global student records and default commission tracking sheets!");
-        loadAll();
-        loadOpsPanel();
-      }).catch(function (err) {
-        alert("Reseed failed: " + err.message);
-      }).finally(function () {
-        self.disabled = false;
-        self.textContent = "⚠️ Re-seed Demo Data";
-      });
     });
 
     setupFinancialModalListeners();
@@ -2899,7 +3008,7 @@
         var status = document.getElementById("dep-add-status").value;
 
         if (isNaN(amt) || amt <= 0) {
-          alert("Please enter a valid deposit amount.");
+          cbToast("Please enter a valid deposit amount.", true);
           return;
         }
 
@@ -2948,7 +3057,7 @@
         var notes = document.getElementById("exp-add-notes").value.trim();
 
         if (isNaN(amt) || amt <= 0) {
-          alert("Please enter a valid expense amount.");
+          cbToast("Please enter a valid expense amount.", true);
           return;
         }
 
@@ -3000,13 +3109,11 @@
         }).then(function () {
           if (statusEl) statusEl.textContent = "Saved ✓";
           closeFinModal();
-          loadAll();
+          if (sess && sess.authSource !== "server") loadAll();
           loadOpsPanel();
-          if (typeof showToast === "function") {
-            showToast("Financial ledger & deposit amount updated successfully!");
-          }
+          cbToast("Financial ledger & deposit amount updated successfully!");
         }).catch(function (err) {
-          alert("Error saving financial ledger: " + err.message);
+          cbToast("Error saving financial ledger: " + err.message, true);
           if (statusEl) statusEl.textContent = "❌ Error";
         }).finally(function () {
           saveLedgerBtn.disabled = false;
@@ -3039,22 +3146,22 @@
 
         fetch("/api/test-email", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: accAuthHeaders(true),
           body: JSON.stringify({
-            toEmail: activeFinApp.email,
+            recipient: activeFinApp.email,
             subject: emailSubject,
             message: emailBody,
             type: "Deposit_Notice"
           })
         }).then(function (r) { return r.json(); }).then(function (res) {
           if (res.ok) {
-            alert("✅ Deposit & Payment alert email dispatched successfully to " + activeFinApp.email);
+            cbToast("Deposit & Payment alert email dispatched to " + activeFinApp.email);
           } else {
-            alert("Email dispatch response: " + (res.message || "Alert dispatched"));
+            cbToast("Email dispatch response: " + (res.message || "Alert dispatched"), true);
           }
         }).catch(function (err) {
           console.warn("Email alert error:", err);
-          alert("Deposit notice recorded (email dispatch attempted).");
+          cbToast("Deposit notice recorded (email dispatch attempted).", true);
         }).finally(function () {
           alertDepBtn.disabled = false;
           alertDepBtn.textContent = "📧 Dispatch Deposit Alert Email";
@@ -3173,12 +3280,12 @@
       var dateStr = fmtDate(alert.timestamp) + " " + new Date(alert.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
       return (
-        '<div class="alert-item" style="display: flex; gap: 0.5rem; align-items: flex-start; padding: 0.5rem; border-radius: 6px; background: ' + (!alert.read ? '#f0f7ff' : '#fafafa') + '; border: 1px solid ' + (!alert.read ? '#d0e7ff' : '#eee') + '; font-size: 0.8rem; transition: background 0.2s;">' +
+        '<div class="alert-item" style="display: flex; gap: 0.5rem; align-items: flex-start; padding: 0.5rem; border-radius: 6px; background: ' + (!alert.read ? 'var(--acc-surface-2, #f0f7ff)' : 'var(--acc-surface, #fafafa)') + '; border: 1px solid var(--acc-border, var(--line)); font-size: 0.8rem; transition: background 0.2s;">' +
           '<span style="font-size: 1.1rem; color: ' + color + ';">' + icon + '</span>' +
           '<div style="flex: 1; min-width: 0;">' +
-            '<div style="font-weight: 700; color: var(--text-dark); display: flex; align-items: center; gap: 0.25rem;">' + esc(alert.studentName) + ' ' + dotHtml + '</div>' +
-            '<div style="color: var(--text-muted); word-break: break-word; margin: 0.15rem 0;">' + esc(alert.details) + '</div>' +
-            '<div style="font-size: 0.7rem; color: #999;">' + dateStr + '</div>' +
+            '<div style="font-weight: 700; color: var(--acc-text, var(--text-dark)); display: flex; align-items: center; gap: 0.25rem;">' + esc(alert.studentName) + ' ' + dotHtml + '</div>' +
+            '<div style="color: var(--acc-muted, var(--text-muted)); word-break: break-word; margin: 0.15rem 0;">' + esc(alert.details) + '</div>' +
+            '<div style="font-size: 0.7rem; color: var(--acc-muted, #999);">' + dateStr + '</div>' +
           '</div>' +
         '</div>'
       );
@@ -3192,7 +3299,8 @@
     if (!container) return;
 
     var toast = document.createElement("div");
-    toast.style.background = "white";
+    toast.style.background = "var(--acc-surface, #ffffff)";
+    toast.style.color = "var(--acc-text, #0f172a)";
     toast.style.borderLeft = "4px solid var(--blue-600)";
     toast.style.borderRadius = "6px";
     toast.style.boxShadow = "var(--shadow-lg)";
@@ -3290,10 +3398,16 @@
     var broadcastForm = document.getElementById("form-counselor-broadcast");
     if (broadcastForm) broadcastForm.onsubmit = handleDispatchBroadcastEmail;
 
-    renderCounselorRoster();
-    renderCounselorWorkspace();
-    renderCounselorPayouts();
-    renderCounselorPackagesSummary();
+    var needLoad = [];
+    if (!allUsers.length) needLoad.push(api("adminListUsers").then(function (res) { allUsers = res.users || []; }));
+    if (!allApps.length) needLoad.push(api("adminListApplications").then(function (res) { allApps = res.applications || []; if (res.statuses) statuses = res.statuses; }));
+
+    Promise.all(needLoad).catch(function () {}).finally(function () {
+      renderCounselorRoster();
+      renderCounselorWorkspace();
+      renderCounselorPayouts();
+      renderCounselorPackagesSummary();
+    });
   }
 
   function renderCounselorRoster() {
@@ -3304,7 +3418,7 @@
     var trackVal = document.getElementById("counselor-track-filter") ? document.getElementById("counselor-track-filter").value : "all";
 
     var counselors = allUsers.filter(function(u) {
-      return u.role === "agent" || u.role === "admin" || u.role === "super_admin";
+      return u.role === "agent" || u.role === "counselor" || u.role === "councilor" || u.role === "admin" || u.role === "super_admin";
     });
 
     if (searchVal) {
@@ -3427,7 +3541,7 @@
     }
 
     var counselorsList = allUsers.filter(function (u) {
-      return u.role === "agent" || u.role === "admin" || u.role === "super_admin";
+      return u.role === "agent" || u.role === "counselor" || u.role === "councilor" || u.role === "admin" || u.role === "super_admin";
     });
 
     body.innerHTML = "";
@@ -3470,11 +3584,11 @@
           agentId: chosenId,
           agentName: chosenName
         }).then(function () {
-          showToast("✅ Counselor assigned & email sent from info@studywithczechbridge.com");
+          cbToast("Counselor assigned to " + (a.fullName || a.email));
           loadApps();
           loadUsers();
         }).catch(function (err) {
-          alert("Error assigning counselor: " + err.message);
+          cbToast("Error assigning counselor: " + err.message, true);
         }).finally(function () {
           selAgent.disabled = false;
         });
@@ -3554,10 +3668,10 @@
           advisorCommission: commAmt,
           payoutStatus: nextStatus
         }).then(function() {
-          showToast("✅ Payout status updated to " + nextStatus);
+          cbToast("Payout status updated to " + nextStatus);
           renderCounselorPayouts();
         }).catch(function(err) {
-          alert(err.message);
+          cbToast(err.message, true);
         }).finally(function() {
           btnPay.disabled = false;
         });
@@ -3669,7 +3783,7 @@
     Promise.all(recipients.map(function(toEmail) {
       return fetch('/api/test-email', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: accAuthHeaders(true),
         body: JSON.stringify({ recipient: toEmail })
       }).catch(function(err) { console.warn("Broadcast error:", err); });
     })).then(function() {
@@ -3696,14 +3810,14 @@
       container.innerHTML = pkgs.map(function (p) {
         var inclList = Array.isArray(p.inclusions) ? p.inclusions : String(p.inclusions || "").split("\n").filter(Boolean);
         return (
-          '<div style="background: white; border: 1px solid var(--line); border-radius: 8px; padding: 1rem; box-shadow: var(--shadow-sm);">' +
+          '<div style="background: var(--acc-surface, white); color: var(--acc-text, #0f172a); border: 1px solid var(--acc-border, var(--line)); border-radius: 8px; padding: 1rem; box-shadow: var(--shadow-sm);">' +
             '<div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.5rem;">' +
               '<strong style="font-size: 1rem; color: var(--blue-900);">' + esc(p.name) + '</strong>' +
               '<span class="badge" style="background: #e6fffa; color: #234e52; font-weight: 700;">€' + p.priceEur + ' Fee</span>' +
             '</div>' +
-            '<div style="font-size: 0.82rem; color: var(--text-dark); margin-bottom: 0.5rem;">Target: <strong>' + esc(p.targetProgram) + '</strong> | Commission: <strong style="color:var(--green);">€' + p.advisorCommission + '</strong></div>' +
+            '<div style="font-size: 0.82rem; color: var(--acc-text, var(--text-dark)); margin-bottom: 0.5rem;">Target: <strong>' + esc(p.targetProgram) + '</strong> | Commission: <strong style="color:var(--green);">€' + p.advisorCommission + '</strong></div>' +
             '<p class="muted" style="font-size: 0.8rem; margin-bottom: 0.75rem;">' + esc(p.description) + '</p>' +
-            '<ul style="margin: 0; padding-left: 1.2rem; font-size: 0.78rem; color: var(--text-muted); line-height: 1.5;">' +
+            '<ul style="margin: 0; padding-left: 1.2rem; font-size: 0.78rem; color: var(--acc-muted, var(--text-muted)); line-height: 1.5;">' +
               inclList.slice(0, 4).map(function (inc) { return '<li>' + esc(inc) + '</li>'; }).join("") +
               (inclList.length > 4 ? '<li style="font-weight:700; color:var(--blue-700);">+ ' + (inclList.length - 4) + ' more inclusions</li>' : '') +
             '</ul>' +
@@ -3758,11 +3872,12 @@
         api("adminSavePackage", pkgData).then(function () {
           saveBtn.disabled = false;
           modal.style.display = "none";
+          cbToast("Service package saved.");
           renderPackagesCards();
           renderCounselorPackagesSummary();
         }).catch(function (err) {
           saveBtn.disabled = false;
-          alert("Error saving package: " + err.message);
+          cbToast("Error saving package: " + err.message, true);
         });
       };
     }
@@ -3784,23 +3899,23 @@
       grid.innerHTML = pkgs.map(function (p) {
         var inclList = Array.isArray(p.inclusions) ? p.inclusions : String(p.inclusions || "").split("\n").filter(Boolean);
         return (
-          '<div style="background: white; border: 1px solid var(--line); border-radius: 12px; padding: 1.5rem; box-shadow: var(--shadow-md); display: flex; flex-direction: column; justify-content: space-between;">' +
+          '<div style="background: var(--acc-surface, white); color: var(--acc-text, #0f172a); border: 1px solid var(--acc-border, var(--line)); border-radius: 12px; padding: 1.5rem; box-shadow: var(--shadow-md); display: flex; flex-direction: column; justify-content: space-between;">' +
             '<div>' +
               '<div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.75rem;">' +
                 '<h3 style="margin: 0; font-size: 1.15rem; color: var(--blue-900);">' + esc(p.name) + '</h3>' +
                 '<span class="badge" style="background: #e6fffa; color: #234e52; font-size: 0.9rem; font-weight: 800; padding: 0.3rem 0.6rem;">€' + p.priceEur + '</span>' +
               '</div>' +
-              '<div style="font-size: 0.85rem; color: var(--text-dark); margin-bottom: 0.75rem; background: #fafafa; padding: 0.5rem; border-radius: 6px; border: 1px solid #eee;">' +
+              '<div style="font-size: 0.85rem; color: var(--acc-text, var(--text-dark)); margin-bottom: 0.75rem; background: var(--acc-surface-2, #fafafa); padding: 0.5rem; border-radius: 6px; border: 1px solid var(--acc-border, var(--line));">' +
                 '🎯 Target: <strong>' + esc(p.targetProgram) + '</strong><br>' +
                 '💼 Counselor Commission: <strong style="color:var(--green);">€' + p.advisorCommission + '</strong>' +
               '</div>' +
               '<p class="muted" style="font-size: 0.88rem; margin-bottom: 1rem; line-height: 1.5;">' + esc(p.description) + '</p>' +
               '<strong style="font-size: 0.82rem; text-transform: uppercase; color: var(--blue-800); display: block; margin-bottom: 0.4rem;">Included Services (' + inclList.length + '):</strong>' +
-              '<ul style="margin: 0 0 1.25rem 0; padding-left: 1.25rem; font-size: 0.82rem; color: var(--text-dark); line-height: 1.6;">' +
+              '<ul style="margin: 0 0 1.25rem 0; padding-left: 1.25rem; font-size: 0.82rem; color: var(--acc-text, var(--text-dark)); line-height: 1.6;">' +
                 inclList.map(function (inc) { return '<li>' + esc(inc) + '</li>'; }).join("") +
               '</ul>' +
             '</div>' +
-            '<div style="display: flex; gap: 0.5rem; border-top: 1px solid var(--line); padding-top: 1rem;">' +
+            '<div style="display: flex; gap: 0.5rem; border-top: 1px solid var(--acc-border, var(--line)); padding-top: 1rem;">' +
               '<button class="btn btn-outline btn-sm btn-edit-pkg" data-id="' + p.id + '" style="flex: 1;">✏️ Edit</button>' +
               '<button class="btn btn-outline btn-sm btn-delete-pkg" data-id="' + p.id + '" style="border-color: var(--red-500); color: var(--red-500);">🗑️ Delete</button>' +
             '</div>' +
@@ -3829,12 +3944,14 @@
       grid.querySelectorAll(".btn-delete-pkg").forEach(function (btn) {
         btn.onclick = function () {
           var pkgId = this.getAttribute("data-id");
-          if (!confirm("Are you sure you want to delete this package?")) return;
-          api("adminDeletePackage", { packageId: pkgId }).then(function () {
-            renderPackagesCards();
-            renderCounselorPackagesSummary();
-          }).catch(function (err) {
-            alert("Error deleting package: " + err.message);
+          cbConfirm("Delete Package", "Are you sure you want to delete this package?", function () {
+            api("adminDeletePackage", { packageId: pkgId }).then(function () {
+              cbToast("Service package deleted.");
+              renderPackagesCards();
+              renderCounselorPackagesSummary();
+            }).catch(function (err) {
+              cbToast("Error deleting package: " + err.message, true);
+            });
           });
         };
       });
@@ -3863,7 +3980,6 @@
 
       tbody.innerHTML = docs.map(function (d) {
         var u = userMap[d.userId] || { fullName: d.userName || "Student User", email: d.userEmail || d.userId || "", role: "student" };
-        var fileLink = d.fileUrl || d.url || "#";
         var fileName = d.fileName ? esc(d.fileName) : "View Document";
         var dateStr = fmtDate(d.uploadedAt || d.createdAt);
 
@@ -3872,11 +3988,18 @@
           '<td><span class="muted" style="font-size:0.8rem;">' + esc(u.email) + '</span></td>' +
           '<td><span class="badge-role ' + esc(u.role) + '" style="font-size:0.7rem;">' + esc(u.role) + '</span></td>' +
           '<td><strong>' + esc(d.docType || "Official Document") + '</strong></td>' +
-          '<td><a href="' + esc(fileLink) + '" target="_blank" style="color:var(--blue-700); font-weight:600;">📄 ' + fileName + '</a></td>' +
+          '<td><button type="button" class="btn-repo-doc-open" data-doc-id="' + escAttr(d.id) + '" style="background:none;border:none;padding:0;cursor:pointer;color:var(--blue-700);font-weight:600;">📄 ' + fileName + '</button></td>' +
           '<td>' + dateStr + '</td>' +
           '<td><span class="badge" style="font-size:0.75rem;">' + esc(d.legalizationState || "None") + '</span></td>' +
         '</tr>';
       }).join("");
+
+      tbody.querySelectorAll(".btn-repo-doc-open").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var docId = this.getAttribute("data-doc-id");
+          cbOpenDocument(docId).catch(function (err) { cbToast("Download failed: " + err.message, true); });
+        });
+      });
     }).catch(function (err) {
       tbody.innerHTML = '<tr><td colspan="7" class="muted error">Error loading documents: ' + esc(err.message) + '</td></tr>';
     });
@@ -3916,7 +4039,7 @@
       submitBtn.onclick = function () {
         var targetUserId = select.value;
         if (!targetUserId) {
-          alert("Please select a target student first.");
+          cbToast("Please select a target student first.", true);
           return;
         }
         var docType = document.getElementById("asgn-doc-type").value;
@@ -4075,15 +4198,15 @@
         ? '<span class="badge" style="background:#ecfdf5; color:#047857; font-weight:700;">Public</span>'
         : '<span class="badge" style="background:#fff7ed; color:#c2410c; font-weight:700;">Private</span>';
 
-      return '<tr style="border-bottom: 1px solid #f1f5f9;">' +
-        '<td style="padding:0.75rem 0.85rem; font-weight:700; color:#1e293b;">' + flag + ' ' + esc(u.country) + '</td>' +
+      return '<tr style="border-bottom: 1px solid var(--acc-border, #f1f5f9);">' +
+        '<td style="padding:0.75rem 0.85rem; font-weight:700; color:var(--acc-text, #1e293b);">' + flag + ' ' + esc(u.country) + '</td>' +
         '<td style="padding:0.75rem 0.85rem;"><strong style="color:var(--blue-900); font-size:0.9rem;">' + esc(u.name) + '</strong><br>' + webBtn + '</td>' +
-        '<td style="padding:0.75rem 0.85rem; text-align:center; font-weight:700; color:#475569;"><span class="badge" style="background:#f8fafc; border:1px solid #cbd5e1; color:#334155;">' + (u.countryTotalUniv || 1) + '</span></td>' +
+        '<td style="padding:0.75rem 0.85rem; text-align:center; font-weight:700; color:var(--acc-muted, #475569);"><span class="badge" style="background:var(--acc-surface-2, #f8fafc); border:1px solid var(--acc-border, #cbd5e1); color:var(--acc-text, #334155);">' + (u.countryTotalUniv || 1) + '</span></td>' +
         '<td style="padding:0.75rem 0.85rem; text-align:center;">' + typeTag + '</td>' +
         '<td style="padding:0.75rem 0.85rem; text-align:center; color:#2563eb; font-weight:700;">' + (u.scienceSubjects || 0) + '</td>' +
         '<td style="padding:0.75rem 0.85rem; text-align:center; color:#059669; font-weight:700;">' + (u.commerceSubjects || 0) + '</td>' +
         '<td style="padding:0.75rem 0.85rem; text-align:center; font-size:0.8rem;"><strong>Arts:</strong> ' + (u.artsSubjects || 0) + '<br><strong>Eng:</strong> ' + (u.engineeringSubjects || 0) + '</td>' +
-        '<td style="padding:0.75rem 0.85rem; background:#faf5ff; font-weight:700; color:#6b21a8; font-size:0.82rem;">' + esc(u.tuitionFees || "Contact Faculty") + '</td>' +
+        '<td style="padding:0.75rem 0.85rem; background:var(--acc-surface-2, #faf5ff); font-weight:700; color:#7e22ce; font-size:0.82rem;">' + esc(u.tuitionFees || "Contact Faculty") + '</td>' +
         '<td style="padding:0.75rem 0.85rem; text-align:right;">' +
           '<div style="display:inline-flex; gap:0.3rem;">' +
             '<button class="btn btn-outline btn-xs btn-edit-uni" data-id="' + escAttr(u.id) + '" style="font-weight:700;">✏️ Edit</button>' +
@@ -4107,16 +4230,18 @@
     tbody.querySelectorAll(".btn-del-uni").forEach(function (btn) {
       btn.onclick = function () {
         var id = this.getAttribute("data-id");
-        if (confirm("Are you sure you want to delete this university entry from the database?")) {
+        cbConfirm("Delete University Record", "Are you sure you want to delete this university entry from the database?", function () {
           api("adminDeleteUniversity", { id: id }).then(function (res) {
             if (res && res.ok) {
-              if (typeof showToast === "function") showToast("University deleted successfully", "success");
+              cbToast("University deleted successfully");
               loadAdminUniversities();
             } else {
-              alert("Failed to delete university entry.");
+              cbToast("Failed to delete university entry.", true);
             }
+          }).catch(function (err) {
+            cbToast("Failed to delete university: " + err.message, true);
           });
-        }
+        });
       };
     });
   }
@@ -4306,19 +4431,19 @@
         videoPreview = '<video controls poster="' + escAttr(t.posterUrl || "") + '" src="' + escAttr(t.videoUrl) + '" style="width:100%; height:200px; object-fit:cover; border-radius:8px; background:#0f172a;"></video>';
       }
 
-      return '<div class="card" style="border:1px solid var(--line); border-radius:10px; padding:1.25rem; background:#ffffff; box-shadow:0 2px 8px rgba(0,0,0,0.04); display:flex; flex-direction:column; justify-content:space-between;">' +
+      return '<div class="card" style="border:1px solid var(--acc-border, var(--line)); border-radius:10px; padding:1.25rem; background:var(--acc-surface, #ffffff); color:var(--acc-text, #0f172a); box-shadow:0 2px 8px rgba(0,0,0,0.04); display:flex; flex-direction:column; justify-content:space-between;">' +
         '<div>' +
           '<div style="margin-bottom:0.75rem;">' + videoPreview + '</div>' +
           '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.35rem;">' +
             '<strong style="color:var(--blue-900); font-size:1rem;">' + esc(t.studentName) + '</strong>' +
             '<span style="font-size:0.8rem;">' + stars + '</span>' +
           '</div>' +
-          '<div style="font-size:0.82rem; color:var(--muted); font-weight:600; margin-bottom:0.5rem;">' +
+          '<div style="font-size:0.82rem; color:var(--acc-muted, var(--muted)); font-weight:600; margin-bottom:0.5rem;">' +
             '📍 ' + esc(t.location) + ' &bull; 🎓 ' + esc(t.university) + ' (' + esc(t.program) + ')' +
           '</div>' +
-          '<blockquote style="font-size:0.88rem; color:#334155; font-style:italic; background:#f8fafc; padding:0.6rem 0.8rem; border-left:3px solid #be185d; border-radius:4px; margin:0 0 1rem 0;">"' + esc(t.quote) + '"</blockquote>' +
+          '<blockquote style="font-size:0.88rem; color:var(--acc-text, #334155); font-style:italic; background:var(--acc-surface-2, #f8fafc); padding:0.6rem 0.8rem; border-left:3px solid #be185d; border-radius:4px; margin:0 0 1rem 0;">"' + esc(t.quote) + '"</blockquote>' +
         '</div>' +
-        '<div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid #f1f5f9; padding-top:0.75rem;">' +
+        '<div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--acc-border, #f1f5f9); padding-top:0.75rem;">' +
           '<small class="muted" style="font-size:0.75rem;">ID: ' + esc(t.id) + '</small>' +
           '<div style="display:flex; gap:0.4rem;">' +
             '<button class="btn btn-outline btn-xs btn-edit-vt" data-id="' + escAttr(t.id) + '" style="font-weight:700;">✏️ Edit</button>' +
@@ -4342,16 +4467,18 @@
     container.querySelectorAll(".btn-del-vt").forEach(function (btn) {
       btn.onclick = function () {
         var id = this.getAttribute("data-id");
-        if (confirm("Are you sure you want to delete this video testimonial?")) {
+        cbConfirm("Delete Video Testimonial", "Are you sure you want to delete this video testimonial?", function () {
           api("adminDeleteTestimonial", { id: id }).then(function (res) {
             if (res && res.ok) {
-              if (typeof showToast === "function") showToast("Video testimonial deleted!", "success");
+              cbToast("Video testimonial deleted!");
               loadAdminTestimonials();
             } else {
-              alert("Failed to delete video testimonial.");
+              cbToast("Failed to delete video testimonial.", true);
             }
+          }).catch(function (err) {
+            cbToast("Failed to delete video testimonial: " + err.message, true);
           });
-        }
+        });
       };
     });
   }

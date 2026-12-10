@@ -52,6 +52,35 @@ var TaskBoardComponent = (function () {
     return "To Do";
   }
 
+  function tbToast(msg, isErr) {
+    if (window.AdminControlCenter && typeof window.AdminControlCenter.toast === "function") {
+      window.AdminControlCenter.toast(msg, isErr ? "error" : "info");
+      return;
+    }
+    var box = document.getElementById("tb-inline-toast");
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "tb-inline-toast";
+      box.style.cssText = "position:fixed;bottom:1.25rem;right:1.25rem;z-index:9999;padding:0.75rem 1.1rem;border-radius:10px;font-weight:700;font-size:0.86rem;box-shadow:0 12px 28px rgba(15,23,42,0.22);";
+      document.body.appendChild(box);
+    }
+    box.style.background = isErr ? "#fef2f2" : "#ecfdf5";
+    box.style.color = isErr ? "#991b1b" : "#065f46";
+    box.style.border = isErr ? "1px solid #fecaca" : "1px solid #a7f3d0";
+    box.textContent = msg;
+    box.style.display = "block";
+    clearTimeout(box._t);
+    box._t = setTimeout(function () { box.style.display = "none"; }, 3600);
+  }
+
+  function tbConfirm(title, message, onConfirm) {
+    if (window.AdminControlCenter && typeof window.AdminControlCenter.confirm === "function") {
+      window.AdminControlCenter.confirm(title, message, onConfirm);
+      return;
+    }
+    onConfirm();
+  }
+
   /* ---------- Modal Controller ---------- */
   var _modalEl = null;
   var _editingTask = null;
@@ -59,7 +88,7 @@ var TaskBoardComponent = (function () {
   function renderModal(targetUserId) {
     var isTaskCreatorRole = _session && (_session.role === "super_admin" || _session.role === "admin");
     if (!_editingTask && !isTaskCreatorRole) {
-      alert("⚠️ Access Restricted: Only Super Admin and Admin can assign tasks.");
+      tbToast("Access Restricted: Only Super Admin and Admin can assign tasks.", true);
       return;
     }
 
@@ -246,7 +275,7 @@ var TaskBoardComponent = (function () {
     var targetUserEmail = targetUserOpt ? (targetUserOpt.getAttribute("data-email") || "") : "";
 
     if (!targetUserId || !titleInput.value.trim()) {
-      alert("Please select a target user and enter a task title.");
+      tbToast("Please select a target user and enter a task title.", true);
       return;
     }
 
@@ -266,8 +295,9 @@ var TaskBoardComponent = (function () {
       }).then(function () {
         closeModal();
         reloadTasks();
+        tbToast("Task updated successfully.");
       }).catch(function (err) {
-        alert("Failed to update task: " + err.message);
+        tbToast("Failed to update task: " + err.message, true);
         submitBtn.disabled = false;
         submitBtn.textContent = "Save Changes";
       });
@@ -287,8 +317,9 @@ var TaskBoardComponent = (function () {
       }).then(function () {
         closeModal();
         reloadTasks();
+        tbToast("Task assigned successfully.");
       }).catch(function (err) {
-        alert("Failed to assign task: " + err.message);
+        tbToast("Failed to assign task: " + err.message, true);
         submitBtn.disabled = false;
         submitBtn.textContent = "Assign Task";
       });
@@ -837,7 +868,7 @@ var TaskBoardComponent = (function () {
           api("adminUpdateTask", { taskId: taskId, status: newStatus }).then(function () {
             reloadTasks();
           }).catch(function (err) {
-            alert("Could not update: " + err.message);
+            tbToast("Could not update: " + err.message, true);
             reloadTasks();
           });
         });
@@ -872,7 +903,7 @@ var TaskBoardComponent = (function () {
           api("adminUpdateTask", { taskId: taskId, status: val }).then(function () {
             reloadTasks();
           }).catch(function (err) {
-            alert("Could not update task status: " + err.message);
+            tbToast("Could not update task status: " + err.message, true);
             reloadTasks();
           });
         });
@@ -894,16 +925,18 @@ var TaskBoardComponent = (function () {
       var deleteBtns = _container.querySelectorAll(".tb-delete-btn");
       deleteBtns.forEach(function (btn) {
         btn.addEventListener("click", function () {
-          var taskId = this.getAttribute("data-id");
-          if (confirm("Are you sure you want to delete this task milestone? This is permanent.")) {
-            this.disabled = true;
+          var self = this;
+          var taskId = self.getAttribute("data-id");
+          tbConfirm("Delete Task Milestone", "Are you sure you want to delete this task milestone? This is permanent.", function () {
+            self.disabled = true;
             api("adminDeleteTask", { taskId: taskId }).then(function () {
+              tbToast("Task milestone deleted.");
               reloadTasks();
             }).catch(function (err) {
-              alert("Could not delete task: " + err.message);
+              tbToast("Could not delete task: " + err.message, true);
               reloadTasks();
             });
-          }
+          });
         });
       });
 

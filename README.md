@@ -1,82 +1,39 @@
-# StudyCzechBridge 🌉
+# Study with Czech Bridge
 
-A complete website for a study-abroad consultancy based in **Brno, Czech Republic**, providing
-remote guidance to students in **Bangladesh** who plan to study in Europe.
+**Operated by HJ Global Solutions s.r.o., Czech Republic**
 
-## Architecture
+Service-based international education e-commerce marketplace (`studywithczechbridge.com`) enabling international students to explore destinations, review transparent EUR pricing and requirements, purchase admission and visa support services via **Stripe-hosted Payment Links**, verify order status, and submit post-purchase onboarding documents — alongside the preserved student/counselor CRM portal (`/dashboard.html`, `/admin.html`).
 
-```
-Frontend (GitHub Pages — static HTML/CSS/JS)
-        ↓
-API / Backend (Firebase: Authentication + Firestore database)
-        ↓
-Contact form → Formspree → Email inbox
-```
+## Architecture Overview
 
-- **`frontend/`** — the whole website; hosted free on GitHub Pages (deployed automatically
-  by `.github/workflows/deploy.yml`).
-- **`backend/`** — Firebase configuration: security rules + docs. No server code to run.
+- **Backend (`server.ts`, `src/`)**: TypeScript Express server backed by persistent SQLite (`node:sqlite`, `data/marketplace.db`) with WAL mode and non-destructive schema versioning, Firebase RS256 token & staff role verification, Stripe Payment Link validator & HMAC-SHA256 webhook handler (`/api/webhooks/stripe`), Nodemailer SMTP dispatcher (`email-config.json`), and SSR SEO HTML + JSON-LD + `/sitemap.xml` + `/robots.txt` renderer.
+- **Storefront (`frontend/css/marketplace.css`, `frontend/js/marketplace.js`)**: Dynamic country landing pages (`/study/czech-republic`, `/study/poland`, `/study/hungary`, `/study/lithuania`, `/study/latvia`, plus unlimited admin-created destinations), service catalog & packages (`/services`, `/packages`, `/services/:slug`), guest pre-checkout with EU consumer withdrawal consent, `/payment/success`, `/payment/cancelled`, `/order/status`, legal policy pages (`/legal/*`), and consent-gated analytics.
+- **Admin E-Commerce Console (`/admin.html`, `frontend/js/admin-marketplace.js`)**: Protected staff workspace for Marketplace Overview & Funnel Analytics, Service Catalog CRUD, Stripe Payment Link Manager, Study Destinations & Categories Managers, Order & Onboarding Reconciliation + CSV Export, and Website/Legal/SEO Settings — preserving existing Admissions CRM tabs.
 
-> 📖 **To deploy, follow [SETUP.md](SETUP.md) step by step.**
+## Environment Variables
 
-## Features
+Copy `.env.example` and configure server-side environment variables securely (never commit secrets or client-expose private keys):
 
-- 6 public pages: Home, About, Services, Programs, Process, Contact — **red brand theme**
-  matching the official logo (crimson `#c8102e` + navy `#14315e`), logo included as crisp SVG
-  (`frontend/assets/logo.svg`, `logo-mark.svg`)
-- Student accounts: register / login with Firebase Authentication (each student sees only their own data)
-- Online application form (editable while status is "Pending Review")
-- Document upload (passport, certificates, transcripts, IELTS, photos — max 10 MB each),
-  stored in Firestore; view/delete from the dashboard
-- Live status tracking on the student dashboard, with notes from the team
-- Contact form → **Formspree** → lands directly in your email inbox (plus a copy for the admin panel)
-- **Admin panel**: stats, application list with search & filter, status control
-  (Pending Review → Documents Requested → Under Review → Applied to University →
-  Offer Received → Visa Processing → Approved / Rejected), full document management,
-  and contact-message inbox
-- Security enforced server-side by Firestore rules (`backend/firestore.rules`)
+- `PORT` — HTTP server port (default `3000`)
+- `APP_URL` — Public site base URL (e.g. `https://studywithczechbridge.com`)
+- `STRIPE_SECRET_KEY` — Optional Stripe secret key (`sk_live_...` / `sk_test_...`) for verifying Price IDs
+- `STRIPE_WEBHOOK_SECRET` — Required Stripe webhook signing secret (`whsec_...`) for `/api/webhooks/stripe`
+- `ALLOWED_STRIPE_CHECKOUT_HOSTS` — Comma-separated allowed Stripe domains (default `buy.stripe.com,checkout.stripe.com`)
+- `EMAIL_SMTP_HOST`, `EMAIL_SMTP_PORT`, `EMAIL_SMTP_SECURE`, `EMAIL_SMTP_USER`, `EMAIL_SMTP_PASS`, `EMAIL_FROM`, `EMAIL_FROM_NAME`, `EMAIL_ADMIN_NOTIFY`
 
-## Page map (all in `frontend/`)
+## Stripe Payment Link & Webhook Setup
 
-| Page | Purpose |
-|---|---|
-| `index.html` | Homepage: logo hero, stats, services, programs, 7-step process, testimonials |
-| `about.html` | Team, mission, why us |
-| `services.html` | All 8 services in detail |
-| `programs.html` | Six program fields + intake/requirement info |
-| `process.html` | 7-step application journey + status badges |
-| `contact.html` | Contact form (→ Formspree → email) + contact info |
-| `register.html` / `login.html` | Student account creation and login |
-| `dashboard.html` | Student area: status tracker + document upload/manage |
-| `apply.html` | Full online application form |
-| `admin.html` | Admin panel (admin accounts only) |
+1. Log into `/admin.html` as staff/admin and open **Stripe Payment Links**.
+2. Paste your official `https://buy.stripe.com/...` Payment Link for each active service (and optional country overrides). Products without a verified link remain disabled for checkout.
+3. In Stripe Dashboard, configure each Payment Link's redirect URLs:
+   - Success URL: `https://studywithczechbridge.com/payment/success`
+   - Cancelled URL: `https://studywithczechbridge.com/payment/cancelled`
+4. Register a Stripe Webhook endpoint pointing to `https://studywithczechbridge.com/api/webhooks/stripe` for `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `payment_intent.payment_failed`, and `charge.refunded`.
 
-## Project structure
+## Commands
 
-```
-├── frontend/                    # ← everything GitHub Pages serves
-│   ├── index.html … admin.html
-│   ├── assets/logo.svg, logo-mark.svg
-│   ├── css/style.css            # red theme
-│   └── js/
-│       ├── config.js            # ← paste Firebase config + Formspree URL here
-│       ├── api.js               # Firebase API layer + local mock backend
-│       ├── auth.js, layout.js, dashboard.js, apply.js, admin.js
-├── backend/
-│   ├── firestore.rules          # ← paste into Firebase console
-│   └── README.md
-├── .github/workflows/deploy.yml # auto-deploys frontend/ to GitHub Pages
-└── SETUP.md                     # deployment guide
-```
-
-## Local testing (before creating Firebase)
-
-`frontend/js/config.js` ships with `MOCK_MODE = true`: the whole flow runs against a fake
-in-browser backend (localStorage), so you can test everything locally:
-
-1. Serve the frontend: `cd frontend` then `python -m http.server 8000` (or VS Code Live Server)
-2. Open http://localhost:8000
-3. Register a test student, apply, upload a document
-4. Log out, log in as the mock admin — **admin@test.com / admin123** — and manage the application
-
-When Firebase is configured, set `MOCK_MODE = false` in `frontend/js/config.js`.
+- `npm run dev` — Start development server (`tsx server.ts` on port `3000`)
+- `npm run lint` — Run ESLint checks across TypeScript sources and tests
+- `npm run build` — Type-check and compile TypeScript (`dist/`)
+- `npm test` — Run automated integration and webhook tests (`tests/*.test.ts`)
+- `npm start` — Run compiled production server (`node dist/server.js`)

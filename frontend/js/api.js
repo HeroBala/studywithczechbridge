@@ -583,9 +583,256 @@ function clearSession() { localStorage.removeItem("cb_session"); }
 
 function fail(code) { throw new Error(ERROR_TEXT[code] || code); }
 
+function cbGetServerAuthToken() {
+  try {
+    if (typeof getMemoryAdminSession === "function") {
+      var ms = getMemoryAdminSession();
+      if (ms && ms.token) return ms.token;
+    }
+    var ls = getSession();
+    if (ls && ls.authSource === "server" && ls.token) return ls.token;
+  } catch (e) {}
+  return "";
+}
+
+function cbResolveBearerToken(fb) {
+  var srvTok = cbGetServerAuthToken();
+  if (srvTok) return Promise.resolve(srvTok);
+  if (fb && fb.auth && fb.auth.currentUser && typeof fb.auth.currentUser.getIdToken === "function") {
+    return fb.auth.currentUser.getIdToken().catch(function () { return ""; });
+  }
+  return Promise.resolve("");
+}
+
+function serverAdminApi(action, data, token) {
+  var headers = { "Content-Type": "application/json", "Authorization": "Bearer " + token };
+  function reqJson(url, opts) {
+    return fetch(url, opts).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (body) {
+        if (!res.ok) throw new Error(body.message || body.error || ("Request failed (" + res.status + ")"));
+        return body;
+      });
+    });
+  }
+  switch (action) {
+    case "adminListTasks":
+      return reqJson("/api/admin/tasks", { headers: { "Authorization": "Bearer " + token } });
+    case "adminAddTask":
+    case "adminCreateTask":
+      return reqJson("/api/admin/tasks", { method: "POST", headers: headers, body: JSON.stringify(data || {}) });
+    case "adminUpdateTask":
+      return reqJson("/api/admin/tasks", {
+        method: "POST",
+        headers: headers,
+        body: JSON.stringify(Object.assign({}, data || {}, { id: (data && (data.id || data.taskId)) || undefined }))
+      });
+    case "adminDeleteTask":
+      return reqJson("/api/admin/tasks/" + encodeURIComponent((data && (data.taskId || data.id)) || ""), {
+        method: "DELETE",
+        headers: { "Authorization": "Bearer " + token }
+      });
+    case "adminListMessages":
+      return reqJson("/api/admin/inquiries", { headers: { "Authorization": "Bearer " + token } }).then(function (r) {
+        var list = (r.inquiries || []).map(function (inq) {
+          return {
+            id: inq.id,
+            name: inq.name,
+            email: inq.email,
+            phone: inq.phone,
+            program: inq.productName || inq.type || "Support Inquiry",
+            message: inq.message,
+            status: inq.status || "new",
+            staffReply: inq.staffReply || "",
+            createdAt: inq.createdAt
+          };
+        });
+        return { ok: true, messages: list, inquiries: r.inquiries || [] };
+      });
+    case "adminDeleteMessage":
+      return reqJson("/api/admin/inquiries/" + encodeURIComponent((data && (data.messageId || data.id)) || ""), {
+        method: "PATCH",
+        headers: headers,
+        body: JSON.stringify({ status: "resolved" })
+      });
+    case "adminListAlerts":
+      return reqJson("/api/admin/notifications?limit=30", { headers: { "Authorization": "Bearer " + token } }).then(function (r) {
+        var alerts = (r.notifications || []).map(function (n) {
+          return {
+            id: n.id,
+            type: n.type || "system",
+            studentName: n.title || "Control Center",
+            details: n.message || "",
+            timestamp: n.createdAt || new Date().toISOString(),
+            read: !!n.read
+          };
+        });
+        return { ok: true, alerts: alerts };
+      });
+    case "adminMarkAllAlertsRead":
+      return reqJson("/api/admin/notifications/read-all", { method: "POST", headers: headers, body: "{}" });
+    case "getMe":
+      return reqJson("/api/admin/auth/me", { headers: { "Authorization": "Bearer " + token } });
+    case "adminListUsers":
+      return reqJson("/api/admin/legacy/users", { headers: { "Authorization": "Bearer " + token } });
+    case "adminSaveUser":
+      return reqJson("/api/admin/legacy/users", { method: "POST", headers: headers, body: JSON.stringify(data || {}) });
+    case "adminSaveCounselorProfile":
+      return reqJson("/api/admin/legacy/users", {
+        method: "POST",
+        headers: headers,
+        body: JSON.stringify(Object.assign({}, data || {}, { role: "agent" }))
+      });
+    case "adminUpdateUserRole":
+      return reqJson("/api/admin/legacy/users/" + encodeURIComponent((data && data.userId) || "") + "/role", {
+        method: "PATCH",
+        headers: headers,
+        body: JSON.stringify({ role: (data && data.role) || "student" })
+      });
+    case "adminDeleteUser":
+      return reqJson("/api/admin/legacy/users/" + encodeURIComponent((data && data.userId) || ""), {
+        method: "DELETE",
+        headers: { "Authorization": "Bearer " + token }
+      });
+    case "adminAssignAgent":
+      return reqJson("/api/admin/legacy/assign-agent", {
+        method: "POST",
+        headers: headers,
+        body: JSON.stringify(data || {})
+      });
+    case "adminListApplications":
+      return reqJson("/api/admin/legacy/applications", { headers: { "Authorization": "Bearer " + token } });
+    case "adminGetApplication":
+      return reqJson("/api/admin/legacy/applications/" + encodeURIComponent((data && data.appId) || ""), {
+        headers: { "Authorization": "Bearer " + token }
+      });
+    case "adminSetStatus":
+      return reqJson("/api/admin/legacy/applications/" + encodeURIComponent((data && data.appId) || "") + "/status", {
+        method: "PATCH",
+        headers: headers,
+        body: JSON.stringify({ status: data && data.status, adminNotes: data && data.adminNotes })
+      });
+    case "adminUpdateJourneySteps":
+      return reqJson("/api/admin/legacy/applications/" + encodeURIComponent((data && data.appId) || "") + "/journey", {
+        method: "PATCH",
+        headers: headers,
+        body: JSON.stringify({
+          stepCustomData: (data && data.stepCustomData) || {},
+          stepCompletionTrail: (data && data.stepCompletionTrail) || []
+        })
+      });
+    case "adminUpdateBudget":
+    case "adminSaveFinancialLedger":
+      return reqJson("/api/admin/legacy/applications/" + encodeURIComponent((data && data.appId) || "") + "/financial-ledger", {
+        method: "PATCH",
+        headers: headers,
+        body: JSON.stringify(data || {})
+      });
+    case "adminUpdatePrivateNotes":
+      return reqJson("/api/admin/legacy/applications/" + encodeURIComponent((data && data.appId) || "") + "/private-notes", {
+        method: "PATCH",
+        headers: headers,
+        body: JSON.stringify({ adminPrivateNotes: (data && data.adminPrivateNotes) || "" })
+      });
+    case "adminDeleteApplication":
+      return reqJson("/api/admin/legacy/applications/" + encodeURIComponent((data && data.appId) || ""), {
+        method: "DELETE",
+        headers: { "Authorization": "Bearer " + token }
+      });
+    case "getPackages":
+      return reqJson("/api/admin/legacy/packages", { headers: { "Authorization": "Bearer " + token } });
+    case "adminSavePackage":
+      return reqJson("/api/admin/legacy/packages", { method: "POST", headers: headers, body: JSON.stringify(data || {}) });
+    case "adminDeletePackage":
+      return reqJson("/api/admin/legacy/packages/" + encodeURIComponent((data && (data.packageId || data.id)) || ""), {
+        method: "DELETE",
+        headers: { "Authorization": "Bearer " + token }
+      });
+    case "getUniversities":
+      return reqJson("/api/admin/legacy/universities", { headers: { "Authorization": "Bearer " + token } });
+    case "adminSaveUniversity":
+      return reqJson("/api/admin/legacy/universities", { method: "POST", headers: headers, body: JSON.stringify(data || {}) });
+    case "adminDeleteUniversity":
+      return reqJson("/api/admin/legacy/universities/" + encodeURIComponent((data && (data.id || data.universityId)) || ""), {
+        method: "DELETE",
+        headers: { "Authorization": "Bearer " + token }
+      });
+    case "getTestimonials":
+      return reqJson("/api/admin/legacy/testimonials", { headers: { "Authorization": "Bearer " + token } });
+    case "adminSaveTestimonial":
+      return reqJson("/api/admin/legacy/testimonials", { method: "POST", headers: headers, body: JSON.stringify(data || {}) });
+    case "adminDeleteTestimonial":
+      return reqJson("/api/admin/legacy/testimonials/" + encodeURIComponent((data && (data.id || data.testimonialId)) || ""), {
+        method: "DELETE",
+        headers: { "Authorization": "Bearer " + token }
+      });
+    case "adminListAllDocuments":
+      return reqJson("/api/admin/legacy/documents", { headers: { "Authorization": "Bearer " + token } });
+    case "adminListUserDocuments":
+      return reqJson("/api/admin/legacy/documents" + (data && data.userId ? "?userId=" + encodeURIComponent(data.userId) : ""), {
+        headers: { "Authorization": "Bearer " + token }
+      });
+    case "adminAssignDocumentToUser":
+      return reqJson("/api/admin/legacy/documents", { method: "POST", headers: headers, body: JSON.stringify(data || {}) });
+    case "adminUpdateDocLegalization":
+      return reqJson("/api/admin/legacy/documents/" + encodeURIComponent((data && data.docId) || "") + "/legalization", {
+        method: "PATCH",
+        headers: headers,
+        body: JSON.stringify({ legalizationState: (data && data.legalizationState) || "None" })
+      });
+    case "adminDeleteDocument":
+      return reqJson("/api/admin/legacy/documents/" + encodeURIComponent((data && data.docId) || ""), {
+        method: "DELETE",
+        headers: { "Authorization": "Bearer " + token }
+      });
+    case "downloadDocument":
+      return reqJson("/api/admin/legacy/documents/" + encodeURIComponent((data && data.docId) || ""), {
+        headers: { "Authorization": "Bearer " + token }
+      });
+    case "adminStats":
+      return reqJson("/api/admin/overview", { headers: { "Authorization": "Bearer " + token } }).then(function (r) {
+        var m = r.metrics || {};
+        return {
+          ok: true,
+          stats: {
+            users: m.totalCustomersCount || 0,
+            applications: m.totalOrdersCount || 0,
+            documents: m.activeApplicationsCount || 0,
+            messages: m.unreadMessagesCount || 0,
+            revenueEur: m.totalRevenueEur || 0,
+            tuitionDeposits: m.verifiedRevenueEur || 0,
+            activePackages: m.activeProductsCount || 0,
+            commissionsDue: 0
+          }
+        };
+      });
+    case "getEmailConfig":
+      return reqJson("/api/email-config", { headers: { "Authorization": "Bearer " + token } });
+    case "saveEmailConfig":
+      return reqJson("/api/email-config", { method: "POST", headers: headers, body: JSON.stringify(data || {}) });
+    case "testEmail":
+      return reqJson("/api/test-email", { method: "POST", headers: headers, body: JSON.stringify(data || {}) });
+    default:
+      return null;
+  }
+}
+
 function api(action, data) {
   if (typeof MOCK_MODE !== "undefined" && MOCK_MODE) {
     return mockApi(action, data || {});
+  }
+  var srvTok = cbGetServerAuthToken();
+  if (srvTok) {
+    var srvRes = serverAdminApi(action, data || {}, srvTok);
+    if (srvRes) return srvRes;
+  }
+  if (action === "getUniversities" || action === "getTestimonials" || action === "getPackages") {
+    var pubEndpoint = action === "getUniversities" ? "/api/universities" : (action === "getTestimonials" ? "/api/testimonials" : "/api/packages");
+    return fetch(pubEndpoint).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (body) {
+        if (!res.ok) throw new Error(body.message || "Request failed");
+        return body;
+      });
+    });
   }
   return fbApi(action, data || {});
 }
@@ -601,6 +848,11 @@ function fbInit() {
   if (typeof firebase === "undefined") {
     return Promise.reject(new Error("Firebase SDK failed to load. Check your internet connection."));
   }
+  // Ensure no legacy cached local demo records persist in live Firebase mode
+  try {
+    localStorage.removeItem("cb_mockdb");
+    localStorage.removeItem("cb_mock_db");
+  } catch (e) {}
   var app = (firebase.apps && firebase.apps.length) ? firebase.app() : firebase.initializeApp(FIREBASE_CONFIG);
   var auth = app.auth();
   var db = app.firestore();
@@ -660,9 +912,9 @@ function fbUser(fb) {
   var sess = getSession();
   if (sess) {
     return {
-      uid: sess.token || sess.userId || "admin1",
-      email: sess.email || "admin@test.com",
-      displayName: sess.fullName || "Super Admin"
+      uid: sess.token || sess.userId || "",
+      email: sess.email || "",
+      displayName: sess.fullName || ""
     };
   }
   fail("SESSION_EXPIRED");
@@ -695,7 +947,7 @@ function isKnownAdminEmail(email) {
 function isStaffRoleValue(role) {
   if (!role) return false;
   var r = String(role).toLowerCase().trim();
-  return r === "admin" || r === "super_admin" || r === "staff" || r === "agent" || r === "counselor" || r === "councilor" || r === "admission_officer" || r === "finance_manager";
+  return r === "admin" || r === "super_admin" || r === "staff" || r === "agent" || r === "counselor" || r === "councilor" || r === "admission_officer" || r === "finance_manager" || r === "content_manager" || r === "support_staff";
 }
 
 function isAdminRoleValue(role) {
@@ -751,9 +1003,9 @@ function fbRequireStaff(fb) {
     var sess = getSession();
     if (sess && isStaffRoleValue(sess.role)) {
       return Promise.resolve({
-        uid: sess.token || sess.userId || "admin1",
-        email: sess.email || "admin@test.com",
-        displayName: sess.fullName || "Super Admin",
+        uid: sess.token || sess.userId || "",
+        email: sess.email || "",
+        displayName: sess.fullName || "",
         role: sess.role || "admin"
       });
     }
@@ -831,6 +1083,14 @@ function fbHandle(fb, action, d) {
 
     case "logout":
       return fb.auth.signOut().then(function () { return { ok: true }; });
+
+    case "resetPassword": {
+      var resetEmail = String(d.email || "").trim();
+      if (!resetEmail) fail("INVALID_EMAIL");
+      return fb.auth.sendPasswordResetEmail(resetEmail).then(function () {
+        return { ok: true };
+      });
+    }
 
     case "getMe": {
       var u0 = fbUser(fb);
@@ -919,7 +1179,10 @@ function fbHandle(fb, action, d) {
 
     /* ---------- email config handlers (with fallback to Firestore config collection) ---------- */
     case "getEmailConfig": {
-      return fetch('/api/email-config').then(function (res) {
+      return cbResolveBearerToken(fb).then(function (tok) {
+        var hdrs = tok ? { "Authorization": "Bearer " + tok } : {};
+        return fetch('/api/email-config', { headers: hdrs });
+      }).then(function (res) {
         var contentType = res.headers.get("content-type") || "";
         if (res.ok && contentType.indexOf("application/json") !== -1) {
           return res.json();
@@ -937,10 +1200,14 @@ function fbHandle(fb, action, d) {
     }
 
     case "saveEmailConfig": {
-      return fetch('/api/email-config', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(d)
+      return cbResolveBearerToken(fb).then(function (tok) {
+        var hdrs = { 'Content-Type': 'application/json' };
+        if (tok) hdrs["Authorization"] = "Bearer " + tok;
+        return fetch('/api/email-config', {
+          method: 'POST',
+          headers: hdrs,
+          body: JSON.stringify(d)
+        });
       }).then(function (res) {
         var contentType = res.headers.get("content-type") || "";
         if (res.ok && contentType.indexOf("application/json") !== -1) {
@@ -957,10 +1224,14 @@ function fbHandle(fb, action, d) {
     }
 
     case "testEmail": {
-      return fetch('/api/test-email', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(d)
+      return cbResolveBearerToken(fb).then(function (tok) {
+        var hdrs = { 'Content-Type': 'application/json' };
+        if (tok) hdrs["Authorization"] = "Bearer " + tok;
+        return fetch('/api/test-email', {
+          method: 'POST',
+          headers: hdrs,
+          body: JSON.stringify(d)
+        });
       }).then(function (res) {
         var contentType = res.headers.get("content-type") || "";
         if (res.ok && contentType.indexOf("application/json") !== -1) {
@@ -1103,21 +1374,10 @@ function fbHandle(fb, action, d) {
         });
       }).then(function (q) {
         var apps = (q.docs || []).map(function (s) { var x = s.data(); x.id = s.id; return x; });
-        if (apps.length === 0) {
-          try {
-            var mdb = JSON.parse(localStorage.getItem("cb_mock_db") || "{}");
-            if (mdb.applications && mdb.applications.length) {
-              apps = mdb.applications;
-            } else if (typeof mockDb !== "undefined" && mockDb.applications) {
-              apps = mockDb.applications;
-            }
-          } catch (e) {}
-        }
         return { ok: true, applications: apps, statuses: CB_STATUSES };
       }).catch(function (err) {
-        console.warn("adminListApplications fallback error:", err);
-        var fallbackApps = (typeof mockDb !== "undefined" && mockDb.applications) ? mockDb.applications : [];
-        return { ok: true, applications: fallbackApps, statuses: CB_STATUSES };
+        console.warn("adminListApplications error:", err);
+        return { ok: true, applications: [], statuses: CB_STATUSES };
       });
     }
 
@@ -1129,15 +1389,6 @@ function fbHandle(fb, action, d) {
         });
       }).then(function (snap) {
         var a = snap && snap.exists ? snap.data() : null;
-        if (!a) {
-          try {
-            var mdb = JSON.parse(localStorage.getItem("cb_mock_db") || "{}");
-            a = (mdb.applications || []).filter(function (x) { return x.id === d.appId; })[0];
-            if (!a && typeof mockDb !== "undefined" && mockDb.applications) {
-              a = mockDb.applications.filter(function (x) { return x.id === d.appId; })[0];
-            }
-          } catch (e) {}
-        }
         if (!a) fail("NOT_FOUND");
         if (!a.id) a.id = d.appId;
         return db.collection("documents").where("userId", "==", a.userId).get().catch(function () { return { docs: [] }; }).then(function (q) {
@@ -1187,8 +1438,7 @@ function fbHandle(fb, action, d) {
         return { ok: true, documents: q.docs.map(function (s) { var x = s.data(); x.id = s.id; return x; }) };
       }).catch(function (err) {
         console.warn("adminListAllDocuments error:", err);
-        var docs = (typeof mockDb !== "undefined" && mockDb.documents) ? mockDb.documents : [];
-        return { ok: true, documents: docs };
+        return { ok: true, documents: [] };
       });
     }
 
@@ -1200,15 +1450,11 @@ function fbHandle(fb, action, d) {
         });
       }).then(function (q) {
         var msgs = (q.docs || []).map(function (s) { var x = s.data(); x.id = s.id; return x; });
-        if (msgs.length === 0 && typeof mockDb !== "undefined" && mockDb.messages) {
-          msgs = mockDb.messages;
-        }
         msgs.sort(function (a, b) { return String(b.createdAt).localeCompare(String(a.createdAt)); });
         return { ok: true, messages: msgs };
       }).catch(function (err) {
-        console.warn("adminListMessages fallback error:", err);
-        var msgs = (typeof mockDb !== "undefined" && mockDb.messages) ? mockDb.messages : [];
-        return { ok: true, messages: msgs };
+        console.warn("adminListMessages error:", err);
+        return { ok: true, messages: [] };
       });
     }
 
@@ -1253,31 +1499,13 @@ function fbHandle(fb, action, d) {
               };
             }
 
-            // Always merge mock / baseline users so all platform accounts are visible
-            try {
-              var mdbRaw = localStorage.getItem("cb_mockdb");
-              var mdb = mdbRaw ? JSON.parse(mdbRaw) : null;
-              var mUsers = (mdb && mdb.users && mdb.users.length) ? mdb.users : ((typeof mockDb !== "undefined") ? mockDb().users : []);
-              (mUsers || []).forEach(function (mu) {
-                if (!userMap[mu.id]) {
-                  var hasEmail = Object.keys(userMap).some(function (k) {
-                    return userMap[k].email && mu.email && userMap[k].email.toLowerCase() === mu.email.toLowerCase();
-                  });
-                  if (!hasEmail) {
-                    userMap[mu.id] = mu;
-                  }
-                }
-              });
-            } catch (e) {}
-
             var usersList = Object.keys(userMap).map(function (k) { return userMap[k]; });
             return { ok: true, users: usersList };
           });
         });
       }).catch(function (err) {
-        console.warn("adminListUsers fallback error:", err);
-        var fallbackUsers = (typeof mockDb !== "undefined") ? mockDb().users : [];
-        return { ok: true, users: fallbackUsers };
+        console.warn("adminListUsers error:", err);
+        return { ok: true, users: [] };
       });
     }
 
@@ -1905,7 +2133,7 @@ function filterProgramsResult(list, d) {
    MOCK BACKEND (localStorage) — for local testing only.
    Mirrors the real API contract above.
    ============================================================ */
-var MOCK_SEED_VERSION = 11; // bump to re-seed demo data in browsers that already have old data
+var MOCK_SEED_VERSION = 12;
 
 function mockDb() {
   var raw = localStorage.getItem("cb_mockdb");
@@ -1913,10 +2141,6 @@ function mockDb() {
     var existing = JSON.parse(raw);
     if (existing.version === MOCK_SEED_VERSION) return existing;
   }
-  var now = new Date();
-  function daysAgo(n) { return new Date(now.getTime() - n * 86400000).toISOString(); }
-  // "Demo document — StudyCzechBridge sample file." as base64 (text/plain)
-  var demoFile = "RGVtbyBkb2N1bWVudCDigJQgU3R1ZHlDemVjaEJyaWRnZSBzYW1wbGUgZmlsZS4=";
 
   var db = {
     version: MOCK_SEED_VERSION,
@@ -1924,194 +2148,13 @@ function mockDb() {
     universities: DEFAULT_UNIVERSITIES.slice(),
     programs: DEFAULT_PROGRAMS.slice(),
     testimonials: DEFAULT_TESTIMONIALS.slice(),
-    users: [
-      { id: "superadmin1", email: "superadmin@test.com", password: "admin123",
-        fullName: "Mock Super Admin", phone: "+420 111 222 333", role: "super_admin", createdAt: daysAgo(60) },
-      { id: "admin1", email: "admin@test.com", password: "admin123",
-        fullName: "Mock Admin", phone: "+420 444 555 666", role: "admin", createdAt: daysAgo(60) },
-      { id: "agent1", email: "agent@test.com", password: "admin123",
-        fullName: "Brno Agent", phone: "+420 777 123 456", role: "agent", createdAt: daysAgo(40) },
-      { id: "counselor1", email: "elena@studywithczechbridge.com", password: "admin123",
-        fullName: "Elena Svoboda", phone: "+420 771 987 654", role: "counselor", createdAt: daysAgo(35) },
-      { id: "officer1", email: "pavel@studywithczechbridge.com", password: "admin123",
-        fullName: "Pavel Dvorak", phone: "+420 772 456 789", role: "admission_officer", createdAt: daysAgo(30) },
-      { id: "finance1", email: "klara@studywithczechbridge.com", password: "admin123",
-        fullName: "Klara Novakova", phone: "+420 773 111 222", role: "finance_manager", createdAt: daysAgo(25) },
-      { id: "stu-rahim", email: "rahim@demo.com", password: "demo123",
-        fullName: "Rahim Ahmed", phone: "+880 1712-000001", role: "student", createdAt: daysAgo(25),
-        assignedAgentId: "agent1", assignedAgentName: "Brno Agent" },
-      { id: "stu-fatima", email: "fatima@demo.com", password: "demo123",
-        fullName: "Fatima Khatun", phone: "+234 803 123 4567", role: "student", createdAt: daysAgo(40),
-        assignedAgentId: "agent1", assignedAgentName: "Brno Agent" },
-      { id: "stu-imran", email: "imran@demo.com", password: "demo123",
-        fullName: "Imran Hossain", phone: "+91 98765 43210", role: "student", createdAt: daysAgo(3),
-        assignedAgentId: "", assignedAgentName: "" },
-      { id: "stu-nusrat", email: "nusrat@demo.com", password: "demo123",
-        fullName: "Nusrat Jahan", phone: "+84 90 123 4567", role: "student", createdAt: daysAgo(70),
-        assignedAgentId: "admin1", assignedAgentName: "Mock Admin" }
-    ],
+    users: [],
     sessions: {},
-    applications: [
-      { id: "app-rahim", userId: "stu-rahim", email: "rahim@demo.com",
-        fullName: "Rahim Ahmed", dob: "2004-03-12", gender: "Male", nationality: "Bangladeshi",
-        passportNo: "EH0123456", address: "House 12, Road 5, Dhanmondi", city: "Dhaka",
-        phone: "+880 1712-000001", guardianName: "Abdul Ahmed", guardianPhone: "+880 1712-000101",
-        sscResult: "5.00", sscYear: "2020", hscResult: "4.92", hscYear: "2022",
-        bachelor: "", bachelorCgpa: "", englishTest: "IELTS", englishScore: "6.5",
-        program: "Computer Science & IT", level: "Bachelor's", intake: "September 2026",
-        notes: "Interested in AI programs in Brno. Budget around 4000 EUR/year.",
-        status: "Under Review", adminNotes: "Documents look good. Preparing university shortlist.",
-        submittedAt: daysAgo(22), updatedAt: daysAgo(5),
-        assignedAgentId: "agent1", assignedAgentName: "Brno Agent",
-        serviceFee: "1200", advisorCommission: "300", payoutStatus: "Paid",
-        deposits: [
-          { id: "dep-r1", date: daysAgo(20), description: "Initial Registration & Assessment Deposit", amount: 600, method: "Bank Transfer", ref: "TXN100234", status: "Verified" }
-        ],
-        expenses: [
-          { id: "exp-r1", date: daysAgo(18), category: "University Application Processing Fee", amount: 50, paidBy: "Agency", notes: "Masaryk University processing fee" },
-          { id: "exp-r2", date: daysAgo(10), category: "Sworn Czech Translation", amount: 80, paidBy: "Candidate", notes: "HSC Transcript sworn translation" }
-        ],
-        adminPrivateNotes: "Highly responsive student. Highly qualified." },
-      { id: "app-fatima", userId: "stu-fatima", email: "fatima@demo.com",
-        fullName: "Fatima Khatun", dob: "2003-11-02", gender: "Female", nationality: "Nigerian",
-        passportNo: "EJ7654321", address: "Agrabad C/A", city: "Chattogram",
-        phone: "+234 803 123 4567", guardianName: "Mohammad Karim", guardianPhone: "+234 803 123 9999",
-        sscResult: "4.89", sscYear: "2019", hscResult: "5.00", hscYear: "2021",
-        bachelor: "", bachelorCgpa: "", englishTest: "IELTS", englishScore: "7.0",
-        program: "Business & Economics", level: "Bachelor's", intake: "September 2026",
-        notes: "Prefers Prague or Brno. Scholarship interest.",
-        status: "Offer Received", adminNotes: "Congratulations! Offer letter from Mendel University received — starting visa file next.",
-        submittedAt: daysAgo(38), updatedAt: daysAgo(2),
-        assignedAgentId: "agent1", assignedAgentName: "Brno Agent",
-        serviceFee: "1800", advisorCommission: "500", payoutStatus: "Pending",
-        deposits: [
-          { id: "dep-f1", date: daysAgo(35), description: "1st Service Charge Deposit", amount: 900, method: "Wise Transfer", ref: "WISE88391", status: "Verified" }
-        ],
-        expenses: [
-          { id: "exp-f1", date: daysAgo(30), category: "MFA / Superlegalization Fee", amount: 100, paidBy: "Agency", notes: "Ministry authentication in Lagos" }
-        ],
-        adminPrivateNotes: "Advised her to apply for Czech Government Scholarship. High conversion chance." },
-      { id: "app-imran", userId: "stu-imran", email: "imran@demo.com",
-        fullName: "Imran Hossain", dob: "2005-06-20", gender: "Male", nationality: "Indian",
-        passportNo: "", address: "Zindabazar", city: "Sylhet",
-        phone: "+91 98765 43210", guardianName: "Salma Hossain", guardianPhone: "+91 98765 00000",
-        sscResult: "4.72", sscYear: "2021", hscResult: "4.58", hscYear: "2023",
-        bachelor: "", bachelorCgpa: "", englishTest: "Planning to take", englishScore: "",
-        program: "Engineering & Technology", level: "Bachelor's", intake: "February 2027",
-        notes: "Passport application in progress. Needs guidance on IELTS timing.",
-        status: "Pending Review", adminNotes: "",
-        submittedAt: daysAgo(1), updatedAt: daysAgo(1),
-        assignedAgentId: "", assignedAgentName: "",
-        serviceFee: "1400", advisorCommission: "400", payoutStatus: "Pending",
-        deposits: [], expenses: [],
-        adminPrivateNotes: "Awaiting details of his new passport. Will request school transcripts." },
-      { id: "app-nusrat", userId: "stu-nusrat", email: "nusrat@demo.com",
-        fullName: "Nusrat Jahan", dob: "2002-01-15", gender: "Female", nationality: "Vietnamese",
-        passportNo: "EK1122334", address: "Shaheb Bazar", city: "Rajshahi",
-        phone: "+84 90 123 4567", guardianName: "Rafiqul Islam", guardianPhone: "+84 90 123 9999",
-        sscResult: "5.00", sscYear: "2017", hscResult: "5.00", hscYear: "2019",
-        bachelor: "BSc in Biochemistry, University of Rajshahi", bachelorCgpa: "3.71",
-        englishTest: "IELTS", englishScore: "7.5",
-        program: "Medicine & Health Sciences", level: "Master's", intake: "September 2026",
-        notes: "Wants research-focused master's program.",
-        status: "Visa Processing", adminNotes: "Embassy appointment booked in Dhaka — preparing interview practice session.",
-        submittedAt: daysAgo(65), updatedAt: daysAgo(4),
-        assignedAgentId: "admin1", assignedAgentName: "Mock Admin",
-        serviceFee: "2000", advisorCommission: "600", payoutStatus: "Paid",
-        deposits: [
-          { id: "dep-n1", date: daysAgo(60), description: "1st Installment Deposit", amount: 1000, method: "Bank Transfer", ref: "TXN778101", status: "Verified" },
-          { id: "dep-n2", date: daysAgo(20), description: "Final Package Settlement", amount: 1000, method: "Bank Transfer", ref: "TXN889201", status: "Verified" }
-        ],
-        expenses: [
-          { id: "exp-n1", date: daysAgo(55), category: "Sworn Czech Translation", amount: 120, paidBy: "Agency", notes: "Hanoi Embassy translator" },
-          { id: "exp-n2", date: daysAgo(15), category: "Embassy / Visa Fee", amount: 100, paidBy: "Candidate", notes: "Czech Embassy Dhaka visa processing fee" }
-        ],
-        adminPrivateNotes: "Visa file completed. Superlegalization of transcript from Hanoi MFA achieved." },
-      { id: "app-uk-demo", userId: "stu-rahim", email: "rahim@demo.com",
-        fullName: "Oliver Bennett", dob: "2001-08-19", gender: "Male", nationality: "British",
-        passportNo: "UK9876543", address: "14 Oxford Road", city: "Manchester",
-        phone: "+44 7700 900077", guardianName: "George Bennett", guardianPhone: "+44 7700 900088",
-        sscResult: "A*", sscYear: "2018", hscResult: "A* A A", hscYear: "2020",
-        bachelor: "BSc Computer Science", bachelorCgpa: "1st Class",
-        englishTest: "IELTS", englishScore: "8.5",
-        targetCountry: "United Kingdom", serviceTrack: "University Degree (Bachelor/Master)",
-        program: "Computer Science & IT / Software", level: "Master's", intake: "September 2026",
-        notes: "Applying for UK MSc Artificial Intelligence & CAS issuing.",
-        status: "Documents Under Verification", adminNotes: "CAS request submitted to University of Manchester.",
-        submittedAt: daysAgo(10), updatedAt: daysAgo(2),
-        assignedAgentId: "admin1", assignedAgentName: "Mock Admin",
-        serviceFee: "2200", advisorCommission: "500", payoutStatus: "Pending",
-        deposits: [
-          { id: "dep-u1", date: daysAgo(8), description: "UK CAS Service Deposit", amount: 1100, method: "Credit Card", ref: "CC-99021", status: "Verified" }
-        ],
-        expenses: [
-          { id: "exp-u1", date: daysAgo(5), category: "University Application Processing Fee", amount: 75, paidBy: "Agency", notes: "Univ of Manchester application fee" }
-        ],
-        adminPrivateNotes: "Verified 28-day financial bank statement for UKVI." },
-      { id: "app-is-demo", userId: "stu-fatima", email: "fatima@demo.com",
-        fullName: "Sigridur Jonsdottir", dob: "2002-04-10", gender: "Female", nationality: "Icelandic",
-        passportNo: "IS1239874", address: "Laugavegur 42", city: "Reykjavik",
-        phone: "+354 555 1234", guardianName: "Jon Gunnarsson", guardianPhone: "+354 555 5678",
-        sscResult: "9.2", sscYear: "2019", hscResult: "9.5", hscYear: "2021",
-        bachelor: "", bachelorCgpa: "", englishTest: "IELTS", englishScore: "7.5",
-        targetCountry: "Iceland", serviceTrack: "University Degree (Bachelor/Master)",
-        program: "Environmental & Renewable Energy", level: "Bachelor's", intake: "September 2026",
-        notes: "Applying to University of Iceland in Reykjavik.",
-        status: "Submitted", adminNotes: "File under review by University of Iceland Admissions Board.",
-        submittedAt: daysAgo(5), updatedAt: daysAgo(1),
-        assignedAgentId: "agent1", assignedAgentName: "Brno Agent",
-        serviceFee: "1900", advisorCommission: "450", payoutStatus: "Pending",
-        deposits: [], expenses: [],
-        adminPrivateNotes: "Application fee paid. Kennitala registration guide sent to candidate." }
-    ],
-    documents: [
-      { id: "doc-r1", userId: "stu-rahim", docType: "Passport", fileName: "rahim-passport.txt",
-        mimeType: "text/plain", base64: demoFile, sizeKb: 1, uploadedAt: daysAgo(21) },
-      { id: "doc-r2", userId: "stu-rahim", docType: "HSC Certificate", fileName: "rahim-hsc-certificate.txt",
-        mimeType: "text/plain", base64: demoFile, sizeKb: 1, uploadedAt: daysAgo(20) },
-      { id: "doc-r3", userId: "stu-rahim", docType: "IELTS / English Test", fileName: "rahim-ielts-trf.txt",
-        mimeType: "text/plain", base64: demoFile, sizeKb: 1, uploadedAt: daysAgo(18) },
-      { id: "doc-f1", userId: "stu-fatima", docType: "Passport", fileName: "fatima-passport.txt",
-        mimeType: "text/plain", base64: demoFile, sizeKb: 1, uploadedAt: daysAgo(37) },
-      { id: "doc-f2", userId: "stu-fatima", docType: "Academic Transcript", fileName: "fatima-transcript.txt",
-        mimeType: "text/plain", base64: demoFile, sizeKb: 1, uploadedAt: daysAgo(36) },
-      { id: "doc-n1", userId: "stu-nusrat", docType: "Bachelor Certificate", fileName: "nusrat-bsc-certificate.txt",
-        mimeType: "text/plain", base64: demoFile, sizeKb: 1, uploadedAt: daysAgo(60) },
-      { id: "doc-n2", userId: "stu-nusrat", docType: "Photo", fileName: "nusrat-photo.txt",
-        mimeType: "text/plain", base64: demoFile, sizeKb: 1, uploadedAt: daysAgo(59) }
-    ],
-    tasks: [
-      { id: "task-1", title: "Upload Passport Scan", description: "Provide a clear scanned copy of your passport bio page (must be valid for at least 2 years).",
-        assignedTo: "stu-rahim", assignedToName: "Rahim Ahmed", assignedBy: "superadmin1", assignedByName: "Mock Super Admin",
-        status: "done", stage: "admission", createdAt: daysAgo(20), completedAt: daysAgo(18) },
-      { id: "task-2", title: "Submit IELTS Certificate", description: "Upload your official IELTS test report card (minimum overall band score 6.0 required).",
-        assignedTo: "stu-rahim", assignedToName: "Rahim Ahmed", assignedBy: "superadmin1", assignedByName: "Mock Super Admin",
-        status: "todo", stage: "admission", createdAt: daysAgo(15) },
-      { id: "task-3", title: "Pay University Application Fee", description: "Transfer the 50 EUR application processing fee and upload the payment receipt.",
-        assignedTo: "stu-rahim", assignedToName: "Rahim Ahmed", assignedBy: "agent1", assignedByName: "Brno Agent",
-        status: "todo", stage: "admission", createdAt: daysAgo(5) },
-      { id: "task-4", title: "Book Embassy Visa Appointment", description: "Schedule your long-term student visa appointment at the Czech Embassy in New Delhi/Dhaka.",
-        assignedTo: "stu-nusrat", assignedToName: "Nusrat Jahan", assignedBy: "superadmin1", assignedByName: "Mock Super Admin",
-        status: "in_progress", stage: "visa", createdAt: daysAgo(10) },
-      { id: "task-5", title: "Prepare Czech Bank Statement", description: "Get a bank statement showing at least 140,000 CZK (around 6,000 EUR) in student's name, with international credit card proof.",
-        assignedTo: "stu-nusrat", assignedToName: "Nusrat Jahan", assignedBy: "agent1", assignedByName: "Brno Agent",
-        status: "todo", stage: "visa", createdAt: daysAgo(8) },
-      { id: "task-6", title: "Verify University Acceptance", description: "Confirm you received your hardcopy acceptance letters by post in Dhaka.",
-        assignedTo: "stu-fatima", assignedToName: "Fatima Khatun", assignedBy: "agent1", assignedByName: "Brno Agent",
-        status: "done", stage: "admission", createdAt: daysAgo(12), completedAt: daysAgo(3) }
-    ],
-    messages: [
-      { id: "msg-1", name: "Tanvir Alam", email: "tanvir@example.com", phone: "+880 1521-000005",
-        program: "Computer Science & IT", message: "Assalamu alaikum, I completed HSC in 2024 with GPA 4.8. Is the September 2026 intake still open for CS programs?",
-        createdAt: daysAgo(2) },
-      { id: "msg-2", name: "Sadia Rahman", email: "sadia@example.com", phone: "",
-        program: "Not sure yet", message: "What is the approximate total cost per year including living expenses in Brno?",
-        createdAt: daysAgo(6) }
-    ],
-    alerts: [
-      { id: "alert-1", type: "document_uploaded", studentId: "stu-rahim", studentName: "Rahim Ahmed", details: "Uploaded document: IELTS / English Test (rahim-ielts-trf.txt)", timestamp: daysAgo(1), read: false },
-      { id: "alert-2", type: "status_changed", studentId: "stu-fatima", studentName: "Fatima Khatun", details: "Application submitted (Status: Pending Review)", timestamp: daysAgo(2), read: false }
-    ]
+    applications: [],
+    documents: [],
+    tasks: [],
+    messages: [],
+    alerts: []
   };
   localStorage.setItem("cb_mockdb", JSON.stringify(db));
   return db;
@@ -2234,6 +2277,11 @@ function mockHandle(action, data) {
     case "logout":
       if (s && s.token) { delete db.sessions[s.token]; mockSave(db); }
       return { ok: true };
+    case "resetPassword": {
+      var resetEm = String(data.email || "").trim().toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(resetEm)) fail("INVALID_EMAIL");
+      return { ok: true };
+    }
     case "contactMessage": {
       if (!String(data.name || "").trim() || !String(data.message || "").trim()) fail("MISSING_FIELDS");
       db.messages.unshift({ id: mockId(), name: data.name, email: data.email || "", phone: data.phone || "",

@@ -1,1717 +1,1307 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Admin Panel — StudyCzechBridge</title>
-  <link rel="icon" type="image/svg+xml" href="assets/logo-mark.svg">
-  <link rel="stylesheet" href="css/style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Control Center — Study with Czech Bridge</title>
+  <meta name="description" content="Enterprise SaaS Admin Control Center for Study with Czech Bridge (HJ Global Solutions s.r.o.)." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/admin-control-center.css?v=20261209" />
 </head>
 <body>
 
-<header class="site-header"></header>
-
-<div class="app-page">
-  <div class="container">
-
-    <div class="app-head">
-      <div>
-        <h1>🛠️ Admin Panel</h1>
-        <p>Manage applications, statuses, documents and messages.</p>
+  <!-- ============================================================
+       STANDALONE ADMIN AUTH GATE (Zero public site header/footer)
+       ============================================================ -->
+  <section id="admin-auth-gate" class="acc-auth-gate">
+    <div class="acc-auth-card">
+      <div class="acc-auth-brand">
+        <svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true">
+          <rect width="36" height="36" rx="9" fill="#0f172a"></rect>
+          <path d="M9 23c4-7 14-7 18 0" stroke="#10b981" stroke-width="2.6" fill="none" stroke-linecap="round"></path>
+          <circle cx="18" cy="13" r="3" fill="#ffffff"></circle>
+        </svg>
+        <div>
+          <div class="acc-auth-brand-kicker">HJ Global Solutions s.r.o.</div>
+          <div class="acc-auth-brand-name">Study with Czech Bridge</div>
+        </div>
       </div>
-      <div style="display: flex; gap: 0.75rem; align-items: center;">
-        <button class="btn btn-primary btn-sm" id="header-add-task-btn" style="font-weight: 700; display: flex; align-items: center; gap: 0.3rem;">📌 + Assign Task</button>
-        <div id="admin-alerts-wrapper" style="position: relative; display: inline-block;">
-          <button class="btn btn-outline btn-sm" id="alerts-toggle-btn" style="display: flex; align-items: center; gap: 0.4rem; border-color: var(--blue-700); color: var(--blue-700); position: relative; font-weight: bold;">
-            🔔 Alerts <span id="alerts-count-badge" class="badge" style="background: var(--red-500); color: white; border-radius: 50%; font-size: 0.75rem; padding: 0.1rem 0.35rem; display: none;">0</span>
+
+      <h2 id="admin-gate-title">Administrator Sign In</h2>
+      <p id="admin-gate-subtitle" class="muted" style="margin:0 0 1.1rem; font-size:0.86rem;">
+        Sign in with your authorized corporate staff credentials to access the Control Center.
+      </p>
+
+      <div id="admin-gate-notice" class="notice"></div>
+
+      <form id="admin-gate-form">
+        <div class="field">
+          <label for="ag-email">Corporate Email</label>
+          <input type="email" id="ag-email" autocomplete="email" required placeholder="name@studywithczechbridge.com" />
+        </div>
+        <div class="field">
+          <label for="ag-password">Password</label>
+          <input type="password" id="ag-password" autocomplete="current-password" required placeholder="Enter password" />
+        </div>
+        <div id="ag-confirm-wrap" class="field" style="display:none;">
+          <label for="ag-password-confirm">Confirm Password</label>
+          <input type="password" id="ag-password-confirm" autocomplete="new-password" placeholder="Re-enter password" />
+        </div>
+        <button type="submit" id="ag-submit" class="btn btn-primary btn-block" style="margin-top:0.5rem;">
+          Sign In to Control Center
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       INDEPENDENT ENTERPRISE SAAS CONTROL CENTER SHELL
+       ============================================================ -->
+  <div id="admin-console-shell" class="acc-shell" style="display:none;">
+
+    <!-- Left Collapsible Sidebar -->
+    <aside class="acc-sidebar" id="acc-sidebar" aria-label="Admin Navigation">
+      <div class="acc-sidebar-head">
+        <a href="#mkt-overview" class="acc-brand" onclick="if(window.switchTab){window.switchTab('mkt-overview');return false;}" style="text-decoration:none;">
+          <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+            <rect width="32" height="32" rx="8" fill="#0f172a"></rect>
+            <path d="M7 21c4-6 14-6 18 0" stroke="#10b981" stroke-width="2.4" fill="none" stroke-linecap="round"></path>
+            <circle cx="16" cy="11.5" r="2.5" fill="#ffffff"></circle>
+          </svg>
+          <span class="acc-brand-meta">
+            <strong>Czech Bridge</strong>
+            <span>Control Center</span>
+          </span>
+        </a>
+        <button type="button" class="acc-collapse-btn" id="acc-sidebar-toggle" title="Collapse sidebar" aria-label="Collapse sidebar">⇄</button>
+      </div>
+
+      <div class="acc-sidebar-scroll">
+        <!-- Pinned Customizable Shortcuts -->
+        <div class="acc-shortcuts-section" id="acc-shortcuts-section">
+          <div class="acc-shortcuts-head">
+            <span>Pinned Shortcuts</span>
+            <button type="button" class="acc-shortcuts-edit-btn" id="acc-shortcuts-edit-btn">Customize</button>
+          </div>
+          <div class="acc-shortcuts-list" id="acc-shortcuts-list"></div>
+        </div>
+
+        <!-- 1. Overview -->
+        <div class="acc-nav-group" data-group="overview">
+          <button type="button" class="acc-nav-group-title">
+            <span>Overview</span>
+            <span class="acc-nav-group-chevron">▾</span>
           </button>
-          
-          <!-- Dropdown list -->
-          <div id="alerts-dropdown" style="display: none; position: absolute; right: 0; top: 120%; width: 340px; background: white; border: 1px solid var(--line); border-radius: 8px; box-shadow: var(--shadow-lg); z-index: 1000; padding: 0.75rem;">
-            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--line); padding-bottom: 0.5rem; margin-bottom: 0.5rem;">
-              <strong style="font-size: 0.9rem; color: var(--blue-900);">Real-time Student Alerts</strong>
-              <button class="btn btn-link btn-sm" id="btn-clear-all-alerts" style="padding: 0; font-size: 0.75rem; color: var(--blue-700); font-weight: 700; text-decoration: none; cursor: pointer; border: none; background: none;">Clear All</button>
-            </div>
-            <div id="alerts-list-container" style="max-height: 240px; overflow-y: auto; display: flex; flex-direction: column; gap: 0.5rem;">
-              <div class="muted center py-2" style="font-size: 0.8rem;">No alerts right now.</div>
-            </div>
+          <div class="acc-nav-items">
+            <button type="button" class="admin-tab acc-nav-item active" data-tab="mkt-overview" data-group-label="Overview" data-label="Dashboard">
+              <span class="acc-nav-icon">📊</span><span class="acc-nav-label">Dashboard</span>
+            </button>
+            <button type="button" class="admin-tab acc-nav-item" data-tab="mkt-activity" data-group-label="Overview" data-label="Activity Feed">
+              <span class="acc-nav-icon">⚡</span><span class="acc-nav-label">Activity Feed</span>
+            </button>
+            <button type="button" class="admin-tab acc-nav-item" data-tab="mkt-notifications" data-group-label="Overview" data-label="Notifications">
+              <span class="acc-nav-icon">🔔</span><span class="acc-nav-label">Notifications</span>
+            </button>
           </div>
         </div>
-        <button class="btn btn-outline btn-sm" id="refresh-btn">↻ Refresh</button>
-      </div>
-    </div>
 
-    <div class="notice" id="admin-notice"></div>
-    <div id="admin-subhead" class="muted mb-2" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
-      <div>Logged in as: <span id="admin-role-display" style="font-weight:700;">Loading...</span></div>
-      <div id="role-switcher-wrap" style="display: flex; align-items: center; gap: 0.5rem; background: #f1f5f9; padding: 0.35rem 0.75rem; border-radius: 8px; border: 1px solid var(--line);">
-        <span style="font-weight: 700; font-size: 0.8rem; color: var(--blue-900);">🎭 Switch Role View:</span>
-        <select id="preview-role-select" style="font-weight: 700; font-size: 0.8rem; padding: 0.25rem 0.5rem; border-radius: 6px; border: 1px solid var(--line); background: white; cursor: pointer;">
-          <option value="super_admin">👑 Super Admin</option>
-          <option value="admin">🛡️ Admin</option>
-          <option value="counselor">🧭 Counselor</option>
-          <option value="admission_officer">🎓 Admission Officer</option>
-          <option value="finance_manager">💳 Finance Manager</option>
-        </select>
-      </div>
-    </div>
-
-    <!-- Role-Tailored Overview Banner -->
-    <div id="role-banner-container" class="mb-3"></div>
-
-    <!-- Stats -->
-    <div class="stat-cards" id="stat-cards">
-      <div class="stat-card"><div class="n" id="s-users">—</div><div class="l" id="s-lbl-1">Students</div></div>
-      <div class="stat-card"><div class="n" id="s-apps">—</div><div class="l" id="s-lbl-2">Applications</div></div>
-      <div class="stat-card"><div class="n" id="s-docs">—</div><div class="l" id="s-lbl-3">Documents</div></div>
-      <div class="stat-card"><div class="n" id="s-msgs">—</div><div class="l" id="s-lbl-4">Messages</div></div>
-    </div>
-
-    <!-- Tab Controls -->
-    <div class="admin-tabs" id="tab-controls" style="flex-wrap: wrap; gap: 0.5rem;">
-      <button class="admin-tab" data-tab="unidb" style="border-color: #4f46e5; color: #4338ca; font-weight:800; background: #eef2ff;">🏛️ Universities Database</button>
-      <button class="admin-tab" data-tab="testimonials" style="border-color: #ec4899; color: #be185d; font-weight:800; background: #fdf2f8;">🎥 Video Testimonials</button>
-      <button class="admin-tab" data-tab="applications">📋 Applications</button>
-      <button class="admin-tab" data-tab="counselor" style="border-color: var(--blue-700); color: var(--blue-800); font-weight:800; background: #f0f7ff;">🇨🇿 Counselor Workspace</button>
-      <button class="admin-tab" data-tab="journey" style="border-color: var(--blue-700); color: var(--blue-800); font-weight:700;">🎓 20-Step Roadmap</button>
-      <button class="admin-tab" data-tab="taskboard">📋 Task Board</button>
-      <button class="admin-tab" data-tab="packages" style="border-color: var(--green); color: var(--green); font-weight:700;">🏷️ Packages &amp; Service Charges</button>
-      <button class="admin-tab" data-tab="superdocs" style="border-color: var(--purple-600); color: var(--purple-700); font-weight:700;">📄 Assign Documents</button>
-      <button class="admin-tab" data-tab="users" id="tab-users-btn">👥 Users &amp; Roles</button>
-      <button class="admin-tab" data-tab="email" style="border-color: var(--teal-600); color: var(--teal-700); font-weight:700;">📧 Private Email &amp; SMTP</button>
-      <button class="admin-tab" data-tab="extract" style="border-color: var(--gold); color: #9a6d00; font-weight:700;">📊 Extract &amp; Export Data</button>
-      <button class="admin-tab" data-tab="messages">💬 Contact Messages</button>
-      <button class="admin-tab" data-tab="ops" style="border-color: var(--green); color: var(--green); font-weight:700;">📈 Finance &amp; Ops</button>
-    </div>
-
-    <!-- Tab: Universities & Country Database -->
-    <div class="panel admin-tab-panel" id="panel-unidb">
-      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.25rem;">
-        <div>
-          <h2 style="margin: 0; color: var(--blue-900);">🏛️ Global Universities &amp; Country Database</h2>
-          <p class="muted" style="margin: 0.25rem 0 0 0; font-size: 0.88rem;">Manage total universities per country, public/private types, department subject breakdown, official website links, and tuition fee ranges.</p>
-        </div>
-        <button class="btn btn-primary btn-sm" id="btn-add-university" style="font-weight: 700; display: flex; align-items: center; gap: 0.35rem; background: #4338ca; border-color: #3730a3;">➕ Add New University</button>
-      </div>
-
-      <!-- Search & Filters -->
-      <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem; align-items: center; background: #f8fafc; padding: 0.75rem 1rem; border-radius: 8px; border: 1px solid var(--line);">
-        <input type="text" id="admin-uni-search" placeholder="🔍 Search university, country, tuition fee..." style="flex: 1; min-width: 220px; padding: 0.5rem 0.75rem; border-radius: 6px; border: 1px solid var(--line);">
-        <select id="admin-uni-country" style="padding: 0.5rem 0.75rem; border-radius: 6px; border: 1px solid var(--line); font-weight: 600;">
-          <option value="">🌍 All Countries</option>
-        </select>
-        <select id="admin-uni-type" style="padding: 0.5rem 0.75rem; border-radius: 6px; border: 1px solid var(--line); font-weight: 600;">
-          <option value="">🏛️ All Types</option>
-          <option value="Public">Public</option>
-          <option value="Private">Private</option>
-        </select>
-        <span id="admin-uni-badge" class="badge" style="background: var(--blue-900); color: white; padding: 0.45rem 0.75rem; border-radius: 20px;">0 Records</span>
-      </div>
-
-      <!-- Table Container -->
-      <div style="overflow-x: auto; background: white; border: 1px solid var(--line); border-radius: 10px;">
-        <table class="table" style="width: 100%; border-collapse: collapse; min-width: 1050px; font-size: 0.88rem;">
-          <thead>
-            <tr style="background: #f1f5f9; text-align: left; border-bottom: 2px solid var(--line);">
-              <th style="padding: 0.85rem 0.85rem; width: 11%;">1. Country</th>
-              <th style="padding: 0.85rem 0.85rem; width: 22%;">2. University Name &amp; Website</th>
-              <th style="padding: 0.85rem 0.85rem; width: 9%; text-align: center;">3. Total Univ.</th>
-              <th style="padding: 0.85rem 0.85rem; width: 8%; text-align: center;">4. Type</th>
-              <th style="padding: 0.85rem 0.85rem; width: 7%; text-align: center;">5. Science</th>
-              <th style="padding: 0.85rem 0.85rem; width: 7%; text-align: center;">6. Commerce</th>
-              <th style="padding: 0.85rem 0.85rem; width: 9%; text-align: center;">7. Arts / Eng</th>
-              <th style="padding: 0.85rem 0.85rem; width: 17%; background: #eef2ff;">8. Tuition Fees Range</th>
-              <th style="padding: 0.85rem 0.85rem; width: 10%; text-align: right;">Actions</th>
-            </tr>
-          </thead>
-          <tbody id="admin-uni-tbody">
-            <tr><td colspan="9" style="text-align: center; padding: 2.5rem;" class="muted">Loading database...</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- Tab: Video Testimonials Management -->
-    <div class="panel admin-tab-panel" id="panel-testimonials">
-      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.25rem;">
-        <div>
-          <h2 style="margin: 0; color: #be185d;">🎥 Video Testimonials Management</h2>
-          <p class="muted" style="margin: 0.25rem 0 0 0; font-size: 0.88rem;">Upload, edit, and manage video testimonials shown on the homepage. Supports direct MP4 video URLs, uploaded files, and YouTube embeds.</p>
-        </div>
-        <button class="btn btn-primary btn-sm" id="btn-add-testimonial" style="font-weight: 700; display: flex; align-items: center; gap: 0.35rem; background: #be185d; border-color: #9d174d;">➕ Add Video Testimonial</button>
-      </div>
-
-      <!-- Testimonials Grid / List -->
-      <div id="admin-testimonials-container" class="grid-2" style="gap: 1.25rem;">
-        <div style="grid-column: 1 / -1; text-align: center; padding: 2.5rem;" class="muted">Loading video testimonials...</div>
-      </div>
-    </div>
-
-    <!-- Tab 1: Applications -->
-    <div class="panel admin-tab-panel" id="panel-applications">
-      <div class="panel-row" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:1rem;">
-        <div>
-          <h2 style="margin:0; color:var(--blue-900);">📋 Applications &amp; Candidate Management</h2>
-          <p class="muted" style="margin:0.2rem 0 0 0; font-size:0.85rem;">Manage university admissions &amp; work permit candidates across Czechia, UK, Iceland, Malaysia, Serbia, Poland &amp; Europe.</p>
-        </div>
-      </div>
-
-      <!-- Multi-Filter Bar -->
-      <div class="filter-bar" style="display:flex; flex-wrap:wrap; gap:0.6rem; align-items:center; margin-bottom:1rem;">
-        <input type="text" id="f-search" placeholder="🔍 Search name, email, phone..." style="min-width:200px; flex:1;">
-        
-        <select id="f-country" style="padding:0.45rem; border-radius:6px; border:1px solid var(--line); font-size:0.88rem; font-weight:600;">
-          <option value="">🌍 All Target Countries</option>
-          <option value="Czech Republic">🇨🇿 Czech Republic</option>
-          <option value="United Kingdom">🇬🇧 United Kingdom</option>
-          <option value="Iceland">🇮🇸 Iceland</option>
-          <option value="Malaysia">🇲🇾 Malaysia</option>
-          <option value="Serbia">🇷🇸 Serbia</option>
-          <option value="Poland">🇵🇱 Poland</option>
-          <option value="Hungary">🇭🇺 Hungary</option>
-          <option value="Slovakia">🇸🇰 Slovakia</option>
-        </select>
-
-        <select id="f-track" style="padding:0.45rem; border-radius:6px; border:1px solid var(--line); font-size:0.88rem; font-weight:600;">
-          <option value="">🎓 All Service Tracks</option>
-          <option value="University Degree">University Degree</option>
-          <option value="Work Permit">Work Permit / Employment Visa</option>
-          <option value="Foundation">Foundation &amp; Czech Language</option>
-        </select>
-
-        <select id="f-status" style="padding:0.45rem; border-radius:6px; border:1px solid var(--line); font-size:0.88rem; font-weight:600;">
-          <option value="">📌 All Statuses</option>
-        </select>
-      </div>
-
-      <!-- Bulk Actions Bar -->
-      <div id="bulk-actions-bar" style="display:none; background:#f0f7ff; border:1px solid #cce3ff; border-radius:8px; padding:0.75rem 1rem; margin-bottom:1rem; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.75rem;">
-        <div style="display:flex; align-items:center; gap:0.6rem;">
-          <span style="font-weight:800; color:var(--blue-900); font-size:0.9rem;">⚡ Bulk Operations</span>
-          <span id="bulk-selected-count" class="badge" style="background:var(--blue-900); color:white; font-size:0.8rem;">0 Selected</span>
-        </div>
-        <div style="display:flex; align-items:center; gap:0.6rem; flex-wrap:wrap;">
-          <select id="bulk-status-select" style="padding:0.35rem 0.6rem; border-radius:6px; border:1px solid var(--line); font-size:0.82rem;">
-            <option value="">-- Bulk Set Status --</option>
-          </select>
-
-          <select id="bulk-agent-select" style="padding:0.35rem 0.6rem; border-radius:6px; border:1px solid var(--line); font-size:0.82rem;">
-            <option value="">-- Bulk Assign Counselor --</option>
-          </select>
-
-          <button class="btn btn-primary btn-sm" id="btn-apply-bulk-action" style="font-weight:700;">Execute Bulk Action</button>
-          <button class="btn btn-outline btn-sm" id="btn-clear-bulk-selection" style="font-size:0.8rem;">Clear Selection</button>
-        </div>
-      </div>
-
-      <div class="table-wrap">
-        <table class="data">
-          <thead>
-            <tr>
-              <th style="width:36px; text-align:center;"><input type="checkbox" id="chk-select-all-apps" title="Select All"></th>
-              <th>Applicant &amp; Contact</th>
-              <th>Target Country &amp; Track</th>
-              <th>Program / Job Sector</th>
-              <th>Intake</th>
-              <th>Status</th>
-              <th>Counselor</th>
-              <th style="text-align:right;">Actions</th>
-            </tr>
-          </thead>
-          <tbody id="apps-body">
-            <tr><td colspan="8" class="muted">Loading applications...</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- Tab 20-Step Journey Roadmap -->
-    <div class="panel admin-tab-panel hidden" id="panel-journey">
-      <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--line); padding-bottom: 1rem; margin-bottom: 1.5rem;">
-        <div>
-          <h2 style="margin: 0; color: var(--blue-900);">🎓 20-Step European Admission Journey Command</h2>
-          <p class="muted" style="margin: 0.2rem 0 0 0; font-size: 0.9rem;">
-            Manage and update individual student milestones across all 20 steps (Consultation, Sworn Translation, Superlegalization, Nostrification, Exams, Visa, Airport Pick-up).
-          </p>
-        </div>
-        <div style="display: flex; gap: 0.5rem; align-items: center;">
-          <label style="font-weight: 700; font-size: 0.85rem; color: var(--blue-900);">Select Student:</label>
-          <select id="journey-student-select" style="padding: 0.4rem 0.75rem; border-radius: 6px; border: 1px solid var(--line); font-size: 0.9rem; min-width: 240px; font-weight: 600;">
-            <option value="">-- Choose a student application --</option>
-          </select>
-        </div>
-      </div>
-
-      <div id="journey-student-info" style="display: none; background: #f0f7ff; padding: 1rem 1.25rem; border-radius: 8px; border: 1px solid #d0e7ff; margin-bottom: 1.5rem;">
-        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
-          <div>
-            <strong id="j-student-name" style="font-size: 1.1rem; color: var(--blue-900);">Student Name</strong>
-            <span id="j-student-email" class="muted" style="font-size: 0.88rem; margin-left: 0.5rem;">(email@domain.com)</span>
-            <div style="font-size: 0.85rem; color: var(--text-dark); margin-top: 0.2rem;">
-              Program: <span id="j-student-prog" style="font-weight: 700;">—</span> | Status: <span id="j-student-status" class="badge">—</span>
-            </div>
+        <!-- 2. Marketplace -->
+        <div class="acc-nav-group" data-group="marketplace">
+          <button type="button" class="acc-nav-group-title">
+            <span>Marketplace</span>
+            <span class="acc-nav-group-chevron">▾</span>
+          </button>
+          <div class="acc-nav-items">
+            <button type="button" class="admin-tab acc-nav-item" data-tab="mkt-products" data-group-label="Marketplace" data-label="All Products">
+              <span class="acc-nav-icon">🛍️</span><span class="acc-nav-label">All Products</span>
+            </button>
+            <button type="button" class="admin-tab acc-nav-item" data-tab="mkt-add-product" data-group-label="Marketplace" data-label="Add New Product">
+              <span class="acc-nav-icon">➕</span><span class="acc-nav-label">Add New Product</span>
+            </button>
+            <button type="button" class="admin-tab acc-nav-item" data-tab="mkt-categories" data-group-label="Marketplace" data-label="Product Categories">
+              <span class="acc-nav-icon">🗂️</span><span class="acc-nav-label">Product Categories</span>
+            </button>
+            <button type="button" class="admin-tab acc-nav-item" data-tab="mkt-countries" data-group-label="Marketplace" data-label="Study Destinations">
+              <span class="acc-nav-icon">🌍</span><span class="acc-nav-label">Study Destinations</span>
+            </button>
+            <button type="button" class="admin-tab acc-nav-item" data-tab="packages" data-group-label="Marketplace" data-label="Packages & Pricing">
+              <span class="acc-nav-icon">🏷️</span><span class="acc-nav-label">Packages &amp; Pricing</span>
+            </button>
+            <button type="button" class="admin-tab acc-nav-item" data-tab="mkt-product-config" data-group-label="Marketplace" data-label="Bulk Config & Order">
+              <span class="acc-nav-icon">🎛️</span><span class="acc-nav-label">Bulk Config &amp; Order</span>
+            </button>
+            <button type="button" class="admin-tab acc-nav-item" data-tab="mkt-stripe" data-group-label="Marketplace" data-label="Stripe Payment Links">
+              <span class="acc-nav-icon">💳</span><span class="acc-nav-label">Stripe Payment Links</span>
+            </button>
           </div>
-          <div>
-            <button class="btn btn-primary btn-sm" id="btn-save-all-steps">💾 Save Step Updates &amp; Notify Student</button>
+        </div>
+
+        <!-- 3. Sales & Customers -->
+        <div class="acc-nav-group" data-group="sales">
+          <button type="button" class="acc-nav-group-title">
+            <span>Sales &amp; Customers</span>
+            <span class="acc-nav-group-chevron">▾</span>
+          </button>
+          <div class="acc-nav-items">
+            <button type="button" class="admin-tab acc-nav-item" data-tab="mkt-orders" data-group-label="Sales &amp; Customers" data-label="Orders">
+              <span class="acc-nav-icon">🧾</span><span class="acc-nav-label">Orders</span>
+            </button>
+            <button type="button" class="admin-tab acc-nav-item" data-tab="mkt-payments" data-group-label="Sales &amp; Customers" data-label="Payments">
+              <span class="acc-nav-icon">💸</span><span class="acc-nav-label">Payments</span>
+            </button>
+            <button type="button" class="admin-tab acc-nav-item" data-tab="mkt-customers" data-group-label="Sales &amp; Customers" data-label="Customers">
+              <span class="acc-nav-icon">👤</span><span class="acc-nav-label">Customers</span>
+            </button>
+            <button type="button" class="admin-tab acc-nav-item" data-tab="applications" data-group-label="Sales &amp; Customers" data-label="Applications">
+              <span class="acc-nav-icon">📋</span><span class="acc-nav-label">Applications</span>
+            </button>
+            <button type="button" class="admin-tab acc-nav-item" data-tab="mkt-student-profiles" data-group-label="Sales &amp; Customers" data-label="Student Profiles">
+              <span class="acc-nav-icon">🎓</span><span class="acc-nav-label">Student Profiles</span>
+            </button>
+            <button type="button" class="admin-tab acc-nav-item" data-tab="mkt-onboarding" data-group-label="Sales &amp; Customers" data-label="Onboarding">
+              <span class="acc-nav-icon">🚀</span><span class="acc-nav-label">Onboarding</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 4. Website Management -->
+        <div class="acc-nav-group" data-group="website">
+          <button type="button" class="acc-nav-group-title">
+            <span>Website Management</span>
+            <span class="acc-nav-group-chevron">▾</span>
+          </button>
+          <div class="acc-nav-items">
+            <button type="button" class="admin-tab acc-nav-item" data-tab="mkt-studio" data-group-label="Website Management" data-label="Landing Page Studio">
+              <span class="acc-nav-icon">🎨</span><span class="acc-nav-label">Landing Page Studio</span>
+            </button>
+            <button type="button" class="admin-tab acc-nav-item" data-tab="mkt-nav" data-group-label="Website Management" data-label="Navigation Management">
+              <span class="acc-nav-icon">🧭</span><span class="acc-nav-label">Navigation Management</span>
+            </button>
+            <button type="button" class="admin-tab acc-nav-item" data-tab="mkt-content" data-group-label="Website Management" data-label="Website Content">
+              <span class="acc-nav-icon">📝</span><span class="acc-nav-label">Website Content</span>
+            </button>
+            <button type="button" class="admin-tab acc-nav-item" data-tab="mkt-media" data-group-label="Website Management" data-label="Media Library">
+              <span class="acc-nav-icon">🖼️</span><span class="acc-nav-label">Media Library</span>
+            </button>
+            <button type="button" class="admin-tab acc-nav-item" data-tab="testimonials" data-group-label="Website Management" data-label="Video Testimonials">
+              <span class="acc-nav-icon">🎥</span><span class="acc-nav-label">Video Testimonials</span>
+            </button>
+            <button type="button" class="admin-tab acc-nav-item" data-tab="unidb" data-group-label="Website Management" data-label="Universities Database">
+              <span class="acc-nav-icon">🏛️</span><span class="acc-nav-label">Universities Database</span>
+            </button>
+            <button type="button" class="admin-tab acc-nav-item" data-tab="mkt-legal" data-group-label="Website Management" data-label="Legal Pages">
+              <span class="acc-nav-icon">⚖️</span><span class="acc-nav-label">Legal Pages</span>
+            </button>
+            <button type="button" class="admin-tab acc-nav-item" data-tab="mkt-seo" data-group-label="Website Management" data-label="SEO Settings">
+              <span class="acc-nav-icon">🔍</span><span class="acc-nav-label">SEO Settings</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 5. Operations -->
+        <div class="acc-nav-group" data-group="operations">
+          <button type="button" class="acc-nav-group-title">
+            <span>Operations</span>
+            <span class="acc-nav-group-chevron">▾</span>
+          </button>
+          <div class="acc-nav-items">
+            <button type="button" class="admin-tab acc-nav-item" data-tab="counselor" data-group-label="Operations" data-label="Counselor Workspace">
+              <span class="acc-nav-icon">🇨🇿</span><span class="acc-nav-label">Counselor Workspace</span>
+            </button>
+            <button type="button" class="admin-tab acc-nav-item" data-tab="taskboard" data-group-label="Operations" data-label="Task Board">
+              <span class="acc-nav-icon">📌</span><span class="acc-nav-label">Task Board</span>
+            </button>
+            <button type="button" class="admin-tab acc-nav-item" data-tab="journey" data-group-label="Operations" data-label="Student Roadmaps">
+              <span class="acc-nav-icon">🗺️</span><span class="acc-nav-label">Student Roadmaps</span>
+            </button>
+            <button type="button" class="admin-tab acc-nav-item" data-tab="superdocs" data-group-label="Operations" data-label="Document Management">
+              <span class="acc-nav-icon">📁</span><span class="acc-nav-label">Document Management</span>
+            </button>
+            <button type="button" class="admin-tab acc-nav-item" data-tab="messages" data-group-label="Operations" data-label="Contact Messages">
+              <span class="acc-nav-icon">💬</span><span class="acc-nav-label">Contact Messages</span>
+            </button>
+            <button type="button" class="admin-tab acc-nav-item" data-tab="email" data-group-label="Operations" data-label="Email Management">
+              <span class="acc-nav-icon">📧</span><span class="acc-nav-label">Email Management</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 6. Finance -->
+        <div class="acc-nav-group" data-group="finance">
+          <button type="button" class="acc-nav-group-title">
+            <span>Finance</span>
+            <span class="acc-nav-group-chevron">▾</span>
+          </button>
+          <div class="acc-nav-items">
+            <button type="button" class="admin-tab acc-nav-item" data-tab="ops" data-group-label="Finance" data-label="Revenue Overview">
+              <span class="acc-nav-icon">📈</span><span class="acc-nav-label">Revenue Overview</span>
+            </button>
+            <button type="button" class="admin-tab acc-nav-item" data-tab="mkt-transactions" data-group-label="Finance" data-label="Transactions">
+              <span class="acc-nav-icon">💱</span><span class="acc-nav-label">Transactions</span>
+            </button>
+            <button type="button" class="admin-tab acc-nav-item" data-tab="mkt-refunds" data-group-label="Finance" data-label="Refund Records">
+              <span class="acc-nav-icon">↩️</span><span class="acc-nav-label">Refund Records</span>
+            </button>
+            <button type="button" class="admin-tab acc-nav-item" data-tab="mkt-reports" data-group-label="Finance" data-label="Financial Reports">
+              <span class="acc-nav-icon">📑</span><span class="acc-nav-label">Financial Reports</span>
+            </button>
+            <button type="button" class="admin-tab acc-nav-item" data-tab="extract" data-group-label="Finance" data-label="Data Export">
+              <span class="acc-nav-icon">📦</span><span class="acc-nav-label">Data Export</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 7. Settings -->
+        <div class="acc-nav-group" data-group="settings">
+          <button type="button" class="acc-nav-group-title">
+            <span>Settings</span>
+            <span class="acc-nav-group-chevron">▾</span>
+          </button>
+          <div class="acc-nav-items">
+            <button type="button" class="admin-tab acc-nav-item" data-tab="mkt-settings" data-group-label="Settings" data-label="General Settings">
+              <span class="acc-nav-icon">⚙️</span><span class="acc-nav-label">General Settings</span>
+            </button>
+            <button type="button" class="admin-tab acc-nav-item" data-tab="mkt-roles" data-group-label="Settings" data-label="Users & Roles">
+              <span class="acc-nav-icon">🛡️</span><span class="acc-nav-label">Users &amp; Roles</span>
+            </button>
+            <button type="button" class="admin-tab acc-nav-item" data-tab="users" id="tab-users-btn" data-group-label="Settings" data-label="Staff & Student Directory">
+              <span class="acc-nav-icon">👥</span><span class="acc-nav-label">Directory &amp; Vault</span>
+            </button>
+            <button type="button" class="admin-tab acc-nav-item" data-tab="mkt-payment-settings" data-group-label="Settings" data-label="Payment Settings">
+              <span class="acc-nav-icon">🏦</span><span class="acc-nav-label">Payment Settings</span>
+            </button>
+            <button type="button" class="admin-tab acc-nav-item" data-tab="mkt-smtp" data-group-label="Settings" data-label="Email & SMTP">
+              <span class="acc-nav-icon">✉️</span><span class="acc-nav-label">Email &amp; SMTP</span>
+            </button>
+            <button type="button" class="admin-tab acc-nav-item" data-tab="mkt-security" data-group-label="Settings" data-label="Security">
+              <span class="acc-nav-icon">🔐</span><span class="acc-nav-label">Security</span>
+            </button>
+            <button type="button" class="admin-tab acc-nav-item" data-tab="mkt-backups" data-group-label="Settings" data-label="Database & Backups">
+              <span class="acc-nav-icon">💾</span><span class="acc-nav-label">Database &amp; Backups</span>
+            </button>
+            <button type="button" class="admin-tab acc-nav-item" data-tab="mkt-audit" data-group-label="Settings" data-label="Audit Logs">
+              <span class="acc-nav-icon">📜</span><span class="acc-nav-label">Audit Logs</span>
+            </button>
           </div>
         </div>
       </div>
 
-      <div id="journey-tracing-box" style="display: none; background: #0f172a; color: #ffffff; border-radius: 8px; padding: 1rem; margin-bottom: 1.25rem; border: 1px solid rgba(255,255,255,0.15);">
-        <div style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: 1px; color: #38bdf8; font-weight: 800; margin-bottom: 0.2rem;">⚡ Real-time Sequential Tracing Trail</div>
-        <div style="font-size: 0.92rem; font-weight: 800; color: #ffffff; margin-bottom: 0.4rem;">🔗 Milestone Execution Sequence (e.g. Step 1 ➔ Step 3 ➔ Step 2)</div>
-        <div id="journey-tracing-trail" style="display: flex; align-items: center; flex-wrap: wrap; gap: 0.4rem; background: rgba(0,0,0,0.4); padding: 0.6rem; border-radius: 6px; border: 1px dashed rgba(255,255,255,0.2); min-height: 40px;">
-          <span style="color:#94a3b8; font-size:0.82rem; font-style:italic;">No steps marked done yet for this student.</span>
+      <div class="acc-sidebar-footer">
+        <span class="acc-sidebar-footer-text">HJ Global Solutions s.r.o.</span>
+        <a href="/" target="_blank" rel="noopener noreferrer" title="View Public Storefront">↗</a>
+      </div>
+    </aside>
+
+    <!-- Main Right Column -->
+    <div class="acc-workspace">
+      <!-- Fixed Top Navigation Bar -->
+      <header class="acc-topbar">
+        <div class="acc-topbar-left">
+          <button type="button" class="acc-mobile-menu-btn" id="acc-mobile-menu-btn" aria-label="Open menu">☰</button>
+          <nav class="acc-breadcrumbs" id="acc-breadcrumbs" aria-label="Breadcrumb">
+            <span>Overview</span><span>/</span><strong>Dashboard</strong>
+          </nav>
         </div>
-      </div>
 
-      <div id="journey-steps-container" class="journey-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1rem;">
-        <div class="muted center py-4" style="grid-column: 1 / -1;">Select a student from the dropdown above to view and update their 20 admission steps.</div>
-      </div>
-    </div>
+        <button type="button" class="acc-topbar-search" id="acc-global-search-btn" title="Global Search (Ctrl+K)">
+          <span>Search products, orders, customers...</span>
+          <span class="acc-kbd">⌘K</span>
+        </button>
 
-    <!-- Tab: Private Email & SMTP Settings -->
-    <div class="panel admin-tab-panel hidden" id="panel-email">
-      <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--line); padding-bottom: 1rem; margin-bottom: 1.5rem;">
-        <div>
-          <h2 style="margin: 0; color: var(--blue-900);">📧 Private Email Server & SMTP Integration</h2>
-          <p class="muted" style="margin: 0.2rem 0 0 0; font-size: 0.9rem;">
-            Connect your custom domain private email (e.g., Google Workspace, Microsoft 365, cPanel, Amazon SES) to automatically dispatch login security alerts and admission updates directly to students' inboxes.
-          </p>
-        </div>
-        <button class="btn btn-outline btn-sm" id="btn-test-smtp" style="border-color: var(--teal-600); color: var(--teal-700); font-weight: 700;">🧪 Send Test Email</button>
-      </div>
-
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem; margin-bottom: 1.5rem;">
-        
-        <!-- SMTP Server Credentials Card -->
-        <div class="panel" style="margin: 0; padding: 1.25rem;">
-          <h3 style="margin: 0 0 1rem 0; font-size: 1.05rem; color: var(--blue-900); font-weight: 800;">⚙️ SMTP Server Credentials</h3>
-          
-          <form id="form-smtp-config">
-            <div class="field mb-2">
-              <label style="font-weight: 700; font-size: 0.85rem;">SMTP Host (e.g. smtp.gmail.com or mail.yourdomain.com)</label>
-              <input type="text" id="smtp-host" placeholder="smtp.gmail.com" style="width: 100%; padding: 0.45rem; border-radius: 6px; border: 1px solid var(--line);">
+        <div class="acc-topbar-actions">
+          <!-- Quick Actions -->
+          <div class="acc-popover-wrap">
+            <button type="button" class="acc-icon-btn" id="acc-quick-actions-btn">+ Quick Action</button>
+            <div class="acc-popover acc-popover-sm hidden" id="acc-quick-actions-popover">
+              <button type="button" class="acc-menu-item" id="qa-add-product"><span>+ New Service Product</span></button>
+              <button type="button" class="acc-menu-item" id="qa-manual-order"><span>+ Create Manual Order</span></button>
+              <button type="button" class="acc-menu-item" id="qa-payment-links"><span>Manage Payment Links</span></button>
+              <button type="button" class="acc-menu-item" id="qa-landing-studio"><span>Landing Page Studio</span></button>
+              <button type="button" class="acc-menu-item" id="qa-export-backup"><span>Export DB Snapshot</span></button>
             </div>
+          </div>
 
-            <div class="form-row mb-2" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+          <!-- Notification Center -->
+          <div class="acc-popover-wrap" id="admin-alerts-wrapper">
+            <button type="button" class="acc-icon-btn" id="acc-notif-btn" aria-label="Notifications">
+              <span>🔔</span>
+              <span class="acc-notif-count hidden" id="acc-notif-badge">0</span>
+            </button>
+            <div class="acc-popover hidden" id="acc-notif-popover">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
+                <strong style="font-size:0.86rem;">Notification Center</strong>
+                <button type="button" class="acc-shortcuts-edit-btn" id="acc-notif-mark-all">Mark all read</button>
+              </div>
+              <div id="acc-notif-popover-list" style="max-height:300px; overflow-y:auto; display:grid; gap:0.4rem;"></div>
+            </div>
+            <!-- Legacy alerts hooks kept synced invisibly for admin.js compatibility -->
+            <button type="button" id="alerts-toggle-btn" class="hidden" aria-hidden="true"></button>
+            <span id="alerts-count-badge" class="hidden" aria-hidden="true">0</span>
+            <div id="alerts-dropdown" class="hidden" aria-hidden="true">
+              <div id="alerts-list-container"></div>
+              <button type="button" id="btn-clear-all-alerts"></button>
+            </div>
+          </div>
+
+          <!-- Theme Toggle -->
+          <button type="button" class="acc-icon-btn" id="acc-theme-toggle" title="Toggle light/dark mode" aria-label="Toggle theme">🌙</button>
+
+          <!-- Refresh -->
+          <button type="button" class="acc-icon-btn" id="refresh-btn" title="Refresh data">↻</button>
+
+          <!-- Administrator Profile Menu -->
+          <div class="acc-popover-wrap">
+            <button type="button" class="acc-icon-btn" id="acc-profile-btn">
+              <span id="admin-role-display" class="badge-role">Admin</span>
+              <span>▾</span>
+            </button>
+            <div class="acc-popover acc-popover-sm hidden" id="acc-profile-popover">
+              <div id="role-switcher-wrap" class="role-switcher-box" style="padding:0.4rem 0.5rem 0.6rem; border-bottom:1px solid var(--acc-border); margin-bottom:0.3rem;">
+                <label for="preview-role-select" style="display:block; font-size:0.7rem; font-weight:800; color:var(--acc-text-subtle); margin-bottom:0.25rem;">VIEW AS ROLE</label>
+                <select id="preview-role-select" style="font-size:0.78rem; padding:0.3rem 0.45rem;">
+                  <option value="super_admin">Super Admin</option>
+                  <option value="admin">Admin</option>
+                  <option value="finance_manager">Finance Manager</option>
+                  <option value="counselor">Counselor</option>
+                  <option value="content_manager">Content Manager</option>
+                  <option value="support_staff">Support Staff</option>
+                  <option value="admission_officer">Admission Officer</option>
+                </select>
+              </div>
+              <button type="button" class="acc-menu-item" id="header-add-task-btn"><span>+ Assign Staff Task</span></button>
+              <button type="button" class="acc-menu-item" id="acc-change-pw-btn"><span>Change Password</span></button>
+              <a href="/" target="_blank" rel="noopener noreferrer" class="acc-menu-item"><span>Public Storefront ↗</span></a>
+              <button type="button" class="acc-menu-item danger" id="admin-gate-logout-btn"><span>Sign Out</span></button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Workspace Body -->
+      <main class="acc-main">
+        <!-- Unsaved Changes Guard Banner -->
+        <div id="acc-unsaved-bar" class="acc-unsaved-bar hidden">
+          <span>You have unsaved changes in this editor.</span>
+          <div style="display:flex; gap:0.45rem;">
+            <button type="button" class="btn btn-outline btn-xs" id="acc-unsaved-discard">Discard</button>
+            <button type="button" class="btn btn-primary btn-xs" id="acc-unsaved-save">Save Changes</button>
+          </div>
+        </div>
+
+        <div id="admin-notice" class="notice"></div>
+        <div id="role-banner-container" class="hidden" style="margin-bottom:1rem;"></div>
+
+        <!-- Legacy 4-KPI strip (shown on legacy workspace tabs, hidden on mkt-overview) -->
+        <div id="stat-cards" class="acc-kpi-grid hidden">
+          <div class="acc-kpi-card"><span class="acc-kpi-label" id="s-lbl-1">Students</span><strong class="acc-kpi-value" id="s-users">—</strong></div>
+          <div class="acc-kpi-card"><span class="acc-kpi-label" id="s-lbl-2">Applications</span><strong class="acc-kpi-value" id="s-apps">—</strong></div>
+          <div class="acc-kpi-card"><span class="acc-kpi-label" id="s-lbl-3">Documents</span><strong class="acc-kpi-value" id="s-docs">—</strong></div>
+          <div class="acc-kpi-card"><span class="acc-kpi-label" id="s-lbl-4">Messages</span><strong class="acc-kpi-value" id="s-msgs">—</strong></div>
+        </div>
+
+        <!-- ========================================================
+             MARKETPLACE & CONTROL CENTER PANELS (ALL SIBLINGS IN MAIN)
+             ======================================================== -->
+        <div id="panel-mkt-overview" class="admin-tab-panel"></div>
+        <div id="panel-mkt-activity" class="admin-tab-panel hidden"></div>
+        <div id="panel-mkt-notifications" class="admin-tab-panel hidden"></div>
+
+        <div id="panel-mkt-products" class="admin-tab-panel hidden"></div>
+        <div id="panel-mkt-add-product" class="admin-tab-panel hidden"></div>
+        <div id="panel-mkt-categories" class="admin-tab-panel hidden"></div>
+        <div id="panel-mkt-countries" class="admin-tab-panel hidden"></div>
+        <div id="panel-mkt-product-config" class="admin-tab-panel hidden"></div>
+        <div id="panel-mkt-stripe" class="admin-tab-panel hidden"></div>
+
+        <div id="panel-mkt-orders" class="admin-tab-panel hidden"></div>
+        <div id="panel-mkt-payments" class="admin-tab-panel hidden"></div>
+        <div id="panel-mkt-customers" class="admin-tab-panel hidden"></div>
+        <div id="panel-mkt-student-profiles" class="admin-tab-panel hidden"></div>
+        <div id="panel-mkt-onboarding" class="admin-tab-panel hidden"></div>
+
+        <div id="panel-mkt-studio" class="admin-tab-panel hidden"></div>
+        <div id="panel-mkt-nav" class="admin-tab-panel hidden"></div>
+        <div id="panel-mkt-content" class="admin-tab-panel hidden"></div>
+        <div id="panel-mkt-media" class="admin-tab-panel hidden"></div>
+        <div id="panel-mkt-legal" class="admin-tab-panel hidden"></div>
+        <div id="panel-mkt-seo" class="admin-tab-panel hidden"></div>
+
+        <div id="panel-mkt-transactions" class="admin-tab-panel hidden"></div>
+        <div id="panel-mkt-refunds" class="admin-tab-panel hidden"></div>
+        <div id="panel-mkt-reports" class="admin-tab-panel hidden"></div>
+
+        <div id="panel-mkt-settings" class="admin-tab-panel hidden"></div>
+        <div id="panel-mkt-roles" class="admin-tab-panel hidden"></div>
+        <div id="panel-mkt-payment-settings" class="admin-tab-panel hidden"></div>
+        <div id="panel-mkt-smtp" class="admin-tab-panel hidden"></div>
+        <div id="panel-mkt-security" class="admin-tab-panel hidden"></div>
+        <div id="panel-mkt-backups" class="admin-tab-panel hidden"></div>
+        <div id="panel-mkt-audit" class="admin-tab-panel hidden"></div>
+
+        <!-- ========================================================
+             LEGACY OPERATIONS, ADMISSIONS & CRM PANELS (ALL SIBLINGS)
+             ======================================================== -->
+        <div id="panel-unidb" class="admin-tab-panel hidden">
+          <div class="acc-page-head">
+            <div>
+              <h2>Universities &amp; Country Database</h2>
+              <p>Maintain verified university records, subjects breakdown, and tuition benchmarks across study destinations.</p>
+            </div>
+            <button type="button" id="btn-add-university" class="btn btn-primary btn-sm">+ Add University</button>
+          </div>
+          <div class="acc-filter-bar">
+            <input type="text" id="admin-uni-search" placeholder="Search university, city, website..." style="min-width:220px;" />
+            <select id="admin-uni-country"><option value="">All Countries</option></select>
+            <select id="admin-uni-type">
+              <option value="">All Types</option>
+              <option value="Public">Public</option>
+              <option value="Private">Private</option>
+            </select>
+            <span id="admin-uni-badge" class="badge" style="margin-left:auto;">0 Records</span>
+          </div>
+          <div class="table-wrap">
+            <table class="data">
+              <thead>
+                <tr>
+                  <th>Country</th>
+                  <th>University</th>
+                  <th>Total</th>
+                  <th>Type</th>
+                  <th>Science</th>
+                  <th>Commerce</th>
+                  <th>Arts / Eng</th>
+                  <th>Tuition Fees</th>
+                  <th style="text-align:right;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="admin-uni-tbody">
+                <tr><td colspan="9" class="muted center py-4">Loading university database...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="panel-testimonials" class="admin-tab-panel hidden">
+          <div class="acc-page-head">
+            <div>
+              <h2>Student Video Testimonials</h2>
+              <p>Manage verified student video stories featured on the public website.</p>
+            </div>
+            <button type="button" id="btn-add-testimonial" class="btn btn-primary btn-sm">+ Add Video Testimonial</button>
+          </div>
+          <div id="admin-testimonials-container" class="grid-2">
+            <div class="muted center py-4">Loading testimonials...</div>
+          </div>
+        </div>
+
+        <div id="panel-applications" class="admin-tab-panel hidden">
+          <div class="acc-page-head">
+            <div>
+              <h2>Student Applications Pipeline</h2>
+              <p>Filter candidate dossiers, assign counselors, review uploaded files, and update admission stages.</p>
+            </div>
+          </div>
+          <div class="acc-filter-bar">
+            <input type="text" id="f-search" placeholder="Search name, email, program..." style="min-width:220px;" />
+            <select id="f-country">
+              <option value="">All Countries</option>
+              <option value="Czech Republic">Czech Republic</option>
+              <option value="United Kingdom">United Kingdom</option>
+              <option value="Germany">Germany</option>
+              <option value="Poland">Poland</option>
+              <option value="Hungary">Hungary</option>
+              <option value="Slovakia">Slovakia</option>
+              <option value="Iceland">Iceland</option>
+              <option value="Malaysia">Malaysia</option>
+              <option value="Serbia">Serbia</option>
+            </select>
+            <select id="f-track">
+              <option value="">All Service Tracks</option>
+              <option value="Degree">University Degree</option>
+              <option value="Work">Work Permit</option>
+              <option value="Visa">Study Visa</option>
+            </select>
+            <select id="f-status"><option value="">All Statuses</option></select>
+          </div>
+
+          <div id="bulk-actions-bar" class="acc-filter-bar" style="display:none;">
+            <strong id="bulk-selected-count">0 Selected</strong>
+            <select id="bulk-status-select"><option value="">-- Bulk Set Status --</option></select>
+            <select id="bulk-agent-select"><option value="">-- Bulk Assign Counselor --</option></select>
+            <button type="button" id="btn-apply-bulk-action" class="btn btn-primary btn-sm">Execute Bulk Action</button>
+            <button type="button" id="btn-clear-bulk-selection" class="btn btn-outline btn-sm">Clear</button>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data">
+              <thead>
+                <tr>
+                  <th style="width:36px; text-align:center;"><input type="checkbox" id="chk-select-all-apps" /></th>
+                  <th>Candidate</th>
+                  <th>Country &amp; Track</th>
+                  <th>Program</th>
+                  <th>Intake</th>
+                  <th>Status</th>
+                  <th>Counselor</th>
+                  <th style="text-align:right;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="apps-body">
+                <tr><td colspan="8" class="muted center py-4">Loading applications...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="panel-journey" class="admin-tab-panel hidden">
+          <div class="acc-page-head">
+            <div>
+              <h2>Student Admission Roadmaps</h2>
+              <p>Track and verify country-specific 20-step admission milestones for individual students.</p>
+            </div>
+            <button type="button" id="btn-save-all-steps" class="btn btn-emerald btn-sm">💾 Save Step Updates &amp; Notify Student</button>
+          </div>
+          <div class="acc-filter-bar">
+            <select id="journey-student-select" style="min-width:300px;"><option value="">-- Choose a student application --</option></select>
+          </div>
+          <div id="journey-student-info" class="panel" style="display:none;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
+              <div>
+                <strong id="j-student-name">Student</strong>
+                <span id="j-student-email" class="muted"></span>
+                <div class="muted" style="font-size:0.82rem;">Program: <strong id="j-student-prog"></strong></div>
+              </div>
+              <span id="j-student-status" class="badge st-pending">Pending</span>
+            </div>
+          </div>
+          <div id="journey-tracing-box" class="panel" style="display:none;">
+            <div style="font-size:0.78rem; font-weight:800; margin-bottom:0.4rem;">COMPLETED MILESTONE TRAIL</div>
+            <div id="journey-tracing-trail" style="display:flex; flex-wrap:wrap; gap:0.4rem; align-items:center;"></div>
+          </div>
+          <div id="journey-steps-container" class="grid-3">
+            <div class="muted center py-4" style="grid-column:1 / -1;">Select a student above to inspect admission steps.</div>
+          </div>
+        </div>
+
+        <div id="panel-email" class="admin-tab-panel hidden">
+          <div class="acc-page-head">
+            <div>
+              <h2>Email Management &amp; Template Studio</h2>
+              <p>Configure private corporate SMTP, manage automated triggers, and dispatch personalized emails.</p>
+            </div>
+            <div style="display:flex; gap:0.5rem;">
+              <button type="button" id="btn-create-template-modal" class="btn btn-outline btn-sm">+ Create New Template</button>
+              <button type="button" id="btn-test-smtp" class="btn btn-primary btn-sm">🧪 Send Test Email</button>
+            </div>
+          </div>
+          <div class="grid-2">
+            <form id="form-smtp-config" class="panel">
+              <h3 style="margin-top:0;">Corporate SMTP Configuration</h3>
+              <div class="form-row">
+                <div class="field"><label>SMTP Host</label><input type="text" id="smtp-host" placeholder="smtp.titan.email" /></div>
+                <div class="field"><label>SMTP Port</label><input type="number" id="smtp-port" value="587" /></div>
+              </div>
+              <div class="form-row">
+                <div class="field"><label>SMTP Username</label><input type="text" id="smtp-user" /></div>
+                <div class="field"><label>SMTP Password</label><input type="password" id="smtp-pass" /></div>
+              </div>
+              <div class="form-row">
+                <div class="field"><label>Sender Display Name</label><input type="text" id="smtp-from-name" /></div>
+                <div class="field"><label>From Email</label><input type="email" id="smtp-from-email" /></div>
+              </div>
+              <div class="field"><label>Admin Alert Email</label><input type="email" id="smtp-admin-email" /></div>
+              <div style="display:grid; gap:0.4rem; margin:0.65rem 0 1rem; font-size:0.82rem;">
+                <label><input type="checkbox" id="smtp-secure" style="width:auto;" /> Use SSL/TLS (Port 465)</label>
+                <label><input type="checkbox" id="notify-login" style="width:auto;" /> Notify on staff/student login</label>
+                <label><input type="checkbox" id="notify-admission" style="width:auto;" /> Notify on admission updates</label>
+                <label><input type="checkbox" id="notify-doc" style="width:auto;" /> Notify on document uploads</label>
+              </div>
+              <button type="submit" id="btn-save-smtp" class="btn btn-primary btn-sm">💾 Save Email Configuration</button>
+            </form>
+
+            <div class="panel">
+              <h3 style="margin-top:0;">Quick Template Dispatch</h3>
+              <div class="field"><label>Recipient Student / Applicant</label><select id="tpl-send-student"><option value="">-- Choose student --</option></select></div>
+              <div class="field"><label>Email Template</label><select id="tpl-select-template"><option value="">-- Choose saved template --</option></select></div>
+              <div class="field"><label>Custom Counselor Notes ({notes})</label><input type="text" id="tpl-dispatch-notes" placeholder="Optional personalized note" /></div>
+              <div class="field"><label>Subject</label><input type="text" id="tpl-dispatch-subject" /></div>
+              <div class="field"><label>Body</label><textarea id="tpl-dispatch-body" rows="5"></textarea></div>
+              <div style="display:flex; align-items:center; gap:0.75rem;">
+                <button type="button" id="btn-dispatch-template-email" class="btn btn-emerald btn-sm">📤 Send Email</button>
+                <span id="tpl-send-status" style="font-size:0.82rem; font-weight:700;"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-top:1rem;">
+            <div class="panel">
+              <h3 style="margin-top:0;">Saved Email Templates</h3>
+              <div id="saved-templates-list" style="display:grid; gap:0.65rem;"></div>
+            </div>
+            <div class="panel">
+              <h3 style="margin-top:0;">Recent Dispatch Log</h3>
+              <div id="email-log-list" style="max-height:320px; overflow-y:auto;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="panel-extract" class="admin-tab-panel hidden">
+          <div class="acc-page-head">
+            <div>
+              <h2>Data Extraction Center</h2>
+              <p>Export structured CSV and JSON records for users, admission matrices, document registries, and financial ledgers.</p>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="panel">
+              <h3 style="margin-top:0;">Users &amp; Student Profiles</h3>
+              <p class="muted" style="font-size:0.82rem;">Full user directory including assigned advisors and contact details.</p>
+              <div style="display:flex; gap:0.5rem;">
+                <button type="button" class="btn btn-primary btn-sm btn-export" data-type="users" data-format="csv">⬇ Export CSV</button>
+                <button type="button" class="btn btn-outline btn-sm btn-export" data-type="users" data-format="json">⬇ Export JSON</button>
+              </div>
+            </div>
+            <div class="panel">
+              <h3 style="margin-top:0;">20-Step Admission Matrix</h3>
+              <p class="muted" style="font-size:0.82rem;">Step-by-step progress matrix across every active student application.</p>
+              <div style="display:flex; gap:0.5rem;">
+                <button type="button" class="btn btn-primary btn-sm btn-export" data-type="matrix" data-format="csv">⬇ Export CSV</button>
+                <button type="button" class="btn btn-outline btn-sm btn-export" data-type="matrix" data-format="json">⬇ Export JSON</button>
+              </div>
+            </div>
+            <div class="panel">
+              <h3 style="margin-top:0;">Document Registry Audit</h3>
+              <p class="muted" style="font-size:0.82rem;">Uploaded certificate inventory and legalization status flags.</p>
+              <div style="display:flex; gap:0.5rem;">
+                <button type="button" class="btn btn-primary btn-sm btn-export" data-type="docs" data-format="csv">⬇ Export CSV</button>
+                <button type="button" class="btn btn-outline btn-sm btn-export" data-type="docs" data-format="json">⬇ Export JSON</button>
+              </div>
+            </div>
+            <div class="panel">
+              <h3 style="margin-top:0;">Financial Ledger Summary</h3>
+              <p class="muted" style="font-size:0.82rem;">Service package fees, commissions, and payout statuses.</p>
+              <div style="display:flex; gap:0.5rem;">
+                <button type="button" class="btn btn-primary btn-sm btn-export" data-type="financials" data-format="csv">⬇ Export CSV</button>
+                <button type="button" class="btn btn-outline btn-sm btn-export" data-type="financials" data-format="json">⬇ Export JSON</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="panel-taskboard" class="admin-tab-panel hidden">
+          <div class="acc-page-head">
+            <div>
+              <h2>Operations Task Board</h2>
+              <p>Assign tasks to counselors, staff, or students and monitor completion deadlines.</p>
+            </div>
+          </div>
+          <div id="role-taskboard-container"></div>
+        </div>
+
+        <div id="panel-counselor" class="admin-tab-panel hidden">
+          <div class="acc-page-head">
+            <div>
+              <h2>Counselor Workspace &amp; Advisor Center</h2>
+              <p>Manage advisor workloads, country specialization tracks, assigned candidates, and commission payouts.</p>
+            </div>
+            <div style="display:flex; gap:0.5rem;">
+              <button type="button" id="btn-open-counselor-broadcast" class="btn btn-outline btn-sm">📣 Broadcast Email</button>
+              <button type="button" id="btn-open-add-counselor" class="btn btn-primary btn-sm">+ Register Counselor</button>
+            </div>
+          </div>
+          <div class="acc-kpi-grid">
+            <div class="acc-kpi-card"><span class="acc-kpi-label">Active Counselors</span><strong class="acc-kpi-value" id="c-stat-counselors-count">0</strong></div>
+            <div class="acc-kpi-card"><span class="acc-kpi-label">Assigned Students</span><strong class="acc-kpi-value" id="c-stat-assigned">0</strong></div>
+            <div class="acc-kpi-card"><span class="acc-kpi-label">Active Applications</span><strong class="acc-kpi-value" id="c-stat-active">0</strong></div>
+            <div class="acc-kpi-card"><span class="acc-kpi-label">Accrued Commissions</span><strong class="acc-kpi-value" id="c-stat-commission">€0</strong></div>
+          </div>
+          <div class="acc-filter-bar">
+            <input type="text" id="counselor-roster-search" placeholder="Search counselor name or track..." />
+            <select id="counselor-track-filter">
+              <option value="all">All Specialization Tracks</option>
+              <option value="czech">Czech Republic</option>
+              <option value="germany">Germany</option>
+              <option value="austria">Austria</option>
+              <option value="uk">United Kingdom</option>
+              <option value="global">Global</option>
+            </select>
+            <select id="counselor-student-filter">
+              <option value="all">All Students</option>
+              <option value="mine">My Assigned</option>
+              <option value="unassigned">Unassigned Only</option>
+            </select>
+          </div>
+          <div class="table-wrap" style="margin-bottom:1.25rem;">
+            <table class="data">
+              <thead><tr><th>Counselor</th><th>Specialization</th><th>Workload</th><th>Commission</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="counselor-roster-body"></tbody>
+            </table>
+          </div>
+          <div class="table-wrap" style="margin-bottom:1.25rem;">
+            <table class="data">
+              <thead><tr><th>Student</th><th>Program &amp; Target</th><th>Status</th><th>Roadmap</th><th>Assigned Counselor</th><th>Actions</th></tr></thead>
+              <tbody id="counselor-students-body"></tbody>
+            </table>
+          </div>
+          <div class="table-wrap" style="margin-bottom:1.25rem;">
+            <table class="data">
+              <thead><tr><th>Student</th><th>Advisor</th><th>Service Fee</th><th>Commission</th><th>Payout Status</th><th>Action</th></tr></thead>
+              <tbody id="counselor-payouts-body"></tbody>
+            </table>
+          </div>
+          <div id="counselor-packages-summary" class="grid-3"></div>
+        </div>
+
+        <div id="panel-packages" class="admin-tab-panel hidden">
+          <div class="acc-page-head">
+            <div>
+              <h2>Service Packages &amp; Commission Tiers</h2>
+              <p>Configure bundled European university service packages, pricing in EUR, and advisor commission rates.</p>
+            </div>
+            <button type="button" id="btn-add-package-modal" class="btn btn-primary btn-sm">+ Add New Package</button>
+          </div>
+          <div id="packages-cards-grid" class="grid-3"></div>
+        </div>
+
+        <div id="panel-superdocs" class="admin-tab-panel hidden">
+          <div class="acc-page-head">
+            <div>
+              <h2>Document Management Vault</h2>
+              <p>Assign official admission letters, visa forms, or legalized certificates directly to student profiles.</p>
+            </div>
+            <div style="display:flex; gap:0.5rem;">
+              <button type="button" id="btn-docs-add-task" class="btn btn-outline btn-sm">+ Document Task</button>
+              <button type="button" id="btn-refresh-all-docs" class="btn btn-primary btn-sm">↻ Refresh Vault</button>
+            </div>
+          </div>
+          <div class="panel" style="margin-bottom:1rem;">
+            <h3 style="margin-top:0;">Assign Official Document</h3>
+            <div class="form-row">
+              <div class="field"><label>Target User</label><select id="asgn-student-select"><option value="">-- Choose user --</option></select></div>
               <div class="field">
-                <label style="font-weight: 700; font-size: 0.85rem;">SMTP Port</label>
-                <input type="number" id="smtp-port" placeholder="587" value="587" style="width: 100%; padding: 0.45rem; border-radius: 6px; border: 1px solid var(--line);">
+                <label>Document Type</label>
+                <select id="asgn-doc-type">
+                  <option value="Admission Letter">Admission Letter</option>
+                  <option value="Nostrification Certificate">Nostrification Certificate</option>
+                  <option value="Accommodation Proof">Accommodation Proof</option>
+                  <option value="Visa Packet">Visa Packet</option>
+                  <option value="Official Receipt">Official Receipt</option>
+                </select>
               </div>
-              <div class="field" style="display: flex; align-items: flex-end; padding-bottom: 0.45rem;">
-                <label style="display: flex; align-items: center; gap: 0.4rem; font-weight: 700; font-size: 0.85rem; cursor: pointer;">
-                  <input type="checkbox" id="smtp-secure" style="width: 1.1rem; height: 1.1rem;"> SSL/TLS (Port 465)
-                </label>
-              </div>
+              <div class="field"><label>File Upload</label><input type="file" id="asgn-file-input" /></div>
             </div>
-
-            <div class="field mb-2">
-              <label style="font-weight: 700; font-size: 0.85rem;">SMTP Username / Email</label>
-              <input type="text" id="smtp-user" placeholder="info@studywithczechbridge.com" style="width: 100%; padding: 0.45rem; border-radius: 6px; border: 1px solid var(--line);">
-            </div>
-
-            <div class="field mb-2">
-              <label style="font-weight: 700; font-size: 0.85rem;">SMTP Password / App Password</label>
-              <input type="password" id="smtp-pass" placeholder="••••••••••••" style="width: 100%; padding: 0.45rem; border-radius: 6px; border: 1px solid var(--line);">
-            </div>
-
-            <div class="field mb-2">
-              <label style="font-weight: 700; font-size: 0.85rem;">From Sender Name</label>
-              <input type="text" id="smtp-from-name" placeholder="StudyCzechBridge Admissions" style="width: 100%; padding: 0.45rem; border-radius: 6px; border: 1px solid var(--line);">
-            </div>
-
-            <div class="field mb-2">
-              <label style="font-weight: 700; font-size: 0.85rem;">From Email Address</label>
-              <input type="email" id="smtp-from-email" placeholder="info@studywithczechbridge.com" style="width: 100%; padding: 0.45rem; border-radius: 6px; border: 1px solid var(--line);">
-            </div>
-
-            <div class="field mb-3">
-              <label style="font-weight: 700; font-size: 0.85rem;">Admin Alert Receiver Email</label>
-              <input type="email" id="smtp-admin-email" placeholder="info@studywithczechbridge.com" style="width: 100%; padding: 0.45rem; border-radius: 6px; border: 1px solid var(--line);">
-            </div>
-
-            <div style="text-align: right;">
-              <button type="submit" class="btn btn-primary btn-sm" id="btn-save-smtp">💾 Save Email Configuration</button>
-            </div>
-          </form>
-        </div>
-
-        <!-- Notification Trigger Rules & Live Logs Card -->
-        <div style="display: flex; flex-direction: column; gap: 1.5rem;">
-          
-          <div class="panel" style="margin: 0; padding: 1.25rem;">
-            <h3 style="margin: 0 0 1rem 0; font-size: 1.05rem; color: var(--blue-900); font-weight: 800;">🔔 Automatic Email Notification Triggers</h3>
-            
-            <div style="display: flex; flex-direction: column; gap: 0.8rem;">
-              <label style="display: flex; align-items: flex-start; gap: 0.6rem; font-size: 0.88rem; cursor: pointer;">
-                <input type="checkbox" id="notify-login" checked style="width: 1.2rem; height: 1.2rem; margin-top: 0.1rem;">
-                <div>
-                  <strong>User Login Security Alert</strong>
-                  <div class="muted" style="font-size: 0.8rem;">Sends login confirmation email to student and alert email to admin on every login.</div>
-                </div>
-              </label>
-
-              <label style="display: flex; align-items: flex-start; gap: 0.6rem; font-size: 0.88rem; cursor: pointer;">
-                <input type="checkbox" id="notify-admission" checked style="width: 1.2rem; height: 1.2rem; margin-top: 0.1rem;">
-                <div>
-                  <strong>Admission Step &amp; Milestone Updates</strong>
-                  <div class="muted" style="font-size: 0.8rem;">Sends beautiful HTML notification to student whenever an admin changes their status or notes.</div>
-                </div>
-              </label>
-
-              <label style="display: flex; align-items: flex-start; gap: 0.6rem; font-size: 0.88rem; cursor: pointer;">
-                <input type="checkbox" id="notify-doc" checked style="width: 1.2rem; height: 1.2rem; margin-top: 0.1rem;">
-                <div>
-                  <strong>Document Upload Alerts</strong>
-                  <div class="muted" style="font-size: 0.8rem;">Triggers real-time alerts when students upload new transcripts or certificates.</div>
-                </div>
-              </label>
+            <div class="field"><label>Counselor Notes</label><input type="text" id="asgn-notes" placeholder="Optional instructions..." /></div>
+            <div style="display:flex; align-items:center; gap:0.75rem;">
+              <button type="button" id="btn-assign-doc-submit" class="btn btn-primary btn-sm">📤 Upload &amp; Assign Document</button>
+              <span id="asgn-doc-state" style="font-size:0.82rem; font-weight:700;"></span>
             </div>
           </div>
-
-          <div class="panel" style="margin: 0; padding: 1.25rem; flex: 1;">
-            <h3 style="margin: 0 0 0.5rem 0; font-size: 1.05rem; color: var(--blue-900); font-weight: 800;">📋 Email Outbox Activity Log</h3>
-            <div id="email-log-list" style="max-height: 200px; overflow-y: auto; border: 1px solid var(--line); border-radius: 6px; padding: 0.5rem; font-size: 0.8rem; background: #fafafa;">
-              <div class="muted center py-2">Loading email logs...</div>
-            </div>
-          </div>
-
-        </div>
-
-      </div>
-
-      <!-- Saved Email Templates & Direct Email Dispatch Studio -->
-      <div style="border-top: 2px dashed var(--line); margin-top: 1.5rem; padding-top: 1.5rem;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; flex-wrap:wrap; gap:0.5rem;">
-          <div>
-            <h3 style="margin:0; font-size:1.15rem; color:var(--blue-900); font-weight:800;">✉️ Saved Email Templates &amp; Direct Student Dispatch Studio</h3>
-            <p class="muted" style="margin:0.2rem 0 0 0; font-size:0.88rem;">Select a student and a saved template (or custom message) to dispatch official updates with dynamic variables.</p>
-          </div>
-          <button class="btn btn-outline btn-sm" id="btn-create-template-modal" style="border-color:var(--blue-700); color:var(--blue-700); font-weight:700;">+ Create New Email Template</button>
-        </div>
-
-        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap:1.5rem;">
-          <!-- Left: Direct Template Dispatch Tool -->
-          <div class="panel" style="margin:0; padding:1.25rem; border-left:4px solid var(--teal-600);">
-            <h4 style="margin:0 0 0.75rem 0; color:var(--blue-900); font-size:1rem;">🚀 Send Email to Candidate</h4>
-            
-            <div class="field mb-2">
-              <label style="font-weight:700; font-size:0.85rem;">Select Recipient Student / Candidate *</label>
-              <select id="tpl-send-student" style="width:100%; padding:0.45rem; border-radius:6px; border:1px solid var(--line); font-size:0.88rem;">
-                <option value="">-- Choose student / applicant --</option>
-              </select>
-            </div>
-
-            <div class="field mb-2">
-              <label style="font-weight:700; font-size:0.85rem;">Select Saved Template *</label>
-              <select id="tpl-select-template" style="width:100%; padding:0.45rem; border-radius:6px; border:1px solid var(--line); font-size:0.88rem;">
-                <option value="">-- Choose a saved template --</option>
-              </select>
-            </div>
-
-            <div class="field mb-2">
-              <label style="font-weight:700; font-size:0.85rem;">Custom Notes / Advisor Guidance (Replaces {notes})</label>
-              <textarea id="tpl-dispatch-notes" rows="2" placeholder="e.g. Missing certified HSC translation and bank financial statement. Upload by Friday." style="width:100%; padding:0.45rem; border-radius:6px; border:1px solid var(--line); font-size:0.85rem; font-family:inherit;"></textarea>
-            </div>
-
-            <div class="field mb-2">
-              <label style="font-weight:700; font-size:0.85rem;">Email Subject *</label>
-              <input type="text" id="tpl-dispatch-subject" placeholder="Subject line..." style="width:100%; padding:0.45rem; border-radius:6px; border:1px solid var(--line); font-size:0.88rem;">
-            </div>
-
-            <div class="field mb-3">
-              <label style="font-weight:700; font-size:0.85rem;">Email Body Content *</label>
-              <textarea id="tpl-dispatch-body" rows="7" placeholder="Email body..." style="width:100%; padding:0.45rem; border-radius:6px; border:1px solid var(--line); font-size:0.85rem; font-family:inherit; line-height:1.5;"></textarea>
-            </div>
-
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-              <span id="tpl-send-status" class="muted" style="font-size:0.8rem; font-weight:700;"></span>
-              <button class="btn btn-primary btn-sm" id="btn-dispatch-template-email" style="font-weight:800; padding:0.5rem 1.2rem;">🚀 Send Email Now</button>
-            </div>
-          </div>
-
-          <!-- Right: Saved Template Library List -->
-          <div class="panel" style="margin:0; padding:1.25rem; border-left:4px solid var(--purple-600);">
-            <h4 style="margin:0 0 0.5rem 0; color:var(--blue-900); font-size:1rem;">📚 Saved Template Library</h4>
-            <p class="muted" style="font-size:0.8rem; margin-bottom:1rem;">Available tokens: <code>{student_name}</code>, <code>{country}</code>, <code>{program_or_job}</code>, <code>{counselor_name}</code>, <code>{notes}</code></p>
-            
-            <div id="saved-templates-list" style="display:flex; flex-direction:column; gap:0.75rem; max-height:480px; overflow-y:auto; padding-right:0.25rem;">
-              <div class="muted center py-3">Loading templates...</div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Create / Edit Template Modal -->
-      <div id="template-editor-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:2000; align-items:center; justify-content:center; padding:1rem;">
-        <div style="background:white; width:100%; max-width:550px; border-radius:12px; padding:1.5rem; box-shadow:var(--shadow-lg);">
-          <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--line); padding-bottom:0.75rem; margin-bottom:1rem;">
-            <h3 id="tpl-modal-title" style="margin:0; color:var(--blue-900);">Create Email Template</h3>
-            <button id="tpl-modal-close" class="btn btn-outline btn-sm" style="border:none; font-size:1.2rem; cursor:pointer;">✕</button>
-          </div>
-          <input type="hidden" id="tpl-edit-id">
-          <div class="field mb-2">
-            <label for="tpl-edit-title" style="font-weight:700; font-size:0.85rem;">Template Title / Name</label>
-            <input type="text" id="tpl-edit-title" placeholder="e.g. Serbia Work Permit Approval Notice">
-          </div>
-          <div class="field mb-2">
-            <label for="tpl-edit-category" style="font-weight:700; font-size:0.85rem;">Category</label>
-            <input type="text" id="tpl-edit-category" placeholder="e.g. Work Visas, Documents, Finance">
-          </div>
-          <div class="field mb-2">
-            <label for="tpl-edit-subject" style="font-weight:700; font-size:0.85rem;">Email Subject Line</label>
-            <input type="text" id="tpl-edit-subject" placeholder="Subject with tokens like {student_name} or {country}">
-          </div>
-          <div class="field mb-2">
-            <label for="tpl-edit-body" style="font-weight:700; font-size:0.85rem;">Email Body Text</label>
-            <textarea id="tpl-edit-body" rows="6" placeholder="Body with tokens {student_name}, {notes}, {country}, {counselor_name}..." style="font-family:inherit; line-height:1.5;"></textarea>
-          </div>
-          <div style="display:flex; justify-content:flex-end; gap:0.5rem; border-top:1px solid var(--line); padding-top:1rem;">
-            <button class="btn btn-outline btn-sm" id="tpl-modal-cancel">Cancel</button>
-            <button class="btn btn-primary btn-sm" id="tpl-modal-save">Save Template</button>
-          </div>
-        </div>
-      </div>
-
-    <!-- Tab: Super Admin Data Extraction & Export -->
-    <div class="panel admin-tab-panel hidden" id="panel-extract">
-      <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--line); padding-bottom: 1rem; margin-bottom: 1.5rem;">
-        <div>
-          <h2 style="margin: 0; color: var(--blue-900);">📊 Super Admin Data Extraction &amp; Export Center</h2>
-          <p class="muted" style="margin: 0.2rem 0 0 0; font-size: 0.9rem;">
-            Export complete database records, user profiles, 20-step admission matrices, uploaded document logs, and financial records into standardized CSV or JSON files.
-          </p>
-        </div>
-      </div>
-
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem;">
-        
-        <!-- Card 1: Users Directory Export -->
-        <div class="panel" style="margin: 0; padding: 1.25rem; border-left: 4px solid var(--blue-700);">
-          <h3 style="margin: 0 0 0.5rem 0; font-size: 1rem; color: var(--blue-900);">👥 Full Users Directory</h3>
-          <p class="muted" style="font-size: 0.82rem; margin-bottom: 1rem;">Export list of all students, advisors, admins, emails, roles, phones, assigned agents, and registration dates.</p>
-          <div style="display: flex; gap: 0.5rem;">
-            <button class="btn btn-outline btn-sm btn-export" data-type="users" data-format="csv" style="border-color: var(--green); color: var(--green);">📥 Export CSV</button>
-            <button class="btn btn-outline btn-sm btn-export" data-type="users" data-format="json" style="border-color: var(--blue-700); color: var(--blue-700);">📥 Export JSON</button>
+          <div class="table-wrap">
+            <table class="data">
+              <thead><tr><th>Owner</th><th>Email</th><th>Role</th><th>Doc Type</th><th>File</th><th>Uploaded</th><th>Legalization</th></tr></thead>
+              <tbody id="all-docs-body"></tbody>
+            </table>
           </div>
         </div>
 
-        <!-- Card 2: 20-Step Admission Journey Matrix -->
-        <div class="panel" style="margin: 0; padding: 1.25rem; border-left: 4px solid var(--teal-600);">
-          <h3 style="margin: 0 0 0.5rem 0; font-size: 1rem; color: var(--blue-900);">🎓 20-Step Admission Matrix</h3>
-          <p class="muted" style="font-size: 0.82rem; margin-bottom: 1rem;">Export complete matrix of all student applicants mapped across all 20 steps (consultation through visa &amp; arrival).</p>
-          <div style="display: flex; gap: 0.5rem;">
-            <button class="btn btn-outline btn-sm btn-export" data-type="matrix" data-format="csv" style="border-color: var(--green); color: var(--green);">📥 Export CSV</button>
-            <button class="btn btn-outline btn-sm btn-export" data-type="matrix" data-format="json" style="border-color: var(--blue-700); color: var(--blue-700);">📥 Export JSON</button>
+        <div id="panel-users" class="admin-tab-panel hidden">
+          <div class="acc-page-head">
+            <div>
+              <h2>Directory &amp; Document Vault Access</h2>
+              <p>Search accounts, inspect document vaults, assign counselors, or create staff/student accounts.</p>
+            </div>
+            <div style="display:flex; gap:0.5rem;">
+              <button type="button" id="btn-admin-add-task" class="btn btn-outline btn-sm">+ Assign Task</button>
+              <button type="button" id="btn-admin-create-user" class="btn btn-primary btn-sm">+ Create User</button>
+            </div>
           </div>
-        </div>
-
-        <!-- Card 3: Uploaded Documents Audit Log -->
-        <div class="panel" style="margin: 0; padding: 1.25rem; border-left: 4px solid var(--gold);">
-          <h3 style="margin: 0 0 0.5rem 0; font-size: 1rem; color: var(--blue-900);">📁 Documents Audit Log</h3>
-          <p class="muted" style="font-size: 0.82rem; margin-bottom: 1rem;">Export list of all uploaded passports, transcripts, diplomas, file sizes, and legalization statuses.</p>
-          <div style="display: flex; gap: 0.5rem;">
-            <button class="btn btn-outline btn-sm btn-export" data-type="docs" data-format="csv" style="border-color: var(--green); color: var(--green);">📥 Export CSV</button>
-            <button class="btn btn-outline btn-sm btn-export" data-type="docs" data-format="json" style="border-color: var(--blue-700); color: var(--blue-700);">📥 Export JSON</button>
-          </div>
-        </div>
-
-        <!-- Card 4: Financial Budgets & Commissions -->
-        <div class="panel" style="margin: 0; padding: 1.25rem; border-left: 4px solid var(--green);">
-          <h3 style="margin: 0 0 0.5rem 0; font-size: 1rem; color: var(--blue-900);">💶 Financials &amp; Commissions</h3>
-          <p class="muted" style="font-size: 0.82rem; margin-bottom: 1rem;">Export student contract fees, consultant commissions, payout status, and revenue breakdown.</p>
-          <div style="display: flex; gap: 0.5rem;">
-            <button class="btn btn-outline btn-sm btn-export" data-type="financials" data-format="csv" style="border-color: var(--green); color: var(--green);">📥 Export CSV</button>
-            <button class="btn btn-outline btn-sm btn-export" data-type="financials" data-format="json" style="border-color: var(--blue-700); color: var(--blue-700);">📥 Export JSON</button>
-          </div>
-        </div>
-
-      </div>
-    </div>
-
-    <!-- Tab 2: Task Board -->
-    <div class="panel admin-tab-panel hidden" id="panel-taskboard">
-      <div id="role-taskboard-container"></div>
-    </div>
-
-    <!-- Tab: Counselor Workspace & Advisor Command Center -->
-    <div class="panel admin-tab-panel hidden" id="panel-counselor">
-      <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--line); padding-bottom: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
-        <div>
-          <h2 style="margin: 0; color: var(--blue-900);">🇨🇿 Counselor &amp; Advisor Command Center</h2>
-          <p class="muted" style="margin: 0.2rem 0 0 0; font-size: 0.9rem;">
-            Full administrative suite to recruit, manage, track caseloads, assign students, record commission payouts, and dispatch communications to StudyWithCzechBridge counselors.
-          </p>
-        </div>
-        <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
-          <button class="btn btn-primary btn-sm" id="btn-open-add-counselor" style="font-weight: 700;">➕ Add New Counselor</button>
-          <button class="btn btn-dark btn-sm" id="btn-open-counselor-broadcast" style="font-weight: 700;">📢 Dispatch Broadcast Email</button>
-          <div style="display: flex; gap: 0.3rem; align-items: center; margin-left: 0.5rem;">
-            <label style="font-weight: 700; font-size: 0.85rem; color: var(--blue-900);">View:</label>
-            <select id="counselor-student-filter" style="padding: 0.4rem 0.75rem; border-radius: 6px; border: 1px solid var(--line); font-size: 0.88rem; font-weight: 600;">
-              <option value="mine">My Assigned Students</option>
-              <option value="unassigned">⚠️ Unassigned Students Only</option>
-              <option value="all" selected>All Registered Students</option>
+          <div class="acc-filter-bar">
+            <input type="text" id="users-search-input" placeholder="Search name or email..." style="min-width:220px;" />
+            <select id="users-role-filter">
+              <option value="all">All Roles</option>
+              <option value="student">Students</option>
+              <option value="counselor">Counselors</option>
+              <option value="finance_manager">Finance Managers</option>
+              <option value="admin">Admins</option>
+              <option value="super_admin">Super Admins</option>
             </select>
+            <span id="users-count-badge" class="badge" style="margin-left:auto;">0</span>
           </div>
-        </div>
-      </div>
-
-      <!-- Counselor Stat Summary Bar -->
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
-        <div style="background: #f0f7ff; padding: 1rem; border-radius: 8px; border: 1px solid #cce3ff;">
-          <div style="font-size: 0.78rem; text-transform: uppercase; color: var(--blue-700); font-weight: 800;">Active Counselors</div>
-          <div id="c-stat-counselors-count" style="font-size: 1.8rem; font-weight: 800; color: var(--blue-900);">0</div>
-        </div>
-        <div style="background: #e0f2fe; padding: 1rem; border-radius: 8px; border: 1px solid #bae6fd;">
-          <div style="font-size: 0.78rem; text-transform: uppercase; color: #0369a1; font-weight: 800;">Assigned Students</div>
-          <div id="c-stat-assigned" style="font-size: 1.8rem; font-weight: 800; color: #0369a1;">0</div>
-        </div>
-        <div style="background: #f0fff4; padding: 1rem; border-radius: 8px; border: 1px solid #c6f6d5;">
-          <div style="font-size: 0.78rem; text-transform: uppercase; color: var(--green); font-weight: 800;">Active Milestones</div>
-          <div id="c-stat-active" style="font-size: 1.8rem; font-weight: 800; color: var(--green);">0</div>
-        </div>
-        <div style="background: #fffaf0; padding: 1rem; border-radius: 8px; border: 1px solid #feebc8;">
-          <div style="font-size: 0.78rem; text-transform: uppercase; color: #c05621; font-weight: 800;">Advisor Commissions</div>
-          <div id="c-stat-commission" style="font-size: 1.8rem; font-weight: 800; color: #c05621;">€0</div>
-        </div>
-      </div>
-
-      <!-- Section 1: Counselor Roster & Directory -->
-      <div style="background: #ffffff; border: 1px solid var(--line); border-radius: 10px; padding: 1.25rem; margin-bottom: 2rem; box-shadow: 0 2px 8px rgba(0,0,0,0.03);">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.75rem;">
-          <div>
-            <h3 style="margin: 0; color: var(--blue-900); font-size: 1.15rem; font-weight: 800;">👨‍💼 Official Counselor Directory &amp; Caseload Status</h3>
-            <p class="muted" style="margin: 0.2rem 0 0 0; font-size: 0.85rem;">Registered staff counselors, country specializations, capacity limits, and performance metrics.</p>
-          </div>
-          <div style="display: flex; gap: 0.5rem; align-items: center;">
-            <input type="text" id="counselor-roster-search" placeholder="Search counselor by name or email..." style="padding: 0.4rem 0.75rem; border-radius: 6px; border: 1px solid var(--line); font-size: 0.85rem; width: 240px;">
-            <select id="counselor-track-filter" style="padding: 0.4rem 0.75rem; border-radius: 6px; border: 1px solid var(--line); font-size: 0.85rem;">
-              <option value="all">All Country Specializations</option>
-              <option value="czech">🇨🇿 Czech Republic</option>
-              <option value="germany">🇩🇪 Germany</option>
-              <option value="austria">🇦🇹 Austria</option>
-              <option value="uk">🇬🇧 United Kingdom</option>
-              <option value="global">🌐 Global / All Tracks</option>
-            </select>
+          <div class="table-wrap">
+            <table class="data">
+              <thead><tr><th>Full Name</th><th>Email</th><th>Role</th><th>Assigned Counselor</th><th>Documents</th><th>Actions</th></tr></thead>
+              <tbody id="users-body"></tbody>
+            </table>
           </div>
         </div>
 
-        <div class="table-wrap">
-          <table class="data">
-            <thead>
-              <tr>
-                <th>Counselor Name &amp; Contact</th><th>Track Specialization</th><th>Assigned Load</th><th>Default Commission</th><th>Status</th><th>Actions</th>
-              </tr>
-            </thead>
-            <tbody id="counselor-roster-body">
-              <tr><td colspan="6" class="muted">Loading counselor directory...</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- Section 2: Student Allocation & Roadmap Execution -->
-      <div style="background: #ffffff; border: 1px solid var(--line); border-radius: 10px; padding: 1.25rem; margin-bottom: 2rem; box-shadow: 0 2px 8px rgba(0,0,0,0.03);">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-          <div>
-            <h3 style="margin: 0; color: var(--blue-900); font-size: 1.15rem; font-weight: 800;">🎓 Student Allocation &amp; Counselor Roadmap Overseer</h3>
-            <p class="muted" style="margin: 0.2rem 0 0 0; font-size: 0.85rem;">Assign unassigned students to counselors with 1-click automated email dispatched from <strong>info@studywithczechbridge.com</strong>.</p>
-          </div>
-        </div>
-
-        <div class="table-wrap">
-          <table class="data">
-            <thead>
-              <tr>
-                <th>Student Name</th><th>Program &amp; Target Country</th><th>Status</th><th>Milestone Progress</th><th>Assigned Counselor</th><th>Quick Actions</th>
-              </tr>
-            </thead>
-            <tbody id="counselor-students-body">
-              <tr><td colspan="6" class="muted">Loading student list...</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- Section 3: Advisor Commission Payout Ledger -->
-      <div style="background: #ffffff; border: 1px solid var(--line); border-radius: 10px; padding: 1.25rem; margin-bottom: 2rem; box-shadow: 0 2px 8px rgba(0,0,0,0.03);">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-          <div>
-            <h3 style="margin: 0; color: var(--blue-900); font-size: 1.15rem; font-weight: 800;">💰 Counselor Commission &amp; Payout Ledger</h3>
-            <p class="muted" style="margin: 0.2rem 0 0 0; font-size: 0.85rem;">Track advisor commission earned per student placement and process payout settlements.</p>
-          </div>
-        </div>
-
-        <div class="table-wrap">
-          <table class="data">
-            <thead>
-              <tr>
-                <th>Student Name</th><th>Assigned Counselor</th><th>Package Service Fee</th><th>Advisor Commission</th><th>Payout Status</th><th>Action</th>
-              </tr>
-            </thead>
-            <tbody id="counselor-payouts-body">
-              <tr><td colspan="6" class="muted">Loading payout records...</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- Counselor Quick Reference: Package Systems & Service Charges -->
-      <div style="margin-top: 2rem; border-top: 2px dashed var(--line); padding-top: 1.5rem;">
-        <h3 style="color: var(--blue-900); font-size: 1.1rem; margin-bottom: 0.5rem;">🏷️ Package Systems &amp; Service Charge Matrix</h3>
-        <p class="muted" style="font-size: 0.88rem; margin-bottom: 1rem;">Official package tiers, total student service charges, and advisor commissions configured by Super Admin.</p>
-        <div id="counselor-packages-summary" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem;">
-          <div class="muted">Loading package details...</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Tab: Package System & Service Charges -->
-    <div class="panel admin-tab-panel hidden" id="panel-packages">
-      <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--line); padding-bottom: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
-        <div>
-          <h2 style="margin: 0; color: var(--blue-900);">🏷️ Package System &amp; Service Charge Manager</h2>
-          <p class="muted" style="margin: 0.2rem 0 0 0; font-size: 0.9rem;">
-            Super Admins can define pricing structures, package inclusions, and advisor commissions for university admissions in Czechia.
-          </p>
-        </div>
-        <button class="btn btn-primary btn-sm" id="btn-add-package-modal">+ Add New Package</button>
-      </div>
-
-      <div id="packages-cards-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem;">
-        <div class="muted">Loading packages...</div>
-      </div>
-
-      <!-- Add/Edit Package Modal -->
-      <div id="package-editor-modal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 2000; align-items: center; justify-content: center; padding: 1rem;">
-        <div style="background: white; width: 100%; max-width: 550px; border-radius: 12px; padding: 1.5rem; box-shadow: var(--shadow-lg);">
-          <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--line); padding-bottom: 0.75rem; margin-bottom: 1rem;">
-            <h3 id="pkg-modal-title" style="margin: 0; color: var(--blue-900);">Add New Service Package</h3>
-            <button id="pkg-modal-close" class="btn btn-outline btn-sm" style="border: none; font-size: 1.2rem; cursor: pointer;">✕</button>
-          </div>
-          <input type="hidden" id="pkg-edit-id">
-          <div class="field mb-2">
-            <label for="pkg-name">Package Name</label>
-            <input type="text" id="pkg-name" placeholder="e.g. Standard European Admission Package">
-          </div>
-          <div class="form-row mb-2">
-            <div class="field">
-              <label for="pkg-price">Total Student Fee (EUR €)</label>
-              <input type="number" id="pkg-price" placeholder="1450">
-            </div>
-            <div class="field">
-              <label for="pkg-commission">Advisor Commission (EUR €)</label>
-              <input type="number" id="pkg-commission" placeholder="300">
+        <div id="panel-messages" class="admin-tab-panel hidden">
+          <div class="acc-page-head">
+            <div>
+              <h2>Contact Messages &amp; Inquiries</h2>
+              <p>Review incoming support messages, payment-link requests, and update resolution statuses.</p>
             </div>
           </div>
-          <div class="field mb-2">
-            <label for="pkg-program">Target Program / Degree</label>
-            <input type="text" id="pkg-program" placeholder="e.g. Bachelor / Master / PhD Degree">
-          </div>
-          <div class="field mb-2">
-            <label for="pkg-desc">Package Overview</label>
-            <textarea id="pkg-desc" rows="2" placeholder="Brief summary of services included..."></textarea>
-          </div>
-          <div class="field mb-2">
-            <label for="pkg-inclusions">Package Inclusions (One feature per line)</label>
-            <textarea id="pkg-inclusions" rows="4" placeholder="University Selection &amp; Application&#10;Sworn Czech Translation&#10;Nostrification Handling"></textarea>
-          </div>
-          <div style="display: flex; justify-content: flex-end; gap: 0.5rem; border-top: 1px solid var(--line); padding-top: 1rem;">
-            <button class="btn btn-outline btn-sm" id="pkg-modal-cancel">Cancel</button>
-            <button class="btn btn-primary btn-sm" id="pkg-modal-save">Save Package</button>
+          <div class="table-wrap">
+            <table class="data">
+              <thead><tr><th>Date</th><th>Name</th><th>Contact</th><th>Topic / Service</th><th>Message</th><th>Actions</th></tr></thead>
+              <tbody id="msgs-body"><tr><td colspan="6" class="muted center py-4">Loading messages...</td></tr></tbody>
+            </table>
           </div>
         </div>
-      </div>
-    </div>
 
-    <!-- Tab: Assign Documents -->
-    <div class="panel admin-tab-panel hidden" id="panel-superdocs">
-      <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--line); padding-bottom: 1rem; margin-bottom: 1.5rem;">
-        <div>
-          <h2 style="margin: 0; color: var(--blue-900);">📄 Super Admin Document Assignment & Repository Hub</h2>
-          <p class="muted" style="margin: 0.2rem 0 0 0; font-size: 0.9rem;">
-            Super Admins can assign official documents, forms, contract templates, or offer letters directly to any student/user and inspect all student uploads.
-          </p>
-        </div>
-        <button class="btn btn-primary btn-sm" id="btn-docs-add-task">📌 + Assign Task for User</button>
-      </div>
-
-      <div class="panel mb-3" style="background: #fafafa; border: 1px solid var(--line); padding: 1.25rem;">
-        <h3 style="margin: 0 0 1rem 0; font-size: 1rem; color: var(--blue-900);">📌 Assign New Document to Student</h3>
-        <div class="form-row mb-2">
-          <div class="field">
-            <label for="asgn-student-select">Select Student / User</label>
-            <select id="asgn-student-select" style="padding: 0.5rem; border-radius: 6px; border: 1px solid var(--line);">
-              <option value="">-- Choose target student --</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="asgn-doc-type">Document Category</label>
-            <select id="asgn-doc-type" style="padding: 0.5rem; border-radius: 6px; border: 1px solid var(--line);">
-              <option value="Nostrification Application Form">Nostrification Application Form</option>
-              <option value="Czech Embassy Visa Checklist">Czech Embassy Visa Checklist</option>
-              <option value="Accommodation Contract">Accommodation Contract</option>
-              <option value="Conditional Offer Letter">Conditional Offer Letter</option>
-              <option value="Final Admission Offer">Final Admission Offer</option>
-              <option value="Sworn Czech Translation Copy">Sworn Czech Translation Copy</option>
-              <option value="Official Form / Template">Official Form / Template</option>
-            </select>
-          </div>
-        </div>
-        <div class="field mb-2">
-          <label for="asgn-file-input">Select Document File (PDF / Image / TXT - Max 10MB)</label>
-          <input type="file" id="asgn-file-input">
-        </div>
-        <div class="field mb-2">
-          <label for="asgn-notes">Instructions for Student</label>
-          <input type="text" id="asgn-notes" placeholder="e.g. Please print, sign page 3, and re-upload scanned copy in your dashboard.">
-        </div>
-        <button class="btn btn-primary btn-sm" id="btn-assign-doc-submit">📤 Assign Document to Student</button>
-        <span id="asgn-doc-state" class="muted" style="margin-left: 0.5rem; font-size: 0.85rem;"></span>
-      </div>
-
-      <!-- Super Admin Document Repository Table -->
-      <div class="panel" style="margin-top: 1.5rem; padding: 1.25rem;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
-          <h3 style="margin:0; font-size:1.05rem; color:var(--blue-900);">📁 All Registered Users & Document Vault</h3>
-          <button class="btn btn-outline btn-sm" id="btn-refresh-all-docs" style="font-size:0.75rem;">↻ Refresh Documents</button>
-        </div>
-        <div class="table-wrap">
-          <table class="data">
-            <thead>
-              <tr>
-                <th>Student / User</th><th>Email</th><th>Role</th><th>Document Category</th><th>File Name / Link</th><th>Date Uploaded</th><th>Legalization</th>
-              </tr>
-            </thead>
-            <tbody id="all-docs-body">
-              <tr><td colspan="7" class="muted">Loading document repository...</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-
-    <!-- Tab 3: User & Agent Management -->
-    <div class="panel admin-tab-panel hidden" id="panel-users">
-      <div class="panel-row" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; flex-wrap: wrap; gap: 0.5rem;">
-        <h2>👥 User &amp; Agent Assignment &amp; Role Management</h2>
-        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-          <button class="btn btn-primary btn-sm" id="btn-admin-create-user">➕ Add New User / Staff</button>
-          <button class="btn btn-outline btn-sm" id="btn-admin-add-task">📌 + Assign Task</button>
-        </div>
-      </div>
-      <p class="muted" style="margin-top:-0.5rem; margin-bottom:1.5rem;">Super Admins and Admins can update roles, allocate dedicated agents, inspect user documents, and assign tasks.</p>
-
-      <!-- Firebase Super Admin Instruction Card -->
-      <div class="panel" style="background: linear-gradient(135deg, #fef8ec 0%, #fffbf0 100%); border-left: 4px solid var(--gold); margin-bottom: 1.5rem; padding: 1.25rem;">
-        <h3 style="margin: 0 0 0.5rem 0; color: #855300; font-size: 1.05rem; display: flex; align-items: center; gap: 0.5rem;">
-          🔥 How to Set Someone as Super Admin in Firebase
-        </h3>
-        <p style="margin: 0 0 0.75rem 0; font-size: 0.88rem; color: #5c3b00; line-height: 1.5;">
-          To grant <strong>Super Admin</strong> access using Firebase Firestore:
-        </p>
-        <ol style="margin: 0 0 0.75rem 1.25rem; font-size: 0.85rem; color: #4a2e00; line-height: 1.6;">
-          <li>Open the <a href="https://console.firebase.google.com" target="_blank" style="color: var(--blue-700); font-weight:700;">Firebase Console</a> and select your project.</li>
-          <li>Go to <strong>Build &gt; Firestore Database</strong> and click on the <strong><code>users</code></strong> collection.</li>
-          <li>Select the document corresponding to the user's Auth UID (or email).</li>
-          <li>Set or edit the field <strong><code>role</code></strong> (Type: <code>string</code>) to <strong><code>super_admin</code></strong>.</li>
-          <li>Save changes. The account now has full Super Admin rights!</li>
-        </ol>
-        <p style="margin: 0; font-size: 0.82rem; color: #734e00;">
-          💡 <em>Note: Existing Super Admins or Admins can also update any user's role directly using the role dropdown in the table below!</em>
-        </p>
-      </div>
-      
-      <!-- Filter and Search Controls for User Management -->
-      <div style="display: flex; gap: 1rem; align-items: center; justify-content: space-between; margin-bottom: 1.25rem; flex-wrap: wrap; background: #f8fafc; padding: 0.75rem 1rem; border-radius: 8px; border: 1px solid var(--line);">
-        <div style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; flex: 1;">
-          <input type="text" id="users-search-input" placeholder="🔍 Search user by name or email..." style="padding: 0.45rem 0.8rem; border-radius: 6px; border: 1px solid var(--line); font-size: 0.88rem; min-width: 220px; flex: 1;">
-          <select id="users-role-filter" style="padding: 0.45rem 0.8rem; border-radius: 6px; border: 1px solid var(--line); font-size: 0.88rem; font-weight: 600;">
-            <option value="all">All Roles</option>
-            <option value="student">🎓 Students</option>
-            <option value="counselor">🧭 Counselors</option>
-            <option value="admission_officer">🎓 Admission Officers</option>
-            <option value="finance_manager">💳 Finance Managers</option>
-            <option value="admin">🛡️ Admins</option>
-            <option value="super_admin">👑 Super Admins</option>
-          </select>
-        </div>
-        <div style="font-size: 0.88rem; font-weight: 700; color: var(--text-dark);">
-          Total Users: <span id="users-count-badge" class="badge" style="background: var(--blue-700); color: white; font-size: 0.85rem; padding: 0.25rem 0.6rem;">0</span>
-        </div>
-      </div>
-
-      <div class="table-wrap">
-        <table class="data">
-          <thead>
-            <tr>
-              <th>Full Name</th><th>Email</th><th>Current Role</th><th>Assigned Agent</th><th>Documents</th><th>Actions</th>
-            </tr>
-          </thead>
-          <tbody id="users-body">
-            <tr><td colspan="6" class="muted">Loading users...</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- Tab 4: Messages -->
-    <div class="panel admin-tab-panel hidden" id="panel-messages">
-      <h2>💬 Contact Messages</h2>
-      <div class="table-wrap">
-        <table class="data">
-          <thead>
-            <tr><th>Date</th><th>Name</th><th>Email / Phone</th><th>Program</th><th>Message</th><th>Actions</th></tr>
-          </thead>
-          <tbody id="msgs-body">
-            <tr><td colspan="6" class="muted">Loading...</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- Tab 5: Solo Operator & Finance Command Center -->
-    <div class="panel admin-tab-panel hidden" id="panel-ops">
-      <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--line); padding-bottom: 1rem; margin-bottom: 1.5rem;">
-        <div>
-          <h2 style="margin: 0; color: var(--blue-900);">💼 Solopreneur Ops & Finance</h2>
-          <p class="muted" style="margin: 0.2rem 0 0 0; font-size: 0.9rem;">
-            One-person operations scale engine. Handle 10,000+ worldwide students easily with integrated budgets, notes, document status, and data exports.
-          </p>
-        </div>
-        <div style="display: flex; gap: 0.5rem;">
-          <button class="btn btn-outline btn-sm" id="btn-export-csv" style="border-color: var(--green); color: var(--green);">📥 Export CSV</button>
-          <button class="btn btn-outline btn-sm" id="btn-export-json" style="border-color: var(--blue-700); color: var(--blue-700);">📥 Export JSON</button>
-        </div>
-      </div>
-
-      <!-- Financial Metrics Bento Grid -->
-      <div class="stat-cards" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); margin-bottom: 1.5rem; gap: 1rem;">
-        <div class="stat-card" style="border-left: 4px solid var(--blue-700); text-align: left; padding: 1rem 1.25rem;">
-          <div class="l" style="font-size: 0.78rem; font-weight: 700; color: var(--ink-soft); text-transform: uppercase;">Gross Contracted Fees</div>
-          <div class="n" id="ops-gross-fees" style="font-size: 1.6rem; font-weight: 800; color: var(--blue-900); margin-top: 0.2rem;">€0.00</div>
-          <div class="muted" style="font-size: 0.75rem; margin-top: 0.1rem;">Agreed service package fees</div>
-        </div>
-        <div class="stat-card" style="border-left: 4px solid var(--green); text-align: left; padding: 1rem 1.25rem;">
-          <div class="l" style="font-size: 0.78rem; font-weight: 700; color: var(--ink-soft); text-transform: uppercase;">Deposits Collected</div>
-          <div class="n" id="ops-deposits-collected" style="font-size: 1.6rem; font-weight: 800; color: var(--green); margin-top: 0.2rem;">€0.00</div>
-          <div class="muted" style="font-size: 0.75rem; margin-top: 0.1rem;">Verified payments received</div>
-        </div>
-        <div class="stat-card" style="border-left: 4px solid var(--gold); text-align: left; padding: 1rem 1.25rem;">
-          <div class="l" style="font-size: 0.78rem; font-weight: 700; color: var(--ink-soft); text-transform: uppercase;">Managed Expenses</div>
-          <div class="n" id="ops-total-expenses" style="font-size: 1.6rem; font-weight: 800; color: #9a6d00; margin-top: 0.2rem;">€0.00</div>
-          <div class="muted" style="font-size: 0.75rem; margin-top: 0.1rem;">University, legal, visa &amp; VFS fees</div>
-        </div>
-        <div class="stat-card" style="border-left: 4px solid var(--red-500); text-align: left; padding: 1rem 1.25rem;">
-          <div class="l" style="font-size: 0.78rem; font-weight: 700; color: var(--ink-soft); text-transform: uppercase;">Counselor Commissions</div>
-          <div class="n" id="ops-commissions" style="font-size: 1.6rem; font-weight: 800; color: var(--red-700); margin-top: 0.2rem;">€0.00</div>
-          <div class="muted" style="font-size: 0.75rem; margin-top: 0.1rem;">Referrals &amp; counselor payouts</div>
-        </div>
-        <div class="stat-card" style="border-left: 4px solid #0d9488; text-align: left; padding: 1rem 1.25rem;">
-          <div class="l" style="font-size: 0.78rem; font-weight: 700; color: var(--ink-soft); text-transform: uppercase;">Net Operating Profit</div>
-          <div class="n" id="ops-net-profit" style="font-size: 1.6rem; font-weight: 800; color: #0f766e; margin-top: 0.2rem;">€0.00</div>
-          <div class="muted" style="font-size: 0.75rem; margin-top: 0.1rem;">Gross - (Expenses + Commissions)</div>
-        </div>
-      </div>
-
-      <!-- Bento Core Row -->
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem; margin-bottom: 1.5rem;">
-        
-        <!-- Quick Notes Hub Card -->
-        <div class="panel" style="margin: 0; padding: 1.25rem; display: flex; flex-direction: column; justify-content: space-between;">
-          <div>
-            <h3 style="margin: 0 0 0.5rem 0; font-size: 1.1rem; color: var(--blue-900); display: flex; align-items: center; gap: 0.4rem;">
-              📝 Private Operator Notes
-            </h3>
-            <p class="muted" style="font-size: 0.8rem; margin-bottom: 1rem;">
-              Write administrative secrets, verification logs, or high-touch notices. Private to you!
-            </p>
-            <div class="field" style="margin-bottom: 0.75rem;">
-              <label for="ops-notes-student" style="font-size: 0.85rem; font-weight: 700; margin-bottom: 0.3rem; display: block;">Select Student</label>
-              <select id="ops-notes-student" style="width: 100%; padding: 0.4rem 0.6rem; border-radius: 6px; border: 1px solid var(--line); font-size: 0.9rem;">
-                <option value="">-- Choose a student --</option>
-              </select>
+        <div id="panel-ops" class="admin-tab-panel hidden">
+          <div class="acc-page-head">
+            <div>
+              <h2>Revenue Overview &amp; Financial Ledger</h2>
+              <p>Track gross contract fees, deposits collected, managed expenses, advisor commissions, and net profit.</p>
             </div>
-            <div class="field">
-              <label for="ops-notes-text" style="font-size: 0.85rem; font-weight: 700; margin-bottom: 0.3rem; display: block;">Internal Memo / Private Note</label>
-              <textarea id="ops-notes-text" rows="3" placeholder="e.g. Needs Superlegalization in Abuja before September! Embassy visa backlog likely." style="width: 100%; padding: 0.5rem; border-radius: 6px; border: 1px solid var(--line); font-size: 0.85rem; font-family: inherit; line-height: 1.4; resize: none;"></textarea>
+            <div style="display:flex; gap:0.5rem;">
+              <button type="button" id="btn-export-csv" class="btn btn-outline btn-sm">⬇ Export Pipeline CSV</button>
+              <button type="button" id="btn-export-json" class="btn btn-outline btn-sm">⬇ Export JSON</button>
             </div>
           </div>
-          <div style="text-align: right; margin-top: 1rem;">
-            <span id="ops-notes-status" class="muted" style="font-size: 0.8rem; margin-right: 0.5rem;"></span>
-            <button class="btn btn-primary btn-sm" id="btn-ops-save-notes">Save Memo</button>
+          <div class="acc-kpi-grid">
+            <div class="acc-kpi-card"><span class="acc-kpi-label">Gross Contract Fees</span><strong class="acc-kpi-value" id="ops-gross-fees">€0.00</strong></div>
+            <div class="acc-kpi-card"><span class="acc-kpi-label">Deposits Collected</span><strong class="acc-kpi-value" id="ops-deposits-collected">€0.00</strong></div>
+            <div class="acc-kpi-card"><span class="acc-kpi-label">Managed Expenses</span><strong class="acc-kpi-value" id="ops-total-expenses">€0.00</strong></div>
+            <div class="acc-kpi-card"><span class="acc-kpi-label">Advisor Commissions</span><strong class="acc-kpi-value" id="ops-commissions">€0.00</strong></div>
+            <div class="acc-kpi-card"><span class="acc-kpi-label">Projected Net Profit</span><strong class="acc-kpi-value" id="ops-net-profit">€0.00</strong></div>
           </div>
-        </div>
-
-        <!-- Document Legalization Pipeline Hub -->
-        <div class="panel" style="margin: 0; padding: 1.25rem; display: flex; flex-direction: column; justify-content: space-between;">
-          <div>
-            <h3 style="margin: 0 0 0.5rem 0; font-size: 1.1rem; color: var(--blue-900); display: flex; align-items: center; gap: 0.4rem;">
-              🗃️ Legalization Status Checker
-            </h3>
-            <p class="muted" style="font-size: 0.8rem; margin-bottom: 1rem;">
-              Check document legalization tracks. Update states immediately to ensure paper accuracy.
-            </p>
-            <div class="field" style="margin-bottom: 0.75rem;">
-              <label for="ops-legal-student" style="font-size: 0.85rem; font-weight: 700; margin-bottom: 0.3rem; display: block;">Select Student</label>
-              <select id="ops-legal-student" style="width: 100%; padding: 0.4rem 0.6rem; border-radius: 6px; border: 1px solid var(--line); font-size: 0.9rem;">
-                <option value="">-- Choose a student --</option>
-              </select>
-            </div>
-            
-            <div id="ops-legal-docs-list" style="max-height: 140px; overflow-y: auto; border: 1px solid var(--blue-50); border-radius: 6px; padding: 0.4rem;">
-              <div class="muted center py-2" style="font-size: 0.85rem;">Select a student above to inspect paper-trail legalizations.</div>
-            </div>
-          </div>
-          <div style="font-size: 0.75rem; color: var(--ink-soft); margin-top: 0.5rem; border-top: 1px dashed var(--line); padding-top: 0.4rem;">
-            💡 Options: <strong>MFA</strong> (Ministry of Foreign Affairs), <strong>Super</strong> (Embassy Legalization), <strong>Nostrif</strong> (School Recognition).
-          </div>
-        </div>
-
-        <!-- System Diagnostics & Developer Comfort -->
-        <div class="panel" style="margin: 0; padding: 1.25rem; display: flex; flex-direction: column; justify-content: space-between; border: 1px dashed var(--line);">
-          <div>
-            <h3 style="margin: 0 0 0.5rem 0; font-size: 1.1rem; color: var(--blue-900); display: flex; align-items: center; gap: 0.4rem;">
-              💻 Developer & Analyst Station
-            </h3>
-            <p class="muted" style="font-size: 0.8rem; margin-bottom: 0.75rem;">
-              Database health diagnostic markers & clean analytical pipeline telemetry.
-            </p>
-            
-            <div style="background: var(--blue-50); border-radius: 6px; padding: 0.75rem; font-size: 0.8rem; margin-bottom: 1rem;">
-              <div style="display: flex; justify-content: space-between; margin-bottom: 0.4rem;">
-                <span class="muted">Primary Datastore:</span>
-                <span style="font-weight: 700; color: var(--green);">Active (Firebase/LS)</span>
-              </div>
-              <div style="display: flex; justify-content: space-between; margin-bottom: 0.4rem;">
-                <span class="muted">Global Region Tracking:</span>
-                <span style="font-weight: 700; color: var(--blue-700);">Enabled (Multi-Country)</span>
-              </div>
-              <div style="display: flex; justify-content: space-between; margin-bottom: 0.4rem;">
-                <span class="muted">Simulation Latency:</span>
-                <span id="diagnostic-latency" style="font-weight: 700;">250 ms (Avg)</span>
-              </div>
-              <div style="display: flex; justify-content: space-between;">
-                <span class="muted">Storage Health Check:</span>
-                <span style="font-weight: 700; color: var(--green);">OK (No corruption)</span>
+          <div class="grid-2" style="margin-bottom:1rem;">
+            <div class="panel">
+              <h3 style="margin-top:0;">Private Operations Memo</h3>
+              <div class="field"><label>Student Application</label><select id="ops-notes-student"></select></div>
+              <div class="field"><label>Private Admin Notes</label><textarea id="ops-notes-text" rows="3"></textarea></div>
+              <div style="display:flex; align-items:center; gap:0.65rem;">
+                <button type="button" id="btn-ops-save-notes" class="btn btn-primary btn-sm">Save Private Memo</button>
+                <span id="ops-notes-status" style="font-size:0.8rem; font-weight:700;"></span>
               </div>
             </div>
-            
-            <!-- Global nationality table list inside diagnostics -->
-            <h4 style="font-size: 0.85rem; margin-bottom: 0.3rem;">Worldwide Student Locations</h4>
-            <div id="ops-global-distribution" style="font-size: 0.75rem; max-height: 80px; overflow-y: auto;">
-              <div class="muted">No data.</div>
+            <div class="panel">
+              <h3 style="margin-top:0;">Legalization Pipeline &amp; Nationality Mix</h3>
+              <div class="field"><label>Inspect Student Papers</label><select id="ops-legal-student"></select></div>
+              <div id="ops-legal-docs-list" style="margin-bottom:0.85rem;"></div>
+              <div id="ops-global-distribution"></div>
+              <span id="diagnostic-latency" class="hidden"></span>
             </div>
           </div>
-          <div style="text-align: right; margin-top: 1rem; display: flex; justify-content: space-between; align-items: center;">
-            <button class="btn btn-outline btn-sm" id="btn-ops-reseed" style="font-size: 0.75rem; border-color: var(--red-500); color: var(--red-500);">⚠️ Re-seed Demo Data</button>
-            <span class="badge" style="background: rgba(30,142,90,0.15); color: var(--green); font-size: 0.7rem; border-radius: 4px;">● System Healthy</span>
+          <div class="table-wrap">
+            <table class="data">
+              <thead>
+                <tr>
+                  <th>Student</th>
+                  <th>Program</th>
+                  <th style="text-align:right;">Fee</th>
+                  <th style="text-align:right;">Deposits</th>
+                  <th style="text-align:right;">Expenses</th>
+                  <th style="text-align:right;">Balance Due</th>
+                  <th>Commission (€)</th>
+                  <th>Payout</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="ops-budget-body"></tbody>
+            </table>
           </div>
         </div>
-
-      </div>
-
-      <!-- Financial commissions and budgets table list -->
-      <div class="panel" style="margin: 0; padding: 1.25rem;">
-        <h3 style="margin: 0 0 0.5rem 0; font-size: 1.1rem; color: var(--blue-900);">
-          💶 Budget & Consultant Commissions Sheets
-        </h3>
-        <p class="muted" style="font-size: 0.8rem; margin-bottom: 1.2rem;">
-          Assigned student financial plans. Set contract fees, referrers commissions, and track the payouts status dynamically.
-        </p>
-        
-        <div class="table-wrap">
-          <table class="data" style="font-size: 0.85rem;">
-            <thead>
-              <tr>
-                <th>Student</th>
-                <th>Program &amp; Country</th>
-                <th>Contract Fee (€)</th>
-                <th>Deposits Paid (€)</th>
-                <th>Managed Expenses (€)</th>
-                <th>Balance Due (€)</th>
-                <th>Commission (€)</th>
-                <th>Payout Status</th>
-                <th style="width: 140px;">Actions</th>
-              </tr>
-            </thead>
-            <tbody id="ops-budget-body">
-              <tr><td colspan="9" class="muted center">No students available.</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
+      </main>
     </div>
-
   </div>
-</div>
 
-<!-- Application detail modal -->
-<div class="modal-back" id="modal-back">
-  <div class="modal" style="max-width: 780px;">
-    <button class="modal-close" id="modal-close">✕</button>
-    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; border-bottom:2px solid var(--line); padding-bottom:0.75rem; margin-bottom:1rem;">
-      <h2 id="m-title" style="margin:0; color:var(--blue-900);">Application</h2>
-      <div id="m-quick-actions-bar" style="display:flex; gap:0.4rem; flex-wrap:wrap;">
-        <a id="m-wa-btn" target="_blank" class="btn btn-outline btn-sm" style="border-color:#25d366; color:#128c7e; font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:0.25rem;">💬 WhatsApp Candidate</a>
-        <button id="m-email-btn" class="btn btn-outline btn-sm" style="border-color:var(--teal-600); color:var(--teal-700); font-weight:700;">✉️ Dispatch Template Email</button>
-        <button id="m-roadmap-btn" class="btn btn-outline btn-sm" style="border-color:var(--blue-700); color:var(--blue-700); font-weight:700;">🎓 Roadmap Steps</button>
-      </div>
-    </div>
+  <!-- ============================================================
+       ALL MODALS & DRAWERS (Top-level outside panel containers)
+       ============================================================ -->
 
-    <div class="panel" style="box-shadow:none;">
-      <h2 style="font-size:1rem;">Status Control &amp; Counselor Assignment</h2>
-      <div class="form-row">
-        <div class="field">
-          <label for="m-status">Application Status</label>
-          <select id="m-status"></select>
+  <!-- 1. Application Detail Modal -->
+  <div id="modal-back" class="modal-back">
+    <div class="modal" style="width:min(860px, 100%);">
+      <button type="button" id="modal-close" class="modal-close" aria-label="Close">✕</button>
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:1rem; padding-right:1.5rem;">
+        <h2 id="m-title" style="margin:0;">Candidate Dossier</h2>
+        <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+          <a id="m-wa-btn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-emerald btn-sm" style="display:none;">💬 WhatsApp</a>
+          <button type="button" id="m-email-btn" class="btn btn-outline btn-sm">✉️ Email</button>
+          <button type="button" id="m-roadmap-btn" class="btn btn-outline btn-sm">🗺️ 20-Step Roadmap</button>
+          <button type="button" id="m-fin-ledger-btn" class="btn btn-outline btn-sm">💳 Ledger</button>
+          <button type="button" id="m-assign-task" class="btn btn-outline btn-sm">📌 Assign Task</button>
         </div>
-        <div class="field">
-          <label for="m-agent">Assigned Counselor / Agent</label>
-          <select id="m-agent">
-            <option value="">-- Select Counselor / Agent --</option>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:1rem;">
+        <div class="panel" style="margin:0;">
+          <div class="field"><label>Stage / Status</label><select id="m-status"></select></div>
+          <div class="field"><label>Assigned Counselor</label><select id="m-agent"></select></div>
+          <div class="field"><label>Counselor Note</label><textarea id="m-note" rows="3"></textarea></div>
+          <div style="display:flex; align-items:center; gap:0.65rem;">
+            <button type="button" id="m-save" class="btn btn-primary btn-sm">Save &amp; Notify Candidate</button>
+            <span id="m-save-state" style="font-size:0.8rem; font-weight:700;"></span>
+          </div>
+        </div>
+        <div class="panel" style="margin:0;">
+          <h4 style="margin:0 0 0.5rem;">Financial Summary</h4>
+          <dl class="kv" style="margin-bottom:0.75rem;">
+            <dt>Required Deposit</dt><dd id="m-fin-req-deposit" class="acc-num">—</dd>
+            <dt>Deposits Paid</dt><dd id="m-fin-paid-deposit" class="acc-num">—</dd>
+            <dt>Outstanding Due</dt><dd id="m-fin-due-amount" class="acc-num">—</dd>
+            <dt>Due Date</dt><dd id="m-fin-due-date">—</dd>
+          </dl>
+          <button type="button" id="m-quick-fin-ledger-btn" class="btn btn-outline btn-sm">Open Full Financial Ledger</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h4 style="margin:0 0 0.5rem;">Candidate Details</h4>
+        <dl id="m-details" class="kv"></dl>
+      </div>
+
+      <div class="panel">
+        <h4 style="margin:0 0 0.5rem;">Quick Task Assignment</h4>
+        <form id="m-quick-task-form" class="form-row">
+          <input type="text" id="m-quick-task-title" placeholder="Task title..." />
+          <input type="date" id="m-quick-task-duedate" />
+          <select id="m-quick-task-priority">
+            <option value="normal">Normal Priority</option>
+            <option value="high">High Priority</option>
+            <option value="low">Low Priority</option>
           </select>
-        </div>
+          <input type="text" id="m-quick-task-desc" placeholder="Instructions..." />
+          <label style="display:flex; align-items:center; gap:0.4rem; font-size:0.8rem;"><input type="checkbox" id="m-quick-task-notify" checked style="width:auto;" /> Notify via email</label>
+          <button type="submit" id="btn-submit-quick-task" class="btn btn-primary btn-sm">🚀 Assign Task to Student</button>
+        </form>
+        <div id="m-assigned-tasks-list" style="margin-top:0.75rem;"></div>
       </div>
-      <div class="field mb-2">
-        <label for="m-note">Note to Student (shown on dashboard &amp; emailed)</label>
-        <input type="text" id="m-note" maxlength="500" placeholder="e.g. Please upload a certified English or Czech transcript scan">
-      </div>
-      <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
-        <button class="btn btn-primary btn-sm" id="m-save">Save Status &amp; Update Counselor</button>
-        <button class="btn btn-outline btn-sm" id="m-fin-ledger-btn" style="border-color:#16a34a; color:#15803d; font-weight:700;">💳 Manage Financial Ledger</button>
-        <button class="btn btn-outline btn-sm" id="m-assign-task" style="border-color:var(--blue-700); color:var(--blue-700); font-weight:700;">📌 Assign Task</button>
-        <span id="m-save-state" class="muted" style="font-size:.85rem;"></span>
+
+      <div class="panel" style="margin-bottom:0;">
+        <h4 style="margin:0 0 0.5rem;">Uploaded Documents</h4>
+        <ul id="m-docs" class="doc-list"></ul>
       </div>
     </div>
+  </div>
 
-    <div class="panel" style="box-shadow:none;">
-      <h2 style="font-size:1rem;">Applicant Details</h2>
-      <dl class="kv" id="m-details"></dl>
-    </div>
-
-    <!-- Quick Financial Overview Card inside Application Details Modal -->
-    <div class="panel" style="box-shadow:none; background:#f8fafc; border:1px solid var(--line); border-radius:8px; margin-bottom:1rem; padding:1rem;">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.75rem;">
-        <h2 style="font-size:1rem; margin:0; color:var(--blue-900);">💳 Assigned Deposit &amp; Payment Due Overview</h2>
-        <button type="button" class="btn btn-outline btn-sm" id="m-quick-fin-ledger-btn" style="border-color:#16a34a; color:#15803d; font-weight:700;">⚙️ Open Financial Ledger</button>
-      </div>
-      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap:0.75rem; text-align:center;">
-        <div style="background:#fff; border:1px solid var(--line); padding:0.5rem; border-radius:6px;">
-          <div style="font-size:0.72rem; text-transform:uppercase; font-weight:700; color:var(--blue-800);">Required Deposit</div>
-          <div id="m-fin-req-deposit" style="font-size:1.1rem; font-weight:800; color:var(--blue-900);">€500.00</div>
-        </div>
-        <div style="background:#f0fdf4; border:1px solid #bbf7d0; padding:0.5rem; border-radius:6px;">
-          <div style="font-size:0.72rem; text-transform:uppercase; font-weight:700; color:#166534;">Deposits Paid</div>
-          <div id="m-fin-paid-deposit" style="font-size:1.1rem; font-weight:800; color:#15803d;">€0.00</div>
-        </div>
-        <div style="background:#fef2f2; border:1px solid #fecaca; padding:0.5rem; border-radius:6px;">
-          <div style="font-size:0.72rem; text-transform:uppercase; font-weight:700; color:#991b1b;">Remaining Due</div>
-          <div id="m-fin-due-amount" style="font-size:1.1rem; font-weight:800; color:#dc2626;">€0.00</div>
-        </div>
-        <div style="background:#fff7ed; border:1px solid #fed7aa; padding:0.5rem; border-radius:6px;">
-          <div style="font-size:0.72rem; text-transform:uppercase; font-weight:700; color:#9a3412;">Payment Due Date</div>
-          <div id="m-fin-due-date" style="font-size:0.95rem; font-weight:700; color:#c2410c;">Not set</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Quick Assign Required Task to Student Panel -->
-    <div class="panel" style="box-shadow:none; background:#f0f7ff; border:1px solid #bae6fd; border-radius:8px; margin-bottom:1rem; padding:1rem;">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.75rem;">
-        <h2 style="font-size:1rem; margin:0; color:#0369a1;">📝 Assign Task to Complete for Student</h2>
-        <span class="badge" style="background:#e0f2fe; color:#0284c7; font-weight:700;">User Checklist Sync</span>
-      </div>
-      <form id="m-quick-task-form">
-        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap:0.75rem; margin-bottom:0.75rem;">
-          <div class="field" style="grid-column: span 2;">
-            <label style="font-weight:700; font-size:0.8rem; display:block; margin-bottom:0.2rem;">Task Title / Action Item</label>
-            <input type="text" id="m-quick-task-title" required placeholder="e.g. Pay Initial Deposit (€500) / Upload Sworn Translation of Diploma" style="width:100%; font-size:0.85rem; padding:0.4rem; border-radius:6px; border:1px solid var(--line);">
-          </div>
+  <!-- 2. Create / Edit User Modal -->
+  <div id="modal-create-user" class="modal-back">
+    <div class="modal" style="width:min(540px, 100%);">
+      <button type="button" id="btn-close-create-user-modal" class="modal-close">✕</button>
+      <h2 id="create-user-modal-title" style="margin-top:0;">User Account</h2>
+      <form id="form-create-user">
+        <input type="hidden" id="cu-id" />
+        <div class="field"><label>Full Name</label><input type="text" id="cu-fullname" required /></div>
+        <div class="field"><label>Email Address</label><input type="email" id="cu-email" required /></div>
+        <div class="field"><label>Phone</label><input type="text" id="cu-phone" /></div>
+        <div class="form-row">
           <div class="field">
-            <label style="font-weight:700; font-size:0.8rem; display:block; margin-bottom:0.2rem;">Due Date</label>
-            <input type="date" id="m-quick-task-duedate" style="width:100%; font-size:0.85rem; padding:0.4rem; border-radius:6px; border:1px solid var(--line);">
-          </div>
-          <div class="field">
-            <label style="font-weight:700; font-size:0.8rem; display:block; margin-bottom:0.2rem;">Priority</label>
-            <select id="m-quick-task-priority" style="width:100%; font-size:0.85rem; padding:0.4rem; border-radius:6px; border:1px solid var(--line); background:#fff;">
-              <option value="high">🚨 High Priority</option>
-              <option value="normal" selected>🔵 Normal Priority</option>
-              <option value="low">🟢 Low Priority</option>
+            <label>Role</label>
+            <select id="cu-role">
+              <option value="student">Student</option>
+              <option value="counselor">Counselor</option>
+              <option value="admission_officer">Admission Officer</option>
+              <option value="finance_manager">Finance Manager</option>
+              <option value="admin">Admin</option>
+              <option value="super_admin">Super Admin</option>
             </select>
           </div>
+          <div class="field"><label>Assigned Counselor</label><select id="cu-agent"></select></div>
         </div>
-        <div class="field" style="margin-bottom:0.75rem;">
-          <label style="font-weight:700; font-size:0.8rem; display:block; margin-bottom:0.2rem;">Instructions for Student</label>
-          <textarea id="m-quick-task-desc" rows="2" placeholder="Provide step-by-step guidance for the candidate..." style="width:100%; font-size:0.85rem; padding:0.4rem; border-radius:6px; border:1px solid var(--line); font-family:inherit;"></textarea>
-        </div>
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <label style="font-size:0.8rem; color:#0369a1; font-weight:600; cursor:pointer;">
-            <input type="checkbox" id="m-quick-task-notify" checked style="accent-color:var(--blue-700);"> 📧 Dispatch instant email alert to student
-          </label>
-          <button type="submit" class="btn btn-primary btn-sm" id="btn-submit-quick-task">🚀 Assign Task to Student</button>
+        <div id="cu-msg" style="font-size:0.82rem; font-weight:700; margin-bottom:0.5rem;"></div>
+        <div style="display:flex; justify-content:flex-end; gap:0.5rem;">
+          <button type="button" id="btn-cancel-create-user" class="btn btn-outline btn-sm">Cancel</button>
+          <button type="submit" id="btn-save-create-user" class="btn btn-primary btn-sm">Save User</button>
         </div>
       </form>
-
-      <!-- Active Assigned Student Tasks List -->
-      <div style="margin-top:1rem; border-top:1px dashed #bae6fd; padding-top:0.75rem;">
-        <h3 style="font-size:0.88rem; color:#0369a1; margin-top:0; margin-bottom:0.5rem;">📋 Currently Assigned Tasks for this Candidate</h3>
-        <div id="m-assigned-tasks-list" style="max-height:160px; overflow-y:auto;">
-          <div class="muted center py-2">Loading tasks...</div>
-        </div>
-      </div>
-    </div>
-
-    <div class="panel" style="box-shadow:none;margin-bottom:0;">
-      <h2 style="font-size:1rem;">Documents &amp; Verification Vault</h2>
-      <ul class="doc-list" id="m-docs"><li class="muted">Loading...</li></ul>
     </div>
   </div>
-</div>
 
-<!-- Create User Modal -->
-<div class="modal-back" id="modal-create-user">
-  <div class="modal" style="max-width: 520px;">
-    <button class="modal-close" id="btn-close-create-user-modal">✕</button>
-    <h2 id="create-user-modal-title">➕ Create New User / Staff Account</h2>
-    <p class="muted" style="margin-top: -0.25rem; margin-bottom: 1rem; font-size: 0.85rem;">Register a new student, counselor, officer, or admin in Czech Bridge platform.</p>
-    
-    <form id="form-create-user">
-      <input type="hidden" id="cu-id" value="">
-      <div style="margin-bottom: 0.85rem;">
-        <label style="display: block; font-weight: 700; font-size: 0.85rem; margin-bottom: 0.25rem;">Full Name *</label>
-        <input type="text" id="cu-fullname" placeholder="e.g. Marie Novakova" required style="width: 100%; padding: 0.5rem; border: 1px solid var(--line); border-radius: 6px;">
-      </div>
-
-      <div style="margin-bottom: 0.85rem;">
-        <label style="display: block; font-weight: 700; font-size: 0.85rem; margin-bottom: 0.25rem;">Email Address *</label>
-        <input type="email" id="cu-email" placeholder="e.g. marie@studywithczechbridge.com" required style="width: 100%; padding: 0.5rem; border: 1px solid var(--line); border-radius: 6px;">
-      </div>
-
-      <div style="margin-bottom: 0.85rem;">
-        <label style="display: block; font-weight: 700; font-size: 0.85rem; margin-bottom: 0.25rem;">Phone Number</label>
-        <input type="text" id="cu-phone" placeholder="e.g. +420 771 234 567" style="width: 100%; padding: 0.5rem; border: 1px solid var(--line); border-radius: 6px;">
-      </div>
-
-      <div style="margin-bottom: 0.85rem;">
-        <label style="display: block; font-weight: 700; font-size: 0.85rem; margin-bottom: 0.25rem;">Platform Role *</label>
-        <select id="cu-role" required style="width: 100%; padding: 0.5rem; border: 1px solid var(--line); border-radius: 6px; font-weight: 600;">
-          <option value="student">🎓 Student</option>
-          <option value="counselor">🧭 Counselor / Brno Advisor</option>
-          <option value="admission_officer">🎓 Admission Officer</option>
-          <option value="finance_manager">💳 Finance Manager</option>
-          <option value="admin">🛡️ Admin</option>
-          <option value="super_admin">👑 Super Admin</option>
-        </select>
-      </div>
-
-      <div id="cu-agent-container" style="margin-bottom: 1.25rem;">
-        <label style="display: block; font-weight: 700; font-size: 0.85rem; margin-bottom: 0.25rem;">Assigned Staff Counselor (Optional)</label>
-        <select id="cu-agent" style="width: 100%; padding: 0.5rem; border: 1px solid var(--line); border-radius: 6px;">
-          <option value="">-- None Assigned --</option>
-        </select>
-      </div>
-
-      <div id="cu-msg" style="margin-bottom: 0.85rem; font-weight: 700; font-size: 0.88rem;"></div>
-
-      <div style="display: flex; justify-content: flex-end; gap: 0.5rem;">
-        <button type="button" class="btn btn-outline" id="btn-cancel-create-user">Cancel</button>
-        <button type="submit" class="btn btn-primary" id="btn-save-create-user">💾 Create User Account</button>
-      </div>
-    </form>
-  </div>
-</div>
-
-<!-- User Document Vault Modal -->
-<div class="modal-back" id="user-docs-modal">
-  <div class="modal" style="max-width: 680px;">
-    <button class="modal-close" id="user-docs-close">✕</button>
-    <h2 id="ud-title">📄 User Document Vault</h2>
-    <p id="ud-subtitle" class="muted" style="margin-top:-0.3rem; margin-bottom:1.2rem; font-size:0.88rem;"></p>
-
-    <div class="table-wrap mb-2">
-      <table class="data">
-        <thead>
-          <tr>
-            <th>Document Category</th><th>File Name</th><th>Uploaded / Assigned</th><th>Legalization</th><th>Action</th>
-          </tr>
-        </thead>
-        <tbody id="ud-list-body">
-          <tr><td colspan="5" class="muted">Loading documents...</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-</div>
-
-<!-- Candidate Financial Ledger & Expense Management Modal -->
-<div class="modal-back" id="financial-ledger-modal" style="display:none; z-index: 2100;">
-  <div class="modal" style="max-width: 860px; width: 95%; max-height: 90vh; overflow-y: auto;">
-    <button class="modal-close" id="fin-modal-close">✕</button>
-    <div style="border-bottom: 2px solid var(--line); padding-bottom: 0.75rem; margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
-      <div>
-        <h2 id="fin-modal-student-name" style="margin:0; color:var(--blue-900);">💳 Candidate Financial Ledger &amp; Deposit Management</h2>
-        <p id="fin-modal-student-info" class="muted" style="margin: 0.2rem 0 0 0; font-size:0.85rem;">Assign deposit requirement, set payment due dates, record student deposits, and log managed expenses.</p>
-      </div>
-      <span id="fin-modal-app-id" class="badge" style="background:var(--blue-50); color:var(--blue-800); font-weight:700;">App ID</span>
-    </div>
-
-    <input type="hidden" id="fin-modal-target-appid">
-
-    <!-- Top Fee Settings & Deposit Assignment Form -->
-    <div style="background:#f8fafc; border:1px solid var(--line); border-radius:8px; padding:1rem; margin-bottom:1.25rem;">
-      <h3 style="margin-top:0; margin-bottom:0.75rem; font-size:0.95rem; color:var(--blue-900);">⚙️ Contract Package, Deposit Assignment &amp; Payment Due Settings</h3>
-      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap:1rem; margin-bottom:0.75rem;">
-        <div class="field">
-          <label style="font-weight:700; font-size:0.82rem;">Agreed Contract Fee (€)</label>
-          <input type="number" id="fin-input-service-fee" placeholder="1200" style="padding:0.4rem; border-radius:6px; border:1px solid var(--line);">
-        </div>
-        <div class="field">
-          <label style="font-weight:700; font-size:0.82rem; color:#15803d;">Required Deposit (€)</label>
-          <input type="number" id="fin-input-required-deposit" placeholder="500" value="500" style="padding:0.4rem; border-radius:6px; border:1px solid #bbf7d0; background:#f0fdf4; font-weight:700;">
-        </div>
-        <div class="field">
-          <label style="font-weight:700; font-size:0.82rem; color:#b91c1c;">Assigned Due Amount (€)</label>
-          <input type="number" id="fin-input-due-amount" placeholder="0 (auto-calc if empty)" style="padding:0.4rem; border-radius:6px; border:1px solid #fecaca; background:#fef2f2; font-weight:700;">
-        </div>
-        <div class="field">
-          <label style="font-weight:700; font-size:0.82rem; color:#c2410c;">Payment Due Date</label>
-          <input type="date" id="fin-input-due-date" style="padding:0.4rem; border-radius:6px; border:1px solid #fed7aa; background:#fff7ed; font-weight:700;">
-        </div>
-      </div>
-
-      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap:1rem; align-items:center;">
-        <div class="field">
-          <label style="font-weight:700; font-size:0.82rem;">Deposit / Payment Status</label>
-          <select id="fin-input-deposit-status" style="padding:0.4rem; border-radius:6px; border:1px solid var(--line); font-weight:700;">
-            <option value="Pending Deposit">⏳ Pending Deposit</option>
-            <option value="Deposit Paid">✅ Deposit Paid</option>
-            <option value="Partially Paid">🟡 Partially Paid</option>
-            <option value="Fully Settled">🟢 Fully Settled</option>
-          </select>
-        </div>
-        <div class="field">
-          <label style="font-weight:700; font-size:0.82rem;">Counselor Commission (€)</label>
-          <input type="number" id="fin-input-commission" placeholder="300" style="padding:0.4rem; border-radius:6px; border:1px solid var(--line);">
-        </div>
-        <div class="field">
-          <label style="font-weight:700; font-size:0.82rem;">Commission Payout Status</label>
-          <select id="fin-input-payout-status" style="padding:0.4rem; border-radius:6px; border:1px solid var(--line); font-weight:700;">
-            <option value="Pending">Pending</option>
-            <option value="Paid">Paid</option>
-          </select>
-        </div>
-        <div class="field" style="display:flex; align-items:flex-end;">
-          <button type="button" class="btn btn-outline btn-sm" id="btn-send-deposit-alert" style="width:100%; border-color:#0284c7; color:#0369a1; font-weight:700; padding:0.5rem;">
-            📧 Dispatch Deposit Alert Email
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Live Totals Summary Strip -->
-    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap:0.75rem; margin-bottom:1.25rem; text-align:center;">
-      <div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:6px; padding:0.6rem;">
-        <div style="font-size:0.72rem; text-transform:uppercase; font-weight:700; color:#166534;">Total Deposits Received</div>
-        <div id="fin-calc-deposits" style="font-size:1.2rem; font-weight:800; color:#15803d;">€0.00</div>
-      </div>
-      <div style="background:#fff7ed; border:1px solid #fed7aa; border-radius:6px; padding:0.6rem;">
-        <div style="font-size:0.72rem; text-transform:uppercase; font-weight:700; color:#9a3412;">Total Managed Expenses</div>
-        <div id="fin-calc-expenses" style="font-size:1.2rem; font-weight:800; color:#c2410c;">€0.00</div>
-      </div>
-      <div style="background:#fef2f2; border:1px solid #fecaca; border-radius:6px; padding:0.6rem;">
-        <div style="font-size:0.72rem; text-transform:uppercase; font-weight:700; color:#991b1b;">Outstanding Balance</div>
-        <div id="fin-calc-balance" style="font-size:1.2rem; font-weight:800; color:#dc2626;">€0.00</div>
-      </div>
-    </div>
-
-    <!-- Deposit Management Section -->
-    <div style="border:1px solid var(--line); border-radius:8px; padding:1rem; margin-bottom:1.25rem;">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
-        <h3 style="margin:0; font-size:0.95rem; color:var(--blue-900);">📥 Student Deposit Payments</h3>
-        <button type="button" class="btn btn-outline btn-sm" id="btn-add-deposit-row" style="font-size:0.8rem; border-color:var(--green); color:var(--green);">+ Add Deposit Record</button>
-      </div>
-
-      <!-- Quick Add Deposit Inline Form -->
-      <div id="fin-add-deposit-box" style="display:none; background:#f0fdf4; border:1px solid #bbf7d0; border-radius:6px; padding:0.75rem; margin-bottom:0.75rem;">
-        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap:0.5rem; margin-bottom:0.5rem;">
-          <div><label style="font-size:0.75rem; font-weight:700;">Date</label><input type="date" id="dep-add-date" style="width:100%; font-size:0.8rem; padding:0.3rem;"></div>
-          <div><label style="font-size:0.75rem; font-weight:700;">Description</label><input type="text" id="dep-add-desc" placeholder="Initial Deposit" style="width:100%; font-size:0.8rem; padding:0.3rem;"></div>
-          <div><label style="font-size:0.75rem; font-weight:700;">Amount (€)</label><input type="number" id="dep-add-amount" placeholder="500" style="width:100%; font-size:0.8rem; padding:0.3rem;"></div>
-          <div><label style="font-size:0.75rem; font-weight:700;">Method</label><input type="text" id="dep-add-method" placeholder="Bank Transfer" style="width:100%; font-size:0.8rem; padding:0.3rem;"></div>
-          <div><label style="font-size:0.75rem; font-weight:700;">Ref #</label><input type="text" id="dep-add-ref" placeholder="TXN99102" style="width:100%; font-size:0.8rem; padding:0.3rem;"></div>
-          <div>
-            <label style="font-size:0.75rem; font-weight:700;">Status</label>
-            <select id="dep-add-status" style="width:100%; font-size:0.8rem; padding:0.3rem;">
-              <option value="Verified">Verified</option>
-              <option value="Pending Verification">Pending</option>
-            </select>
-          </div>
-        </div>
-        <div style="display:flex; gap:0.5rem; justify-content:flex-end;">
-          <button type="button" class="btn btn-outline btn-sm" id="btn-cancel-add-deposit">Cancel</button>
-          <button type="button" class="btn btn-primary btn-sm" id="btn-save-add-deposit">Confirm &amp; Add</button>
-        </div>
-      </div>
-
-      <div style="max-height:180px; overflow-y:auto;">
-        <table class="data-table" style="width:100%; font-size:0.82rem;">
-          <thead>
-            <tr>
-              <th>Date</th><th>Description</th><th>Method / Ref</th><th style="text-align:right;">Amount</th><th>Status</th><th>Action</th>
-            </tr>
-          </thead>
-          <tbody id="fin-modal-deposits-tbody">
-            <tr><td colspan="6" class="muted center">No deposits recorded.</td></tr>
-          </tbody>
+  <!-- 3. User Document Vault Modal -->
+  <div id="user-docs-modal" class="modal-back">
+    <div class="modal" style="width:min(760px, 100%);">
+      <button type="button" id="user-docs-close" class="modal-close">✕</button>
+      <h2 id="ud-title" style="margin-top:0;">User Document Vault</h2>
+      <p id="ud-subtitle" class="muted" style="font-size:0.82rem;"></p>
+      <div class="table-wrap">
+        <table class="data">
+          <thead><tr><th>Doc Type</th><th>File</th><th>Date</th><th>Legalization</th><th>Download</th></tr></thead>
+          <tbody id="ud-list-body"></tbody>
         </table>
       </div>
     </div>
+  </div>
 
-    <!-- Managed Expenses Section -->
-    <div style="border:1px solid var(--line); border-radius:8px; padding:1rem; margin-bottom:1.25rem;">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
-        <h3 style="margin:0; font-size:0.95rem; color:var(--blue-900);">📤 Managed Official Expenses &amp; Fees</h3>
-        <button type="button" class="btn btn-outline btn-sm" id="btn-add-expense-row" style="font-size:0.8rem; border-color:var(--gold); color:#9a6d00;">+ Add Managed Expense</button>
+  <!-- 4. Financial Ledger Modal -->
+  <div id="financial-ledger-modal" class="modal-back">
+    <div class="modal" style="width:min(880px, 100%);">
+      <button type="button" id="fin-modal-close" class="modal-close">✕</button>
+      <h2 id="fin-modal-student-name" style="margin:0;">Financial Ledger</h2>
+      <p id="fin-modal-student-info" class="muted" style="font-size:0.82rem; margin:0.25rem 0 0.75rem;"></p>
+      <input type="hidden" id="fin-modal-target-appid" />
+      <span id="fin-modal-app-id" class="hidden"></span>
+
+      <div class="form-row">
+        <div class="field"><label>Contract Fee (€)</label><input type="number" id="fin-input-service-fee" /></div>
+        <div class="field"><label>Required Deposit (€)</label><input type="number" id="fin-input-required-deposit" /></div>
+        <div class="field"><label>Custom Due Override (€)</label><input type="number" id="fin-input-due-amount" /></div>
+        <div class="field"><label>Due Date</label><input type="date" id="fin-input-due-date" /></div>
+        <div class="field">
+          <label>Deposit Status</label>
+          <select id="fin-input-deposit-status">
+            <option value="Pending Deposit">Pending Deposit</option>
+            <option value="Partial Deposit Paid">Partial Deposit Paid</option>
+            <option value="Verified Paid">Verified Paid</option>
+          </select>
+        </div>
+        <div class="field"><label>Advisor Commission (€)</label><input type="number" id="fin-input-commission" /></div>
+        <div class="field">
+          <label>Payout Status</label>
+          <select id="fin-input-payout-status"><option value="Pending">Pending</option><option value="Paid">Paid</option></select>
+        </div>
       </div>
 
-      <!-- Quick Add Expense Inline Form -->
-      <div id="fin-add-expense-box" style="display:none; background:#fff7ed; border:1px solid #fed7aa; border-radius:6px; padding:0.75rem; margin-bottom:0.75rem;">
-        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap:0.5rem; margin-bottom:0.5rem;">
-          <div><label style="font-size:0.75rem; font-weight:700;">Date</label><input type="date" id="exp-add-date" style="width:100%; font-size:0.8rem; padding:0.3rem;"></div>
-          <div>
-            <label style="font-size:0.75rem; font-weight:700;">Category</label>
-            <select id="exp-add-category" style="width:100%; font-size:0.8rem; padding:0.3rem;">
-              <option value="University Application Processing Fee">University Application Processing Fee</option>
-              <option value="Sworn Czech Translation">Sworn Czech Translation</option>
-              <option value="MFA / Superlegalization Fee">MFA / Superlegalization Fee</option>
-              <option value="Nostrification Fee">Nostrification Fee</option>
-              <option value="Embassy / Visa Fee">Embassy / Visa Fee</option>
-              <option value="VFS Biometrics Fee">VFS Biometrics Fee</option>
-              <option value="Housing Certificate Deposit">Housing Certificate Deposit</option>
-              <option value="Other Official Expense">Other Expense</option>
-            </select>
+      <div class="acc-kpi-grid" style="margin-top:0.5rem;">
+        <div class="acc-kpi-card"><span class="acc-kpi-label">Deposits Recorded</span><strong class="acc-kpi-value" id="fin-calc-deposits">€0.00</strong></div>
+        <div class="acc-kpi-card"><span class="acc-kpi-label">Managed Expenses</span><strong class="acc-kpi-value" id="fin-calc-expenses">€0.00</strong></div>
+        <div class="acc-kpi-card"><span class="acc-kpi-label">Remaining Balance</span><strong class="acc-kpi-value" id="fin-calc-balance">€0.00</strong></div>
+      </div>
+
+      <div class="panel">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
+          <strong>Deposits History</strong>
+          <button type="button" id="btn-add-deposit-row" class="btn btn-outline btn-xs">+ Add Deposit Record</button>
+        </div>
+        <div id="fin-add-deposit-box" class="panel" style="display:none;">
+          <div class="form-row">
+            <input type="date" id="dep-add-date" />
+            <input type="text" id="dep-add-desc" placeholder="Description" />
+            <input type="number" id="dep-add-amount" placeholder="Amount €" />
+            <input type="text" id="dep-add-method" placeholder="Method" />
+            <input type="text" id="dep-add-ref" placeholder="Reference" />
+            <select id="dep-add-status"><option value="Verified">Verified</option><option value="Pending">Pending</option></select>
           </div>
-          <div><label style="font-size:0.75rem; font-weight:700;">Amount (€)</label><input type="number" id="exp-add-amount" placeholder="50" style="width:100%; font-size:0.8rem; padding:0.3rem;"></div>
-          <div>
-            <label style="font-size:0.75rem; font-weight:700;">Paid By</label>
-            <select id="exp-add-paidby" style="width:100%; font-size:0.8rem; padding:0.3rem;">
-              <option value="Agency">Agency (Included)</option>
-              <option value="Candidate">Candidate Direct</option>
-            </select>
+          <div style="display:flex; gap:0.5rem; margin-top:0.5rem;">
+            <button type="button" id="btn-save-add-deposit" class="btn btn-primary btn-xs">Add</button>
+            <button type="button" id="btn-cancel-add-deposit" class="btn btn-outline btn-xs">Cancel</button>
           </div>
-          <div><label style="font-size:0.75rem; font-weight:700;">Notes / Details</label><input type="text" id="exp-add-notes" placeholder="Details..." style="width:100%; font-size:0.8rem; padding:0.3rem;"></div>
         </div>
-        <div style="display:flex; gap:0.5rem; justify-content:flex-end;">
-          <button type="button" class="btn btn-outline btn-sm" id="btn-cancel-add-expense">Cancel</button>
-          <button type="button" class="btn btn-primary btn-sm" id="btn-save-add-expense">Confirm &amp; Add Expense</button>
-        </div>
+        <div class="table-wrap"><table class="data"><thead><tr><th>Date</th><th>Description</th><th>Method</th><th>Amount</th><th>Status</th><th></th></tr></thead><tbody id="fin-modal-deposits-tbody"></tbody></table></div>
       </div>
 
-      <div style="max-height:180px; overflow-y:auto;">
-        <table class="data-table" style="width:100%; font-size:0.82rem;">
-          <thead>
-            <tr>
-              <th>Date</th><th>Category</th><th>Notes</th><th style="text-align:right;">Amount</th><th>Paid By</th><th>Action</th>
-            </tr>
-          </thead>
-          <tbody id="fin-modal-expenses-tbody">
-            <tr><td colspan="6" class="muted center">No managed expenses.</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--line); padding-top:1rem;">
-      <span id="fin-modal-save-status" class="muted" style="font-size:0.85rem; font-weight:700;"></span>
-      <div style="display:flex; gap:0.5rem;">
-        <button class="btn btn-outline btn-sm" id="btn-close-fin-modal">Cancel</button>
-        <button class="btn btn-primary btn-sm" id="btn-save-fin-ledger" style="font-weight:800; padding:0.5rem 1.25rem;">💾 Save Financial Ledger</button>
-      </div>
-    </div>
-  </div>
-</div>
-
-
-
-<!-- Modal 1: Add / Edit Counselor Profile -->
-<div class="modal-backdrop hidden" id="modal-counselor-profile" style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(15,23,42,0.6); backdrop-filter:blur(4px); z-index:9000; display:flex; justify-content:center; align-items:center; padding:1rem;">
-  <div class="modal-box" style="background:#ffffff; border-radius:12px; width:100%; max-width:580px; padding:1.5rem; box-shadow:0 10px 30px rgba(0,0,0,0.2); border:1px solid var(--line);">
-    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--line); padding-bottom:0.75rem; margin-bottom:1.25rem;">
-      <h3 style="margin:0; color:var(--blue-900); font-size:1.2rem; font-weight:800;" id="counselor-modal-title">👨‍💼 Register / Edit Counselor</h3>
-      <button type="button" class="btn btn-outline btn-sm" id="btn-close-counselor-modal" style="border:none; font-size:1.2rem; padding:0 0.4rem;">✕</button>
-    </div>
-
-    <form id="form-counselor-profile">
-      <input type="hidden" id="counselor-modal-id">
-      
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.88rem; margin-bottom:0.88rem;">
-        <div>
-          <label style="font-weight:700; font-size:0.82rem; color:var(--blue-900);">Full Name *</label>
-          <input type="text" id="counselor-modal-name" required placeholder="Dr. Jan Novák" style="width:100%; padding:0.45rem; border-radius:6px; border:1px solid var(--line); font-size:0.88rem;">
+      <div class="panel">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
+          <strong>Managed Expenses</strong>
+          <button type="button" id="btn-add-expense-row" class="btn btn-outline btn-xs">+ Add Managed Expense</button>
         </div>
-        <div>
-          <label style="font-weight:700; font-size:0.82rem; color:var(--blue-900);">Email Address *</label>
-          <input type="email" id="counselor-modal-email" required placeholder="counselor@studywithczechbridge.com" style="width:100%; padding:0.45rem; border-radius:6px; border:1px solid var(--line); font-size:0.88rem;">
+        <div id="fin-add-expense-box" class="panel" style="display:none;">
+          <div class="form-row">
+            <input type="date" id="exp-add-date" />
+            <input type="text" id="exp-add-category" placeholder="Category (Translation, Apostille...)" />
+            <input type="number" id="exp-add-amount" placeholder="Amount €" />
+            <select id="exp-add-paidby"><option value="Agency">Agency</option><option value="Student">Student</option></select>
+            <input type="text" id="exp-add-notes" placeholder="Notes" />
+          </div>
+          <div style="display:flex; gap:0.5rem; margin-top:0.5rem;">
+            <button type="button" id="btn-save-add-expense" class="btn btn-primary btn-xs">Add</button>
+            <button type="button" id="btn-cancel-add-expense" class="btn btn-outline btn-xs">Cancel</button>
+          </div>
         </div>
+        <div class="table-wrap"><table class="data"><thead><tr><th>Date</th><th>Category</th><th>Notes</th><th>Amount</th><th>Paid By</th><th></th></tr></thead><tbody id="fin-modal-expenses-tbody"></tbody></table></div>
       </div>
 
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.88rem; margin-bottom:0.88rem;">
-        <div>
-          <label style="font-weight:700; font-size:0.82rem; color:var(--blue-900);">Phone / WhatsApp</label>
-          <input type="text" id="counselor-modal-phone" placeholder="+420 777 123 456" style="width:100%; padding:0.45rem; border-radius:6px; border:1px solid var(--line); font-size:0.88rem;">
-        </div>
-        <div>
-          <label style="font-weight:700; font-size:0.82rem; color:var(--blue-900);">Country / Track Specialization</label>
-          <select id="counselor-modal-track" style="width:100%; padding:0.45rem; border-radius:6px; border:1px solid var(--line); font-size:0.88rem; font-weight:600;">
-            <option value="🇨🇿 Czech Republic (Nostrification & Visa)">🇨🇿 Czech Republic (20 Steps)</option>
-            <option value="🇩🇪 Germany (Uni-Assist & Anabin)">🇩🇪 Germany Track</option>
-            <option value="🇦🇹 Austria (Zulassungsbescheid)">🇦🇹 Austria Track</option>
-            <option value="🇮🇹 Italy (Universitaly & CIMEA)">🇮🇹 Italy Track</option>
-            <option value="🇬🇧 United Kingdom (CAS & Visa)">🇬🇧 United Kingdom Track</option>
-            <option value="🇨🇦 Canada (DLI & PAL)">🇨🇦 Canada Track</option>
-            <option value="🌐 Global Multi-Country Expert">🌐 Global Multi-Country</option>
-          </select>
-        </div>
-      </div>
-
-      <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:0.75rem; margin-bottom:0.88rem;">
-        <div>
-          <label style="font-weight:700; font-size:0.82rem; color:var(--blue-900);">Default Commission (€)</label>
-          <input type="number" id="counselor-modal-commission" placeholder="300" value="300" style="width:100%; padding:0.45rem; border-radius:6px; border:1px solid var(--line); font-size:0.88rem;">
-        </div>
-        <div>
-          <label style="font-weight:700; font-size:0.82rem; color:var(--blue-900);">Max Capacity</label>
-          <input type="number" id="counselor-modal-capacity" placeholder="15" value="15" style="width:100%; padding:0.45rem; border-radius:6px; border:1px solid var(--line); font-size:0.88rem;">
-        </div>
-        <div>
-          <label style="font-weight:700; font-size:0.82rem; color:var(--blue-900);">Status</label>
-          <select id="counselor-modal-status" style="width:100%; padding:0.45rem; border-radius:6px; border:1px solid var(--line); font-size:0.88rem; font-weight:600;">
-            <option value="Active">🟢 Active</option>
-            <option value="On Leave">🟡 On Leave</option>
-            <option value="Inactive">🔴 Inactive</option>
-          </select>
-        </div>
-      </div>
-
-      <div style="margin-bottom:1.25rem;">
-        <label style="font-weight:700; font-size:0.82rem; color:var(--blue-900);">Specialization Notes / Bio</label>
-        <textarea id="counselor-modal-notes" rows="2" placeholder="e.g. Expert in Brno University nostrification and Prague embassy visa interview prep..." style="width:100%; padding:0.45rem; border-radius:6px; border:1px solid var(--line); font-size:0.85rem;"></textarea>
-      </div>
-
-      <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--line); padding-top:1rem;">
-        <span id="counselor-modal-msg" class="muted" style="font-size:0.82rem; font-weight:700;"></span>
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+        <span id="fin-modal-save-status" style="font-size:0.82rem; font-weight:700;"></span>
         <div style="display:flex; gap:0.5rem;">
-          <button type="button" class="btn btn-outline btn-sm" id="btn-cancel-counselor-modal">Cancel</button>
-          <button type="submit" class="btn btn-primary btn-sm" style="font-weight:700; padding:0.5rem 1.25rem;">💾 Save Counselor Profile</button>
+          <button type="button" id="btn-send-deposit-alert" class="btn btn-outline btn-sm">📧 Dispatch Deposit Alert Email</button>
+          <button type="button" id="btn-close-fin-modal" class="btn btn-outline btn-sm">Close</button>
+          <button type="button" id="btn-save-fin-ledger" class="btn btn-primary btn-sm">💾 Save Financial Ledger</button>
         </div>
       </div>
-    </form>
-  </div>
-</div>
-
-<!-- Modal 2: Counselor Broadcast Email Dispatcher -->
-<div class="modal-backdrop hidden" id="modal-counselor-broadcast" style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(15,23,42,0.6); backdrop-filter:blur(4px); z-index:9000; display:flex; justify-content:center; align-items:center; padding:1rem;">
-  <div class="modal-box" style="background:#ffffff; border-radius:12px; width:100%; max-width:600px; padding:1.5rem; box-shadow:0 10px 30px rgba(0,0,0,0.2); border:1px solid var(--line);">
-    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--line); padding-bottom:0.75rem; margin-bottom:1.25rem;">
-      <h3 style="margin:0; color:var(--blue-900); font-size:1.2rem; font-weight:800;">📢 Broadcast Email to Counselors</h3>
-      <button type="button" class="btn btn-outline btn-sm" id="btn-close-broadcast-modal" style="border:none; font-size:1.2rem; padding:0 0.4rem;">✕</button>
     </div>
-
-    <form id="form-counselor-broadcast">
-      <div style="margin-bottom:0.88rem;">
-        <label style="font-weight:700; font-size:0.82rem; color:var(--blue-900);">Recipients</label>
-        <select id="broadcast-target-select" style="width:100%; padding:0.45rem; border-radius:6px; border:1px solid var(--line); font-size:0.88rem; font-weight:600;">
-          <option value="all_counselors">📢 All Active Counselors &amp; Staff Advisors</option>
-          <option value="all_students">🎓 All Enrolled Students</option>
-        </select>
-      </div>
-
-      <div style="margin-bottom:0.88rem;">
-        <label style="font-weight:700; font-size:0.82rem; color:var(--blue-900);">Sender Identity</label>
-        <input type="text" readonly value="info@studywithczechbridge.com (StudyWithCzechBridge Command)" style="width:100%; padding:0.45rem; border-radius:6px; border:1px solid var(--line); background:#f8fafc; font-size:0.85rem; font-weight:700; color:#334155;">
-      </div>
-
-      <div style="margin-bottom:0.88rem;">
-        <label style="font-weight:700; font-size:0.82rem; color:var(--blue-900);">Email Subject *</label>
-        <input type="text" id="broadcast-subject" required placeholder="📢 Official Policy Update: Spring Intake Nostrification Submissions" style="width:100%; padding:0.45rem; border-radius:6px; border:1px solid var(--line); font-size:0.88rem;">
-      </div>
-
-      <div style="margin-bottom:1.25rem;">
-        <label style="font-weight:700; font-size:0.82rem; color:var(--blue-900);">Message Body *</label>
-        <textarea id="broadcast-body" required rows="5" placeholder="Dear Team, Please be informed of the following admissions guidelines..." style="width:100%; padding:0.45rem; border-radius:6px; border:1px solid var(--line); font-size:0.88rem; line-height:1.5;"></textarea>
-      </div>
-
-      <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--line); padding-top:1rem;">
-        <span id="broadcast-msg" class="muted" style="font-size:0.82rem; font-weight:700;"></span>
-        <div style="display:flex; gap:0.5rem;">
-          <button type="button" class="btn btn-outline btn-sm" id="btn-cancel-broadcast-modal">Cancel</button>
-          <button type="submit" class="btn btn-primary btn-sm" style="font-weight:700; padding:0.5rem 1.25rem;">🚀 Dispatch Broadcast Email</button>
-        </div>
-      </div>
-    </form>
   </div>
-</div>
 
-<!-- Modal 3: Add / Edit University Entry -->
-<div class="modal-backdrop hidden" id="modal-uni-editor" style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(15,23,42,0.6); backdrop-filter:blur(4px); z-index:9000; display:flex; justify-content:center; align-items:center; padding:1rem;">
-  <div class="modal-box" style="background:#ffffff; border-radius:12px; width:100%; max-width:620px; padding:1.5rem; box-shadow:0 10px 30px rgba(0,0,0,0.2); border:1px solid var(--line);">
-    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--line); padding-bottom:0.75rem; margin-bottom:1.25rem;">
-      <h3 id="modal-uni-title" style="margin:0; color:var(--blue-900); font-size:1.2rem; font-weight:800;">➕ Add University Record</h3>
-      <button type="button" class="btn btn-outline btn-sm" id="btn-close-uni-modal" style="border:none; font-size:1.2rem; padding:0 0.4rem;">✕</button>
+  <!-- 5. Counselor Profile Modal -->
+  <div id="modal-counselor-profile" class="modal-backdrop hidden">
+    <div class="modal-box" style="width:min(560px, 100%);">
+      <button type="button" id="btn-close-counselor-modal" class="modal-close">✕</button>
+      <h2 id="counselor-modal-title" style="margin-top:0;">Counselor Profile</h2>
+      <form id="form-counselor-profile">
+        <input type="hidden" id="counselor-modal-id" />
+        <div class="form-row">
+          <div class="field"><label>Full Name</label><input type="text" id="counselor-modal-name" required /></div>
+          <div class="field"><label>Email</label><input type="email" id="counselor-modal-email" required /></div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label>Phone</label><input type="text" id="counselor-modal-phone" /></div>
+          <div class="field"><label>Specialization Track</label><input type="text" id="counselor-modal-track" /></div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label>Commission (€)</label><input type="number" id="counselor-modal-commission" /></div>
+          <div class="field"><label>Max Capacity</label><input type="number" id="counselor-modal-capacity" /></div>
+          <div class="field"><label>Status</label><select id="counselor-modal-status"><option value="Active">Active</option><option value="On Leave">On Leave</option><option value="Inactive">Inactive</option></select></div>
+        </div>
+        <div class="field"><label>Notes</label><textarea id="counselor-modal-notes" rows="2"></textarea></div>
+        <div id="counselor-modal-msg" style="font-size:0.82rem; font-weight:700; margin-bottom:0.5rem;"></div>
+        <div style="display:flex; justify-content:flex-end; gap:0.5rem;">
+          <button type="button" id="btn-cancel-counselor-modal" class="btn btn-outline btn-sm">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-sm">Save Profile</button>
+        </div>
+      </form>
     </div>
+  </div>
 
-    <form id="form-uni-editor">
-      <input type="hidden" id="uni-edit-id">
-      
-      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 0.88rem;">
-        <div>
-          <label style="font-weight: 700; font-size: 0.82rem; color: var(--blue-900);">1. Country Name *</label>
-          <input type="text" id="uni-edit-country" required placeholder="e.g. Czech Republic, Germany" style="width:100%; padding: 0.45rem; border-radius:6px; border:1px solid var(--line); font-size:0.88rem;">
-        </div>
-        <div>
-          <label style="font-weight: 700; font-size: 0.82rem; color: var(--blue-900);">3. Total Univ. in Country *</label>
-          <input type="number" id="uni-edit-countrytotal" required min="1" value="26" style="width:100%; padding: 0.45rem; border-radius:6px; border:1px solid var(--line); font-size:0.88rem;">
-        </div>
-      </div>
-
-      <div style="margin-bottom: 0.88rem;">
-        <label style="font-weight: 700; font-size: 0.82rem; color: var(--blue-900);">2. University Name *</label>
-        <input type="text" id="uni-edit-name" required placeholder="e.g. Charles University (Prague)" style="width:100%; padding: 0.45rem; border-radius:6px; border:1px solid var(--line); font-size:0.88rem;">
-      </div>
-
-      <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 0.75rem; margin-bottom: 0.88rem;">
-        <div>
-          <label style="font-weight: 700; font-size: 0.82rem; color: var(--blue-900);">Website Link URL *</label>
-          <input type="url" id="uni-edit-website" required placeholder="https://cuni.cz" style="width:100%; padding: 0.45rem; border-radius:6px; border:1px solid var(--line); font-size:0.88rem;">
-        </div>
-        <div>
-          <label style="font-weight: 700; font-size: 0.82rem; color: var(--blue-900);">4. University Type *</label>
-          <select id="uni-edit-type" style="width:100%; padding: 0.45rem; border-radius:6px; border:1px solid var(--line); font-size:0.88rem; font-weight:600;">
-            <option value="Public">Public</option>
-            <option value="Private">Private</option>
+  <!-- 6. Counselor Broadcast Modal -->
+  <div id="modal-counselor-broadcast" class="modal-backdrop hidden">
+    <div class="modal-box" style="width:min(540px, 100%);">
+      <button type="button" id="btn-close-broadcast-modal" class="modal-close">✕</button>
+      <h2 style="margin-top:0;">Broadcast Email</h2>
+      <form id="form-counselor-broadcast">
+        <div class="field">
+          <label>Target Group</label>
+          <select id="broadcast-target-select">
+            <option value="all_counselors">All Counselors &amp; Advisors</option>
+            <option value="all_students">All Active Candidates</option>
           </select>
         </div>
-      </div>
-
-      <div style="display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 0.5rem; margin-bottom: 0.88rem; background: #f8fafc; padding: 0.75rem; border-radius: 8px; border: 1px solid var(--line);">
-        <div>
-          <label style="font-size: 0.75rem; font-weight: 700; color: #2563eb;">5. Science</label>
-          <input type="number" id="uni-edit-science" min="0" value="30" style="width:100%; padding: 0.35rem; border-radius:4px; border:1px solid var(--line); font-size:0.85rem;">
+        <div class="field"><label>Subject</label><input type="text" id="broadcast-subject" required /></div>
+        <div class="field"><label>Message</label><textarea id="broadcast-body" rows="4" required></textarea></div>
+        <div id="broadcast-msg" style="font-size:0.82rem; font-weight:700; margin-bottom:0.5rem;"></div>
+        <div style="display:flex; justify-content:flex-end; gap:0.5rem;">
+          <button type="button" id="btn-cancel-broadcast-modal" class="btn btn-outline btn-sm">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-sm">Send Broadcast</button>
         </div>
-        <div>
-          <label style="font-size: 0.75rem; font-weight: 700; color: #059669;">6. Commerce</label>
-          <input type="number" id="uni-edit-commerce" min="0" value="20" style="width:100%; padding: 0.35rem; border-radius:4px; border:1px solid var(--line); font-size:0.85rem;">
-        </div>
-        <div>
-          <label style="font-size: 0.75rem; font-weight: 700; color: #7c3aed;">7. Arts</label>
-          <input type="number" id="uni-edit-arts" min="0" value="15" style="width:100%; padding: 0.35rem; border-radius:4px; border:1px solid var(--line); font-size:0.85rem;">
-        </div>
-        <div>
-          <label style="font-size: 0.75rem; font-weight: 700; color: #d97706;">7. Engineering</label>
-          <input type="number" id="uni-edit-engineering" min="0" value="25" style="width:100%; padding: 0.35rem; border-radius:4px; border:1px solid var(--line); font-size:0.85rem;">
-        </div>
-      </div>
-
-      <div style="margin-bottom: 1.25rem;">
-        <label style="font-weight: 700; font-size: 0.82rem; color: #6b21a8;">8. Tuition Fees Range (Typed Out Details) *</label>
-        <input type="text" id="uni-edit-tuition" required placeholder="e.g. Free (Czech) / €2,500 – €11,500/yr (English)" style="width:100%; padding: 0.5rem; border-radius:6px; border:1px solid var(--line); font-size:0.88rem; font-weight:600;">
-      </div>
-
-      <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 1rem;">
-        <span id="uni-modal-msg" class="muted" style="font-size:0.82rem; font-weight:700;"></span>
-        <div style="display: flex; gap: 0.5rem;">
-          <button type="button" class="btn btn-outline btn-sm" id="btn-cancel-uni-modal">Cancel</button>
-          <button type="submit" class="btn btn-primary btn-sm" style="font-weight: 700; padding:0.5rem 1.25rem; background:#4338ca; border-color:#3730a3;">💾 Save University Record</button>
-        </div>
-      </div>
-    </form>
-  </div>
-</div>
-
-<!-- Modal 4: Add / Edit Video Testimonial -->
-<div class="modal-backdrop hidden" id="modal-testimonial-editor" style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(15,23,42,0.6); backdrop-filter:blur(4px); z-index:9000; display:flex; justify-content:center; align-items:center; padding:1rem;">
-  <div class="modal-box" style="background:#ffffff; border-radius:12px; width:100%; max-width:600px; padding:1.5rem; box-shadow:0 10px 30px rgba(0,0,0,0.2); border:1px solid var(--line); max-height:90vh; overflow-y:auto;">
-    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--line); padding-bottom:0.75rem; margin-bottom:1.25rem;">
-      <h3 id="modal-vt-title" style="margin:0; color:#be185d; font-size:1.2rem; font-weight:800;">🎥 Add Video Testimonial</h3>
-      <button type="button" class="btn btn-outline btn-sm" id="btn-close-vt-modal" style="border:none; font-size:1.2rem; padding:0 0.4rem;">✕</button>
+      </form>
     </div>
-
-    <form id="form-vt-editor">
-      <input type="hidden" id="vt-edit-id">
-
-      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 0.88rem;">
-        <div>
-          <label style="font-weight: 700; font-size: 0.82rem; color: var(--blue-900);">Student Full Name *</label>
-          <input type="text" id="vt-edit-name" required placeholder="e.g. Rahim Ahmed" style="width:100%; padding: 0.45rem; border-radius:6px; border:1px solid var(--line); font-size:0.88rem;">
-        </div>
-        <div>
-          <label style="font-weight: 700; font-size: 0.82rem; color: var(--blue-900);">Location / Country *</label>
-          <input type="text" id="vt-edit-location" required placeholder="e.g. Dhaka, Bangladesh" style="width:100%; padding: 0.45rem; border-radius:6px; border:1px solid var(--line); font-size:0.88rem;">
-        </div>
-      </div>
-
-      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 0.88rem;">
-        <div>
-          <label style="font-weight: 700; font-size: 0.82rem; color: var(--blue-900);">University & Country Flag *</label>
-          <input type="text" id="vt-edit-university" required placeholder="e.g. Masaryk University 🇨🇿" style="width:100%; padding: 0.45rem; border-radius:6px; border:1px solid var(--line); font-size:0.88rem;">
-        </div>
-        <div>
-          <label style="font-weight: 700; font-size: 0.82rem; color: var(--blue-900);">Program / Major *</label>
-          <input type="text" id="vt-edit-program" required placeholder="e.g. BSc Computer Science" style="width:100%; padding: 0.45rem; border-radius:6px; border:1px solid var(--line); font-size:0.88rem;">
-        </div>
-      </div>
-
-      <div style="margin-bottom: 0.88rem;">
-        <label style="font-weight: 700; font-size: 0.82rem; color: #be185d;">Video File URL / Video Link *</label>
-        <input type="text" id="vt-edit-videourl" required placeholder="e.g. https://domain.com/video.mp4 or YouTube URL" style="width:100%; padding: 0.45rem; border-radius:6px; border:1px solid var(--line); font-size:0.88rem;">
-        <small class="muted" style="display:block; margin-top:0.25rem;">Supports direct MP4 video link, uploaded video URL, or YouTube embed link.</small>
-      </div>
-
-      <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 0.75rem; margin-bottom: 0.88rem;">
-        <div>
-          <label style="font-weight: 700; font-size: 0.82rem; color: var(--blue-900);">Thumbnail / Poster Image URL</label>
-          <input type="text" id="vt-edit-posterurl" placeholder="https://images.unsplash.com/photo-..." style="width:100%; padding: 0.45rem; border-radius:6px; border:1px solid var(--line); font-size:0.88rem;">
-        </div>
-        <div>
-          <label style="font-weight: 700; font-size: 0.82rem; color: var(--blue-900);">Star Rating</label>
-          <select id="vt-edit-rating" style="width:100%; padding: 0.45rem; border-radius:6px; border:1px solid var(--line); font-size:0.88rem; font-weight:700;">
-            <option value="5">⭐⭐⭐⭐⭐ (5/5)</option>
-            <option value="4">⭐⭐⭐⭐ (4/5)</option>
-          </select>
-        </div>
-      </div>
-
-      <div style="margin-bottom: 1.25rem;">
-        <label style="font-weight: 700; font-size: 0.82rem; color: var(--blue-900);">Student Quote / Review Text *</label>
-        <textarea id="vt-edit-quote" required rows="3" placeholder="Share the student's experience and story..." style="width:100%; padding: 0.5rem; border-radius:6px; border:1px solid var(--line); font-size:0.88rem;"></textarea>
-      </div>
-
-      <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 1rem;">
-        <span id="vt-modal-msg" class="muted" style="font-size:0.82rem; font-weight:700;"></span>
-        <div style="display: flex; gap: 0.5rem;">
-          <button type="button" class="btn btn-outline btn-sm" id="btn-cancel-vt-modal">Cancel</button>
-          <button type="submit" class="btn btn-primary btn-sm" style="font-weight: 700; padding:0.5rem 1.25rem; background:#be185d; border-color:#9d174d;">💾 Save Video Testimonial</button>
-        </div>
-      </div>
-    </form>
   </div>
-</div>
 
-<div id="toast-container" style="position: fixed; bottom: 24px; right: 24px; display: flex; flex-direction: column; gap: 12px; z-index: 9999; max-width: 360px;"></div>
+  <!-- 7. University Editor Modal -->
+  <div id="modal-uni-editor" class="modal-backdrop hidden">
+    <div class="modal-box" style="width:min(640px, 100%);">
+      <button type="button" id="btn-close-uni-modal" class="modal-close">✕</button>
+      <h2 id="modal-uni-title" style="margin-top:0;">University Record</h2>
+      <form id="form-uni-editor">
+        <input type="hidden" id="uni-edit-id" />
+        <div class="form-row">
+          <div class="field"><label>Country</label><input type="text" id="uni-edit-country" required /></div>
+          <div class="field"><label>Total Country Universities</label><input type="number" id="uni-edit-countrytotal" /></div>
+          <div class="field"><label>Type</label><select id="uni-edit-type"><option value="Public">Public</option><option value="Private">Private</option></select></div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label>University Name</label><input type="text" id="uni-edit-name" required /></div>
+          <div class="field"><label>Official Website</label><input type="url" id="uni-edit-website" /></div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label>Science Subjects</label><input type="number" id="uni-edit-science" /></div>
+          <div class="field"><label>Commerce Subjects</label><input type="number" id="uni-edit-commerce" /></div>
+          <div class="field"><label>Arts Subjects</label><input type="number" id="uni-edit-arts" /></div>
+          <div class="field"><label>Engineering Subjects</label><input type="number" id="uni-edit-engineering" /></div>
+        </div>
+        <div class="field"><label>Tuition Fees</label><input type="text" id="uni-edit-tuition" /></div>
+        <div id="uni-modal-msg" style="font-size:0.82rem; font-weight:700; margin-bottom:0.5rem;"></div>
+        <div style="display:flex; justify-content:flex-end; gap:0.5rem;">
+          <button type="button" id="btn-cancel-uni-modal" class="btn btn-outline btn-sm">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-sm">Save University</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
-<footer class="site-footer"></footer>
+  <!-- 8. Testimonial Editor Modal -->
+  <div id="modal-testimonial-editor" class="modal-backdrop hidden">
+    <div class="modal-box" style="width:min(620px, 100%);">
+      <button type="button" id="btn-close-vt-modal" class="modal-close">✕</button>
+      <h2 id="modal-vt-title" style="margin-top:0;">Video Testimonial</h2>
+      <form id="form-vt-editor">
+        <input type="hidden" id="vt-edit-id" />
+        <div class="form-row">
+          <div class="field"><label>Student Name</label><input type="text" id="vt-edit-name" required /></div>
+          <div class="field"><label>Home Location</label><input type="text" id="vt-edit-location" /></div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label>University</label><input type="text" id="vt-edit-university" /></div>
+          <div class="field"><label>Program</label><input type="text" id="vt-edit-program" /></div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label>Video URL (MP4 or YouTube)</label><input type="url" id="vt-edit-videourl" required /></div>
+          <div class="field"><label>Poster Thumbnail URL</label><input type="url" id="vt-edit-posterurl" /></div>
+          <div class="field"><label>Rating</label><select id="vt-edit-rating"><option value="5">5 Stars</option><option value="4">4 Stars</option></select></div>
+        </div>
+        <div class="field"><label>Student Quote</label><textarea id="vt-edit-quote" rows="3"></textarea></div>
+        <div id="vt-modal-msg" style="font-size:0.82rem; font-weight:700; margin-bottom:0.5rem;"></div>
+        <div style="display:flex; justify-content:flex-end; gap:0.5rem;">
+          <button type="button" id="btn-cancel-vt-modal" class="btn btn-outline btn-sm">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-sm">Save Testimonial</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="js/config.js"></script>
-<script src="js/api.js"></script>
-<script src="js/auth.js"></script>
-<script src="js/layout.js"></script>
-<script src="js/taskboard.js"></script>
-<script src="js/admin.js"></script>
+  <!-- 9. Email Template Editor Modal -->
+  <div id="template-editor-modal" class="modal-back">
+    <div class="modal" style="width:min(600px, 100%);">
+      <button type="button" id="tpl-modal-close" class="modal-close">✕</button>
+      <h2 id="tpl-modal-title" style="margin-top:0;">Email Template</h2>
+      <input type="hidden" id="tpl-edit-id" />
+      <div class="form-row">
+        <div class="field"><label>Template Name</label><input type="text" id="tpl-edit-title" /></div>
+        <div class="field"><label>Category</label><input type="text" id="tpl-edit-category" value="General" /></div>
+      </div>
+      <div class="field"><label>Subject</label><input type="text" id="tpl-edit-subject" /></div>
+      <div class="field"><label>Body</label><textarea id="tpl-edit-body" rows="6"></textarea></div>
+      <div style="display:flex; justify-content:flex-end; gap:0.5rem;">
+        <button type="button" id="tpl-modal-cancel" class="btn btn-outline btn-sm">Cancel</button>
+        <button type="button" id="tpl-modal-save" class="btn btn-primary btn-sm">Save Template</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 10. Package Editor Modal -->
+  <div id="package-editor-modal" class="modal-back">
+    <div class="modal" style="width:min(580px, 100%);">
+      <button type="button" id="pkg-modal-close" class="modal-close">✕</button>
+      <h2 id="pkg-modal-title" style="margin-top:0;">Service Package</h2>
+      <input type="hidden" id="pkg-edit-id" />
+      <div class="field"><label>Package Name</label><input type="text" id="pkg-name" /></div>
+      <div class="form-row">
+        <div class="field"><label>Price (EUR)</label><input type="number" id="pkg-price" /></div>
+        <div class="field"><label>Advisor Commission (EUR)</label><input type="number" id="pkg-commission" /></div>
+      </div>
+      <div class="field"><label>Target Program</label><input type="text" id="pkg-program" /></div>
+      <div class="field"><label>Description</label><textarea id="pkg-desc" rows="2"></textarea></div>
+      <div class="field"><label>Included Services (one per line)</label><textarea id="pkg-inclusions" rows="5"></textarea></div>
+      <div style="display:flex; justify-content:flex-end; gap:0.5rem;">
+        <button type="button" id="pkg-modal-cancel" class="btn btn-outline btn-sm">Cancel</button>
+        <button type="button" id="pkg-modal-save" class="btn btn-primary btn-sm">Save Package</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 11. Marketplace & Control Center Dynamic Modals -->
+  <div id="mkt-product-modal" class="modal-back"></div>
+  <div id="mkt-country-modal" class="modal-back"></div>
+  <div id="mkt-order-modal" class="modal-back"></div>
+  <div id="acc-search-modal" class="modal-back"></div>
+  <div id="acc-confirm-modal" class="modal-back"></div>
+  <div id="acc-password-modal" class="modal-back"></div>
+  <div id="acc-manual-order-modal" class="modal-back"></div>
+  <div id="acc-refund-modal" class="modal-back"></div>
+  <div id="acc-shortcuts-modal" class="modal-back"></div>
+  <div id="acc-staff-modal" class="modal-back"></div>
+  <div id="acc-csv-import-modal" class="modal-back"></div>
+
+  <!-- Customer 360 Slide-Over Drawer -->
+  <div id="acc-customer-drawer" class="acc-drawer-back"></div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" style="position:fixed; bottom:1.25rem; right:1.25rem; z-index:400; display:grid; gap:0.55rem;"></div>
+
+  <!-- Firebase & Application Scripts -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/taskboard.js"></script>
+  <script src="js/admin.js"></script>
+  <script src="js/admin-marketplace.js"></script>
 </body>
 </html>

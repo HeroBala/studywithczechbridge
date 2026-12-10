@@ -95,7 +95,10 @@
 // Already logged in? Go straight to the dashboard.
 (function () {
   var s = getSession();
-  if (s && s.token) location.href = s.role === "admin" ? "admin.html" : "dashboard.html";
+  if (s && s.token) {
+    var isStaff = typeof isStaffRole === "function" ? isStaffRole(s.role) : (s.role === "admin" || s.role === "super_admin");
+    location.href = isStaff ? "admin.html" : "dashboard.html";
+  }
 
   // Check if program query parameter is passed
   var params = new URLSearchParams(window.location.search);

@@ -15,9 +15,8 @@
       into FORMSPREE_URL below.
    3. Set MOCK_MODE to false.
 
-   While MOCK_MODE is true, the site runs on a fake in-browser
-   backend (localStorage) so you can test everything locally.
-   Mock admin login:  admin@test.com  /  admin123
+   While MOCK_MODE is true, the site runs on a local in-browser
+   datastore for offline development.
    ============================================================ */
 
 var MOCK_MODE = false;
