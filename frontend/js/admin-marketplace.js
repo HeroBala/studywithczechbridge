@@ -2493,7 +2493,8 @@
           '<div class="field"><label>Registered Address</label><input type="text" id="gs-addr" value="' + esc(s.registeredAddress || "") + '"></div>' +
           '<div class="form-row"><div class="field"><label>Support Email</label><input type="email" id="gs-sup" value="' + esc(s.supportEmail || "") + '"></div>' +
           '<div class="field"><label>Admissions Email</label><input type="email" id="gs-adm" value="' + esc(s.admissionsEmail || "") + '"></div>' +
-          '<div class="field"><label>WhatsApp Number</label><input type="text" id="gs-wa" value="' + esc(s.whatsapp || "") + '"></div></div>' +
+          '<div class="field"><label>Sales &amp; Payment Links Email</label><input type="email" id="gs-sales" value="' + esc(s.salesEmail || "sales@hj-global-solutions.eu") + '"></div>' +
+          '<div class="field"><label>Phone / WhatsApp Number</label><input type="text" id="gs-wa" value="' + esc(s.whatsapp || "") + '"></div></div>' +
         "</div>";
       document.getElementById("gen-save").addEventListener("click", function () {
         adminFetch("/api/admin/settings", {
@@ -2506,6 +2507,7 @@
             registeredAddress: document.getElementById("gs-addr").value.trim(),
             supportEmail: document.getElementById("gs-sup").value.trim(),
             admissionsEmail: document.getElementById("gs-adm").value.trim(),
+            salesEmail: document.getElementById("gs-sales").value.trim(),
             whatsapp: document.getElementById("gs-wa").value.trim()
           })
         }).then(function () { showToast("General settings saved."); }).catch(function (err) { showToast(err.message, true); });
@@ -2638,7 +2640,9 @@
         '<div class="panel" style="margin-bottom:0;"><h3 style="margin-top:0;">Recent Dispatch Logs (' + logs.length + ")</h3>" +
           '<div class="table-wrap"><table class="data"><thead><tr><th>Recipient</th><th>Subject</th><th>Status</th><th>Time</th></tr></thead><tbody>' +
             (logs.length ? logs.map(function (l) {
-              return "<tr><td>" + esc(l.to) + "</td><td>" + esc(l.subject) + "</td><td>" + statusPill(l.status || "sent", "green") + "</td><td>" + fmtDate(l.timestamp) + "</td></tr>";
+              var statusText = l.statusMessage || l.status || (l.sentReal ? "Sent" : "Logged");
+              var statusTone = l.sentReal ? "green" : "amber";
+              return "<tr><td>" + esc(l.to) + "</td><td>" + esc(l.subject) + "</td><td>" + statusPill(statusText, statusTone) + "</td><td>" + fmtDate(l.timestamp) + "</td></tr>";
             }).join("") : '<tr><td colspan="4" class="muted center py-3">No recent emails logged.</td></tr>') +
           "</tbody></table></div></div>";
       document.getElementById("sm-form").addEventListener("submit", function (e) {

@@ -372,7 +372,7 @@
           '<div class="scb-footer-grid">' +
             '<div>' +
               '<h4>' + esc(st.companyName || 'Study with Czech Bridge') + '</h4>' +
-              '<p style="font-size:0.86rem;line-height:1.6;margin:0 0 10px;">Operated by <strong>' + esc(st.legalOperator || 'HJ Global Solutions s.r.o.') + '</strong>, Czech Republic.<br>' + esc(st.registeredAddress || 'Veveří 111, Brno, Czech Republic') + '</p>' +
+              '<p style="font-size:0.86rem;line-height:1.6;margin:0 0 10px;">Operated by <strong>' + esc(st.legalOperator || 'HJ Global Solutions s.r.o.') + '</strong>, Czech Republic.<br>' + esc(st.registeredAddress || 'Křenová, 602 00 Brno-střed') + '</p>' +
               '<p style="font-size:0.78rem;color:#94A3B8;margin:0;">' + esc(st.footerText || 'Independent private education support marketplace. University admission and consular visa decisions remain exclusively with accredited institutions and official authorities.') + '</p>' +
             '</div>' +
             '<div>' +
@@ -396,6 +396,7 @@
             '<div>' +
               '<h4>Support &amp; Legal</h4>' +
               '<ul>' +
+                '<li><a href="tel:' + esc(String(st.whatsapp || '+420 608147604').replace(/[^\d+]/g, '')) + '">' + esc(st.whatsapp || '+420 608147604') + '</a></li>' +
                 '<li><a href="mailto:' + esc(st.supportEmail || 'support@studywithczechbridge.com') + '">' + esc(st.supportEmail || 'support@studywithczechbridge.com') + '</a></li>' +
                 '<li><a href="/legal/terms">Terms and Conditions</a></li>' +
                 '<li><a href="/legal/privacy">Privacy Policy</a></li>' +
@@ -1210,9 +1211,9 @@
             '<p style="color:var(--scb-muted);margin-bottom:20px;">Questions about an existing order, document onboarding, or choosing the right service? Send us a direct inquiry below.</p>' +
             '<div style="background:var(--scb-bg-alt);border:1px solid var(--scb-line);border-radius:12px;padding:18px;font-size:0.9rem;color:var(--scb-muted);">' +
               '<p style="margin:0 0 8px;"><strong>Legal Operator:</strong> ' + esc(st.legalOperator) + '</p>' +
-              '<p style="margin:0 0 8px;"><strong>Address:</strong> ' + esc(st.registeredAddress) + '</p>' +
+              '<p style="margin:0 0 8px;"><strong>Address:</strong> ' + esc(st.registeredAddress || 'Křenová, 602 00 Brno-střed') + '</p>' +
               '<p style="margin:0 0 8px;"><strong>Support Email:</strong> ' + esc(st.supportEmail) + '</p>' +
-              '<p style="margin:0;"><strong>WhatsApp:</strong> ' + esc(st.whatsapp || '+420 777 000 000') + '</p>' +
+              '<p style="margin:0;"><strong>Phone / WhatsApp:</strong> <a href="tel:' + esc(String(st.whatsapp || '+420 608147604').replace(/[^\d+]/g, '')) + '">' + esc(st.whatsapp || '+420 608147604') + '</a></p>' +
             '</div>' +
           '</div>' +
           '<form id="scb-support-form" style="background:#fff;border:1px solid var(--scb-line);border-radius:14px;padding:22px;">' +
@@ -2371,7 +2372,7 @@
                 '<div class="scb-alert ' + (res.ok ? 'ok' : 'err') + '">' +
                 esc(
                   res.ok
-                    ? 'Payment link request sent! Our team will send your direct Stripe Payment Link to ' + emailVal + '.'
+                    ? res.message || ('Payment link request sent to sales@hj-global-solutions.eu! Our team will send your direct Stripe Payment Link to ' + emailVal + '.')
                     : res.message || 'Unable to send request.'
                 ) +
                 '</div>';

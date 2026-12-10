@@ -3,6 +3,7 @@ declare module 'nodemailer' {
     sendMail(options: {
       from?: string;
       to: string;
+      replyTo?: string;
       subject: string;
       text?: string;
       html?: string;

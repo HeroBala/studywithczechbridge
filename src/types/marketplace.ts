@@ -278,6 +278,7 @@ export interface SiteSettings {
   accentColor: string;
   supportEmail: string;
   admissionsEmail: string;
+  salesEmail?: string;
   whatsapp: string;
   socialLinks: {
     linkedin?: string;

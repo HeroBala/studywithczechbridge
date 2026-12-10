@@ -669,10 +669,12 @@ export function createMarketplaceApp(options: CreateAppOptions) {
   // 8. Public Support Form & Consent-Gated Analytics
   app.post('/api/support/inquiry', async (req, res) => {
     const { name, email, countrySlug, orderRef, subject, message } = req.body || {};
-    const cleanName = String(name || '').trim();
-    const cleanEmail = String(email || '').trim().toLowerCase();
+    const cleanName = String(name || '').replace(/[\r\n]+/g, ' ').trim();
+    const cleanEmail = String(email || '').replace(/[\r\n]+/g, '').trim().toLowerCase();
     const cleanMsg = String(message || '').trim();
-    if (!cleanName || !cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail) || !cleanMsg) {
+    const cleanOrderRef = String(orderRef || '').replace(/[\r\n]+/g, ' ').trim().slice(0, 40);
+    const cleanSubjectLine = String(subject || '').replace(/[\r\n]+/g, ' ').trim().slice(0, 200);
+    if (!cleanName || !cleanEmail || cleanEmail.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail) || !cleanMsg) {
       res.status(400).json({ ok: false, message: 'Valid name, email, and message are required.' });
       return;
     }
@@ -681,18 +683,18 @@ export function createMarketplaceApp(options: CreateAppOptions) {
       type: 'general',
       name: cleanName.slice(0, 120),
       email: cleanEmail,
-      countrySlug: String(countrySlug || '').slice(0, 80),
-      orderRef: String(orderRef || '').slice(0, 40),
+      countrySlug: String(countrySlug || '').replace(/[\r\n]+/g, ' ').trim().slice(0, 80),
+      orderRef: cleanOrderRef,
       productId: '',
       productName: '',
-      message: `${subject ? `${String(subject).slice(0, 200)}\n` : ''}${cleanMsg}`.slice(0, 3000),
+      message: `${cleanSubjectLine ? `${cleanSubjectLine}\n` : ''}${cleanMsg}`.slice(0, 3000),
     });
 
     db.createAdminNotification({
       type: 'inquiry',
       severity: 'info',
       title: `New support message from ${cleanName}`,
-      message: String(subject || inquiry.message.slice(0, 100)),
+      message: String(cleanSubjectLine || inquiry.message.slice(0, 100)),
       linkTab: 'messages',
       entityId: inquiry.id,
     });
@@ -701,8 +703,9 @@ export function createMarketplaceApp(options: CreateAppOptions) {
     const target = settings.supportEmail || mailer.getConfig().adminEmail || 'support@studywithczechbridge.com';
     await mailer.sendEmail({
       to: target,
-      subject: `Support Inquiry from ${cleanName}${orderRef ? ` (Ref: ${orderRef})` : ''}`,
-      text: `From: ${cleanName} <${cleanEmail}>\nCountry: ${countrySlug || 'Not specified'}\nOrder Ref: ${orderRef || 'None'}\n\n${cleanMsg}`,
+      replyTo: cleanEmail,
+      subject: `Support Inquiry from ${cleanName.slice(0, 80)}${cleanOrderRef ? ` (Ref: ${cleanOrderRef})` : ''}`,
+      text: `From: ${cleanName} <${cleanEmail}>\nCountry: ${countrySlug || 'Not specified'}\nOrder Ref: ${cleanOrderRef || 'None'}\n\n${cleanMsg}`,
       type: 'support_inquiry',
     });
     res.json({ ok: true, inquiryId: inquiry.id, message: 'Your support inquiry has been received. We respond within 24–48 hours.' });
@@ -710,9 +713,10 @@ export function createMarketplaceApp(options: CreateAppOptions) {
 
   app.post('/api/support/request-payment-link', async (req, res) => {
     const { name, email, productId, productSlug, countrySlug, message } = req.body || {};
-    const cleanEmail = String(email || '').trim().toLowerCase();
-    const cleanName = String(name || 'Interested Student').trim() || 'Interested Student';
-    if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+    const cleanEmail = String(email || '').replace(/[\r\n]+/g, '').trim().toLowerCase();
+    const cleanName = String(name || 'Interested Student').replace(/[\r\n]+/g, ' ').trim() || 'Interested Student';
+    const cleanCountrySlug = String(countrySlug || '').replace(/[\r\n]+/g, ' ').trim().slice(0, 80);
+    if (!cleanEmail || cleanEmail.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
       res.status(400).json({ ok: false, message: 'Please enter a valid email address so we can send your payment link.' });
       return;
     }
@@ -723,12 +727,15 @@ export function createMarketplaceApp(options: CreateAppOptions) {
         ? db.getProductBySlug(String(productSlug), false)
         : null;
 
-    const serviceTitle = product ? product.name : String(productSlug || 'Requested Service');
+    const serviceTitle = String(product ? product.name : productSlug || 'Requested Service')
+      .replace(/[\r\n]+/g, ' ')
+      .trim()
+      .slice(0, 180);
     const inquiry = db.createSupportInquiry({
       type: 'payment_link_request',
       name: cleanName.slice(0, 120),
       email: cleanEmail,
-      countrySlug: String(countrySlug || '').slice(0, 80),
+      countrySlug: cleanCountrySlug,
       orderRef: '',
       productId: product?.id || '',
       productName: serviceTitle,
@@ -739,24 +746,33 @@ export function createMarketplaceApp(options: CreateAppOptions) {
       type: 'missing_link',
       severity: 'warning',
       title: `Payment link requested for ${serviceTitle}`,
-      message: `${cleanName} (${cleanEmail}) requested checkout link${countrySlug ? ` for ${countrySlug}` : ''}.`,
+      message: `${cleanName} (${cleanEmail}) requested checkout link${cleanCountrySlug ? ` for ${cleanCountrySlug}` : ''}.`,
       linkTab: 'mkt-stripe',
       entityId: product?.id || inquiry.id,
     });
 
     const settings = db.getSiteSettings();
-    const target = settings.supportEmail || mailer.getConfig().adminEmail || 'support@studywithczechbridge.com';
-    await mailer.sendEmail({
+    const configuredSales = String(settings.salesEmail || '').replace(/[\r\n]+/g, '').trim();
+    const target =
+      configuredSales && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(configuredSales)
+        ? configuredSales
+        : 'sales@hj-global-solutions.eu';
+
+    const emailResult = await mailer.sendEmail({
       to: target,
+      replyTo: cleanEmail,
       subject: `Stripe Payment Link Requested — ${serviceTitle}`,
-      text: `Student: ${cleanName} <${cleanEmail}>\nService: ${serviceTitle}\nCountry: ${countrySlug || 'Any'}\nMessage: ${inquiry.message}`,
+      text: `Student: ${cleanName} <${cleanEmail}>\nService: ${serviceTitle}\nCountry: ${cleanCountrySlug || 'Any'}\nMessage: ${inquiry.message}`,
       type: 'payment_link_request',
     });
 
     res.json({
       ok: true,
       inquiryId: inquiry.id,
-      message: 'Your request has been sent to our team. We will email your direct Stripe payment link shortly.',
+      sentTo: target,
+      emailSent: emailResult.sentReal,
+      emailStatus: emailResult.statusMessage,
+      message: `Payment link request sent to ${target}! Our team will send your direct Stripe Payment Link to ${cleanEmail}.`,
     });
   });
 
@@ -2529,7 +2545,18 @@ export function createMarketplaceApp(options: CreateAppOptions) {
   });
 
   app.put('/api/admin/settings', requireCatalogWrite, (req, res) => {
-    const updated = db.updateSiteSettings(req.body || {});
+    const body = { ...(req.body || {}) } as Record<string, unknown>;
+    for (const field of ['supportEmail', 'admissionsEmail', 'salesEmail'] as const) {
+      if (body[field] !== undefined) {
+        const cleanVal = String(body[field] || '').replace(/[\r\n]+/g, '').trim();
+        if (cleanVal && (cleanVal.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanVal))) {
+          res.status(400).json({ ok: false, message: `Invalid email format for ${field}.` });
+          return;
+        }
+        body[field] = cleanVal;
+      }
+    }
+    const updated = db.updateSiteSettings(body);
     const actor = actorInfo(req);
     db.addAuditLog({
       actorEmail: actor.email,

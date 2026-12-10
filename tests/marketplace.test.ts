@@ -73,12 +73,16 @@ describe('Study with Czech Bridge Marketplace Integration Tests', () => {
     assert.equal(res.status, 200);
     const data = (await res.json()) as {
       ok: boolean;
+      settings: { whatsapp: string; registeredAddress: string; salesEmail?: string };
       countries: Array<{ slug: string; featured: boolean }>;
       categories: Array<{ id: string }>;
       products: Array<{ priceEur: number; hasPaymentLink: boolean; slug: string }>;
     };
 
     assert.equal(data.ok, true);
+    assert.equal(data.settings.whatsapp, '+420 608147604');
+    assert.equal(data.settings.registeredAddress, 'Křenová, 602 00 Brno-střed');
+    assert.equal(data.settings.salesEmail, 'sales@hj-global-solutions.eu');
     assert.equal(data.countries.length, 5);
     assert.equal(data.countries[0].slug, 'czech-republic');
     assert.equal(data.countries[0].featured, true);
@@ -972,19 +976,37 @@ describe('Study with Czech Bridge Marketplace Integration Tests', () => {
     assert.equal(refundRes.status, 200);
     assert.equal(db.getOrderByRef(manualJson.order.orderRef)?.paymentStatus, 'Refunded');
 
-    // Public payment link inquiry creates support inquiry + admin notification
+    // Public payment link inquiry creates support inquiry + admin notification + dispatches to sales@hj-global-solutions.eu
     const inqRes = await fetch(`${baseUrl}/api/support/request-payment-link`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        name: 'Amina Hassan',
-        email: 'amina@example.com',
+        name: 'Amina Hassan\r\nBcc: evil@attacker.test',
+        email: 'herobala1997@gmail.com',
         productId: prod.id,
         countrySlug: 'czech-republic',
         message: 'Please send direct link for bank card.',
       }),
     });
     assert.equal(inqRes.status, 200);
+    const inqJson = (await inqRes.json()) as { ok: boolean; sentTo: string; message: string };
+    assert.equal(inqJson.ok, true);
+    assert.equal(inqJson.sentTo, 'sales@hj-global-solutions.eu');
+    assert.match(inqJson.message, /sales@hj-global-solutions\.eu/);
+    assert.match(inqJson.message, /herobala1997@gmail\.com/);
+
+    const emailCfgRes = await fetch(`${baseUrl}/api/email-config`, {
+      headers: { Authorization: 'Bearer admin-token' },
+    });
+    assert.equal(emailCfgRes.status, 200);
+    const emailCfgJson = (await emailCfgRes.json()) as {
+      logs: Array<{ type: string; to: string; subject: string }>;
+    };
+    const payLinkLog = emailCfgJson.logs.find((l) => l.type === 'payment_link_request');
+    assert.ok(payLinkLog);
+    assert.equal(payLinkLog.to, 'sales@hj-global-solutions.eu');
+    assert.ok(!/[\r\n]/.test(payLinkLog.subject));
+
     const notifRes = await fetch(`${baseUrl}/api/admin/notifications`, {
       headers: { Authorization: 'Bearer admin-token' },
     });

@@ -93,7 +93,7 @@
       '<div class="container footer-glass-card">' +
         '<div class="footer-top-bar">' +
           '<div class="footer-location-badge">' +
-            '<span class="pulse-dot"></span> 📍 <strong>Study with Czech Bridge</strong> · Brno, Czech Republic' +
+            '<span class="pulse-dot"></span> 📍 <strong>Study with Czech Bridge</strong> · Křenová, 602 00 Brno-střed' +
           '</div>' +
           '<a class="btn-map-direct" href="' + mapUrl + '" target="_blank" rel="noopener">' +
             '🗺️ Open Location in Google Maps ↗' +
@@ -126,7 +126,8 @@
           '<div>' +
             '<h4>Contact &amp; Location</h4>' +
             '<ul>' +
-              '<li>📍 Brno, Czech Republic</li>' +
+              '<li>📍 Křenová, 602 00 Brno-střed</li>' +
+              '<li>📞 <a href="tel:+420608147604">+420 608147604</a></li>' +
               '<li>🗺️ <a href="' + mapUrl + '" target="_blank" rel="noopener" style="text-decoration:underline; font-weight:600;">Google Maps Location</a></li>' +
               '<li>✉️ <a href="mailto:info@studywithczechbridge.com">info@studywithczechbridge.com</a></li>' +
               '<li>✉️ <a href="mailto:admission@studywithczechbridge.com">admission@studywithczechbridge.com</a></li>' +

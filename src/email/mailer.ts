@@ -104,20 +104,31 @@ export function createMailer(rootDir: string) {
     return null;
   }
 
+  function stripHeaderNewlines(value: string): string {
+    return String(value || '').replace(/[\r\n]+/g, ' ').trim();
+  }
+
   async function sendEmail({
     to,
+    replyTo,
     subject,
     text,
     html,
     type = 'general',
   }: {
     to: string;
+    replyTo?: string;
     subject: string;
     text: string;
     html?: string;
     type?: string;
   }): Promise<EmailLogEntry> {
-    const fromAddress = `"${emailConfig.fromName}" <${emailConfig.fromEmail || 'info@studywithczechbridge.com'}>`;
+    const cleanFromName = stripHeaderNewlines(emailConfig.fromName || 'Study With Czech Bridge');
+    const cleanFromEmail = stripHeaderNewlines(emailConfig.fromEmail || 'info@studywithczechbridge.com');
+    const fromAddress = `"${cleanFromName}" <${cleanFromEmail}>`;
+    const cleanTo = stripHeaderNewlines(to);
+    const cleanReplyTo = replyTo ? stripHeaderNewlines(replyTo) : undefined;
+    const cleanSubject = stripHeaderNewlines(subject);
     const transporter = getTransporter();
 
     let sentReal = false;
@@ -127,8 +138,9 @@ export function createMailer(rootDir: string) {
       try {
         const info = await transporter.sendMail({
           from: fromAddress,
-          to,
-          subject,
+          to: cleanTo,
+          ...(cleanReplyTo ? { replyTo: cleanReplyTo } : {}),
+          subject: cleanSubject,
           text,
           html: html || text,
         });
@@ -144,8 +156,8 @@ export function createMailer(rootDir: string) {
     return addEmailLog({
       type,
       from: fromAddress,
-      to,
-      subject,
+      to: cleanTo,
+      subject: cleanSubject,
       body: text,
       sentReal,
       statusMessage,

@@ -3106,6 +3106,28 @@ function seedInitialData(db: DatabaseSync) {
       JSON.stringify(DEFAULT_SITE_SETTINGS),
       ts
     );
+  } else {
+    const existingRow = db.prepare("SELECT value_json FROM site_settings WHERE key = 'main' LIMIT 1").get() as
+      | { value_json?: string }
+      | undefined;
+    if (existingRow?.value_json) {
+      const parsedSettings = safeJsonParse<Record<string, unknown>>(existingRow.value_json, {});
+      let changed = false;
+      if (parsedSettings.registeredAddress === 'Veveří 111, Brno, Czech Republic') {
+        parsedSettings.registeredAddress = DEFAULT_SITE_SETTINGS.registeredAddress;
+        changed = true;
+      }
+      if (parsedSettings.whatsapp === '+420 777 000 000') {
+        parsedSettings.whatsapp = DEFAULT_SITE_SETTINGS.whatsapp;
+        changed = true;
+      }
+      if (changed) {
+        db.prepare(`UPDATE site_settings SET value_json = ?, updated_at = ? WHERE key = 'main'`).run(
+          JSON.stringify(parsedSettings),
+          ts
+        );
+      }
+    }
   }
 
   const pkgCount = Number((db.prepare('SELECT COUNT(*) AS cnt FROM service_packages').get() as { cnt: number }).cnt);

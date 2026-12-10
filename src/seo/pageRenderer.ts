@@ -130,6 +130,7 @@ export function renderMarketplaceHtml(opts: PageRenderOptions): string {
       legalName: settings.legalOperator,
       url: baseUrl,
       email: settings.supportEmail,
+      telephone: settings.whatsapp,
       address: {
         '@type': 'PostalAddress',
         streetAddress: settings.registeredAddress,
