@@ -331,18 +331,29 @@
             '<input type="search" id="scb-drawer-search-input" placeholder="Search services..." value="' + esc(STATE.searchQuery) + '" aria-label="Search services in menu">' +
             '<button type="submit" class="scb-btn scb-btn-navy scb-btn-sm">Find</button>' +
           '</form>' +
-          '<nav>' +
+          '<nav aria-label="Mobile navigation">' +
             navItems.map(function (item) {
+              if (item.hasMegaMenu || item.id === 'destinations') {
+                return (
+                  '<div class="scb-drawer-dest-group">' +
+                    '<button type="button" class="scb-drawer-dest-toggle" id="scb-drawer-dest-toggle" aria-expanded="false" aria-controls="scb-drawer-dest-panel">' +
+                      '<span>' + esc(item.label) + '</span>' +
+                      '<svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>' +
+                    '</button>' +
+                    '<div class="scb-drawer-dest-panel" id="scb-drawer-dest-panel" hidden>' +
+                      STATE.countries.map(function (c) {
+                        return '<a href="/study/' + esc(c.slug) + '" class="scb-drawer-sublink">' + esc(c.flag) + ' Study in ' + esc(c.name) + '</a>';
+                      }).join('') +
+                      '<a href="/#destinations" class="scb-drawer-sublink scb-drawer-sublink-all">View All Study Destinations &rarr;</a>' +
+                    '</div>' +
+                  '</div>'
+                );
+              }
               return '<a href="' + esc(item.href) + '">' + esc(item.label) + '</a>';
             }).join('') +
             '<a href="/order/status">Order Status</a>' +
             (isStaff ? '<a href="/admin.html">Admin Console</a>' : '<a href="/login.html">Client Portal Login</a>') +
           '</nav>' +
-          '<div class="scb-drawer-countries">' +
-            STATE.countries.slice(0, 4).map(function (c) {
-              return '<a href="/study/' + esc(c.slug) + '" class="scb-btn scb-btn-outline scb-btn-sm scb-drawer-country-btn">' + esc(c.flag) + ' ' + esc(c.name) + '</a>';
-            }).join('') +
-          '</div>' +
           '<div class="scb-drawer-ctas">' +
             '<a href="/order/status" class="scb-btn scb-btn-outline scb-btn-sm">Order Status</a>' +
             '<a href="' + esc(ctaHref) + '" class="scb-btn scb-btn-primary scb-btn-sm">' + esc(ctaLabel) + '</a>' +
@@ -1369,18 +1380,18 @@
     var header = document.getElementById('scb-site-header');
     if (!header) return;
 
-    var lp = getLandingConfig();
-    var hideOnScrollDown = !(lp.navigation && lp.navigation.hideOnScrollDown === false);
     var megaBtn = document.getElementById('scb-mega-btn');
     var megaMenu = document.getElementById('scb-mega-menu');
     var megaWrap = document.getElementById('scb-mega-trigger-wrap');
     var mobileDrawer = document.getElementById('scb-mobile-drawer');
-    var searchInp = document.getElementById('scb-header-search-input');
     var closeTimer = null;
 
-    function openMega() {
+    var megaOpenedByHoverAt = 0;
+
+    function openMega(byHover) {
       if (!megaMenu || !megaBtn) return;
       if (closeTimer) clearTimeout(closeTimer);
+      if (byHover) megaOpenedByHoverAt = Date.now();
       megaMenu.classList.add('open');
       megaMenu.setAttribute('aria-hidden', 'false');
       megaBtn.setAttribute('aria-expanded', 'true');
@@ -1399,12 +1410,16 @@
     if (megaBtn && megaMenu) {
       megaBtn.addEventListener('click', function (e) {
         e.preventDefault();
-        if (megaMenu.classList.contains('open')) closeMega();
-        else openMega();
+        if (megaMenu.classList.contains('open')) {
+          if (Date.now() - megaOpenedByHoverAt < 350) return;
+          closeMega();
+        } else {
+          openMega(false);
+        }
       });
 
       if (megaWrap) {
-        megaWrap.addEventListener('mouseenter', openMega);
+        megaWrap.addEventListener('mouseenter', function () { openMega(true); });
         megaWrap.addEventListener('mouseleave', function () {
           closeTimer = setTimeout(closeMega, 180);
         });
@@ -1440,17 +1455,45 @@
 
     function syncAdaptiveNav() {
       if (!header || !navRow) return;
-      header.classList.remove('nav-collapsed', 'search-compact');
+      header.classList.remove('nav-collapsed', 'nav-two-row', 'search-compact');
       var vw = window.innerWidth || document.documentElement.clientWidth || 1280;
-      if (vw <= 1340 || navRow.scrollWidth > navRow.clientWidth + 2) {
+      var brandEl = navRow.querySelector('.scb-brand');
+      var linksEl = document.getElementById('scb-nav-links');
+      var actionsEl = document.getElementById('scb-nav-actions');
+
+      if (vw < 1024) {
+        header.classList.add('search-compact', 'nav-collapsed');
+        if (megaMenu && megaMenu.classList.contains('open')) closeMega();
+        return;
+      }
+
+      if (vw < 1440) {
         header.classList.add('search-compact');
       }
-      if (vw <= 1100 || navRow.scrollWidth > navRow.clientWidth + 2) {
-        header.classList.add('nav-collapsed');
-        if (megaMenu && megaMenu.classList.contains('open')) {
-          closeMega();
+
+      var navStyle = window.getComputedStyle(navRow);
+      var padX = (parseFloat(navStyle.paddingLeft) || 0) + (parseFloat(navStyle.paddingRight) || 0);
+      var availW = Math.max(0, navRow.clientWidth - padX);
+      var brandW = brandEl ? brandEl.getBoundingClientRect().width : 0;
+      var linksW = linksEl ? linksEl.scrollWidth : 0;
+      var actionsW = actionsEl ? actionsEl.getBoundingClientRect().width : 0;
+      var minGapBuffer = 20;
+
+      if (brandW + linksW + actionsW + minGapBuffer > availW) {
+        if (!header.classList.contains('search-compact')) {
+          header.classList.add('search-compact');
+          actionsW = actionsEl ? actionsEl.getBoundingClientRect().width : 0;
         }
-      } else if (mobileDrawer && mobileDrawer.classList.contains('open')) {
+        if (brandW + linksW + actionsW + minGapBuffer > availW) {
+          header.classList.add('nav-two-row');
+          if (linksEl && linksEl.scrollWidth > availW + 2) {
+            header.classList.remove('nav-two-row');
+            header.classList.add('nav-collapsed');
+          }
+        }
+      }
+
+      if (!header.classList.contains('nav-collapsed') && mobileDrawer && mobileDrawer.classList.contains('open')) {
         mobileDrawer.classList.remove('open');
         mobileDrawer.setAttribute('aria-hidden', 'true');
         var mb = document.getElementById('scb-mobile-menu-btn');
@@ -1470,7 +1513,6 @@
       document.fonts.ready.then(syncAdaptiveNav).catch(function () {});
     }
 
-    var lastY = window.scrollY || 0;
     var ticking = false;
 
     function syncHeaderState() {
@@ -1487,17 +1529,7 @@
         header.classList.remove('over-hero');
         header.classList.add('scrolled');
       }
-
-      if (hideOnScrollDown && !megaOpen && !drawerOpen && !searchOpen && document.activeElement !== searchInp) {
-        if (y > 180 && y - lastY > 8) {
-          header.classList.add('is-hidden');
-        } else if (lastY - y > 6 || y < 120) {
-          header.classList.remove('is-hidden');
-        }
-      } else {
-        header.classList.remove('is-hidden');
-      }
-      lastY = y;
+      header.classList.remove('is-hidden');
     }
 
     var onScroll = function () {
@@ -2038,8 +2070,18 @@
 
   function checkCookieBanner() {
     var banner = document.getElementById('scb-cookie-banner');
-    if (banner && !getConsentStatus()) {
+    if (!banner || getConsentStatus()) return;
+    var showBanner = function () {
+      if (!getConsentStatus() && window.scrollY > 120) {
+        banner.classList.add('open');
+        window.removeEventListener('scroll', showBanner);
+      }
+    };
+    if (window.scrollY > 120) {
       banner.classList.add('open');
+    } else {
+      window.addEventListener('scroll', showBanner, { passive: true });
+      cleanupFns.push(function () { window.removeEventListener('scroll', showBanner); });
     }
   }
 
@@ -2076,6 +2118,19 @@
       }
     }
 
+    function closeMobileDrawer(returnFocus) {
+      if (!mobileDrawer || !mobileBtn) return;
+      mobileDrawer.classList.remove('open');
+      mobileDrawer.setAttribute('aria-hidden', 'true');
+      mobileBtn.setAttribute('aria-expanded', 'false');
+      var header = document.getElementById('scb-site-header');
+      if (header && STATE.routeType === 'home' && window.scrollY < 48) {
+        header.classList.add('over-hero');
+        header.classList.remove('scrolled');
+      }
+      if (returnFocus) mobileBtn.focus();
+    }
+
     if (mobileBtn && mobileDrawer) {
       mobileBtn.addEventListener('click', function () {
         if (searchDrawerEl && searchDrawerEl.classList.contains('open')) {
@@ -2097,12 +2152,39 @@
           }
         }
       });
+
+      var drawerDestToggle = document.getElementById('scb-drawer-dest-toggle');
+      var drawerDestPanel = document.getElementById('scb-drawer-dest-panel');
+      if (drawerDestToggle && drawerDestPanel) {
+        drawerDestToggle.addEventListener('click', function () {
+          var expanded = drawerDestToggle.getAttribute('aria-expanded') === 'true';
+          drawerDestToggle.setAttribute('aria-expanded', expanded ? 'false' : 'true');
+          drawerDestPanel.hidden = expanded;
+        });
+      }
+
       mobileDrawer.querySelectorAll('a').forEach(function (a) {
         a.addEventListener('click', function () {
-          mobileDrawer.classList.remove('open');
-          mobileDrawer.setAttribute('aria-hidden', 'true');
-          mobileBtn.setAttribute('aria-expanded', 'false');
+          closeMobileDrawer(false);
         });
+      });
+
+      var onDrawerKeyDown = function (e) {
+        if (e.key === 'Escape' && mobileDrawer.classList.contains('open')) {
+          closeMobileDrawer(true);
+        }
+      };
+      var onDrawerOutsideClick = function (e) {
+        var headerEl = document.getElementById('scb-site-header');
+        if (mobileDrawer.classList.contains('open') && headerEl && !headerEl.contains(e.target)) {
+          closeMobileDrawer(false);
+        }
+      };
+      document.addEventListener('keydown', onDrawerKeyDown);
+      document.addEventListener('click', onDrawerOutsideClick);
+      cleanupFns.push(function () {
+        document.removeEventListener('keydown', onDrawerKeyDown);
+        document.removeEventListener('click', onDrawerOutsideClick);
       });
     }
 
